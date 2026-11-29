@@ -224,6 +224,30 @@ a{color:inherit;}
   .study-go{padding:9px 10px;font-size:11.5px;}
 }
 
+/* ---------- 통장 바로가기 (아이콘 없는 텍스트 버튼 2개) ---------- */
+.bank-sec{margin-top:11px;}
+.bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.bank-link{
+  display:flex;align-items:center;justify-content:center;
+  padding:11px 8px;border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:var(--shadow-soft);
+  font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3;
+  color:var(--ink-strong);text-decoration:none;text-align:center;
+  transition:transform .12s ease,box-shadow .15s ease;
+}
+.bank-link:active{transform:scale(.97);}
+.bank-link.yehyun{border-color:#F3D399;}
+.bank-link.yeseo{border-color:#F5B9CE;}
+@media (min-width:700px){
+  .bank-grid{gap:13px;}
+  .bank-link{padding:13px 10px;border-radius:16px;font-size:14.5px;}
+}
+@media (max-width:359px){
+  .bank-link{font-size:12.5px;padding:10px 6px;}
+}
+
 /* ---------- 지금 우리 가족은? (상태판) ---------- */
 .status-card{background:linear-gradient(180deg,#FFFFFF 0%,#FFFAF2 58%,#FFF3E2 100%);}
 .status-grid{
@@ -609,6 +633,13 @@ a{color:inherit;}
         </span>
         <span class="study-go" aria-hidden="true">들어가기 →</span>
       </a>
+    </div>
+  </section>
+
+  <section class="bank-sec" aria-label="통장 바로가기">
+    <div class="bank-grid">
+      <a class="bank-link yehyun" href="https://family-pocket-ledger.vision2388.chatgpt.site/e7b4ba69ac2667d6b6cdeb46381cc6e23648c203/yehyun" target="_blank" rel="noopener noreferrer">예현 통장</a>
+      <a class="bank-link yeseo" href="https://family-pocket-ledger.vision2388.chatgpt.site/e7b4ba69ac2667d6b6cdeb46381cc6e23648c203/yeseo" target="_blank" rel="noopener noreferrer">예서 통장</a>
     </div>
   </section>
 
