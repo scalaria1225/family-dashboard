@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """첨부 사진에서 크리스마스 트리(별·전구·잎·기둥)를 투명 PNG로 추출한다."""
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
 
 SRC = '../attachments/2026-11-30/IMG_1063-1866c54a5f8342d39dd5d4fe135b9dee.jpg'
@@ -76,7 +76,37 @@ print('alpha bbox', bbox)
 out = out.crop(bbox)
 print('cropped size', out.size)
 
-target_h = 800
+# --- 4) 밑동에 눈더미: 기둥 끝이 눈에 잠기게 한다 --------------------------
+cw, ch = out.size
+pad = 170
+canvas = Image.new('RGBA', (cw, ch + pad), (0, 0, 0, 0))
+canvas.paste(out, (0, 0), out)
+
+trunk_cx = cw // 2
+mound_w, mound_h = int(cw * 0.60), 132
+mound_top = ch - 44          # 기둥 끝보다 위에서 시작해 44px 잠기게
+mask = Image.new('L', (cw, ch + pad), 0)
+d = ImageDraw.Draw(mask)
+d.ellipse((trunk_cx - mound_w // 2, mound_top,
+           trunk_cx + mound_w // 2, mound_top + mound_h), fill=255)
+mask = mask.filter(ImageFilter.GaussianBlur(14))
+snow = Image.new('RGBA', (cw, ch + pad), (255, 255, 255, 255))
+snow.putalpha(mask.point(lambda v: int(v * 0.82)))
+canvas = Image.alpha_composite(canvas, snow)
+
+# 눈더미 위쪽에 옅은 그림자
+alpha = np.asarray(canvas.split()[3]).astype(np.float32) / 255.0
+sh_mask = Image.new('L', (cw, ch + pad), 0)
+d = ImageDraw.Draw(sh_mask)
+d.ellipse((trunk_cx - mound_w // 2 + 8, mound_top - 26,
+           trunk_cx + mound_w // 2 - 8, mound_top + 44), fill=255)
+sh_mask = sh_mask.filter(ImageFilter.GaussianBlur(26))
+shadow = Image.new('RGBA', (cw, ch + pad), (168, 190, 197, 255))
+shadow.putalpha(sh_mask.point(lambda v: int(v * 0.22)))
+canvas = Image.alpha_composite(canvas, shadow)
+out = canvas
+
+target_h = 880
 if out.height > target_h:
     ratio = target_h / out.height
     out = out.resize((round(out.width * ratio), target_h), Image.LANCZOS)
