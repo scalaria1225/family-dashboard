@@ -1,6 +1,20 @@
 {
-  "updated": "2026-11-26",
+  "updated": "2026-11-29",
   "worksheets": [
+    {
+      "subject": "english",
+      "unit": "Unit 6·7·8",
+      "type": "스피킹 연습 대본",
+      "pages": "A4 1p",
+      "title": "Unit 6·7·8 영어 스피킹 연습 대본",
+      "date": "2026-11-29",
+      "points": [
+        "말하기평가 Big Question 세 개 — 건강 유지 / 예술을 만드는 이유 / 감정 이해하고 관리하기",
+        "각 질문마다 First·Second·Third 순서로 이어 말하는 4문장 답변 대본과 한글 뜻",
+        "조건문 If ~, will / 목적의 to + 동사원형 / should + 동사원형 표현을 대본에 그대로 넣어 연습"
+      ],
+      "file": "english/초4_Unit6-8_영어_스피킹_연습_대본.pdf"
+    },
     {
       "subject": "english",
       "unit": "Unit 6",
