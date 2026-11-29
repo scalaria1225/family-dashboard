@@ -248,6 +248,41 @@ a{color:inherit;}
   .bank-link{font-size:12.5px;padding:10px 6px;}
 }
 
+/* ---------- 크리스마스 산타 모빌 (장식, 터치 방해 없음) ---------- */
+.xmas-mobile{
+  position:fixed;top:-18px;right:58px;width:54px;
+  z-index:45;pointer-events:none;
+  transform-origin:50% 0;
+  animation:santaSway 7.5s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.xmas-string{
+  display:block;width:4px;height:72px;margin:0 auto;border-radius:2px;
+  background:repeating-linear-gradient(180deg,#2F7D4F 0 7px,#F8F7F1 7px 14px);
+  box-shadow:0 1px 2px rgba(90,70,40,.10);
+}
+.xmas-santa{
+  display:block;width:100%;height:auto;
+  filter:drop-shadow(0 6px 7px rgba(120,80,40,.16));
+}
+@keyframes santaSway{
+  from{transform:translateY(0) rotate(-1.4deg);}
+  to{transform:translateY(16px) rotate(1.6deg);}
+}
+@media (prefers-reduced-motion:reduce){ .xmas-mobile{animation:none;} }
+@media (max-width:374px){
+  .xmas-mobile{right:52px;width:46px;}
+  .xmas-string{height:64px;}
+}
+@media (min-width:1024px){
+  .xmas-mobile{right:18px;width:88px;top:-22px;}
+  .xmas-string{height:104px;width:5px;}
+  @keyframes santaSway{
+    from{transform:translateY(0) rotate(-1.2deg);}
+    to{transform:translateY(24px) rotate(1.4deg);}
+  }
+}
+
 /* ---------- 지금 우리 가족은? (상태판) ---------- */
 .status-card{background:linear-gradient(180deg,#FFFFFF 0%,#FFFAF2 58%,#FFF3E2 100%);}
 .status-grid{
@@ -276,13 +311,11 @@ a{color:inherit;}
 .st-now{
   display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
   width:100%;min-height:44px;padding:5px 6px;
-  border-radius:15px;cursor:pointer;
+  border-radius:15px;
   border:1px solid rgba(255,255,255,.85);
   background:var(--soft,#FFF7E6);
   box-shadow:inset 0 -2px 6px rgba(180,140,90,.08);
-  transition:transform .12s ease,box-shadow .15s ease;
 }
-.st-now:active{transform:scale(.96);}
 .st-now .st-icon{font-size:22px;line-height:1.05;}
 .st-now .st-label{
   font-size:12px;font-weight:800;color:#4F3D2F;letter-spacing:-.3px;
@@ -292,37 +325,40 @@ a{color:inherit;}
 .st-now.idle .st-icon{font-size:19px;opacity:.62;}
 .st-now.idle .st-label{color:#9C8A78;font-weight:700;}
 .st-now.just{animation:popIn .4s ease-out;}
-.st-btns{display:flex;gap:5px;}
+.st-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
 .st-btn{
-  flex:1 1 0;min-width:0;cursor:pointer;
+  min-width:0;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  padding:4px 2px 3px;border-radius:13px;
+  padding:4px 1px 3px;border-radius:12px;
   border:1px solid var(--line);
   background:linear-gradient(180deg,#FFFFFF,#FFF8ED);
   box-shadow:0 1px 2px rgba(168,132,86,.06);
   transition:transform .12s ease,background .15s ease,border-color .15s ease;
+  overflow:hidden;
 }
-.st-btn .st-icon{font-size:17px;line-height:1.05;}
-.st-btn .st-label{font-size:10px;font-weight:800;color:#7A695A;letter-spacing:-.3px;white-space:nowrap;}
+.st-btn .st-icon{font-size:16px;line-height:1.05;}
+.st-btn .st-label{
+  font-size:9.6px;font-weight:800;color:#7A695A;letter-spacing:-.45px;line-height:1.15;
+  white-space:nowrap;overflow:hidden;max-width:100%;
+}
 .st-btn.on{
   background:linear-gradient(180deg,#FFF4DC,#FFE8BC);border-color:#F3D49B;
   box-shadow:0 3px 9px rgba(224,176,90,.28), inset 0 0 0 1px rgba(255,255,255,.7);
 }
 .st-btn.on .st-label{color:#8A5E1B;}
 .st-btn:active{transform:scale(.95);}
-.st-reset{
-  border:none;background:none;cursor:pointer;padding:1px 0 1px;
-  font-size:10px;font-weight:800;color:#B7A794;letter-spacing:-.2px;
-  transition:color .15s ease;
+@media (max-width:389px){
+  .st-tile{padding:7px 5px 6px;}
+  .st-btn .st-label{font-size:8.8px;letter-spacing:-.5px;}
+  .st-btn .st-icon{font-size:15px;}
 }
-.st-reset.on{color:#C6B7A4;}
-.st-reset:active{color:#8A7663;}
 @media (min-width:760px){
   .status-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
   .st-now{min-height:48px;}
   .st-now .st-icon{font-size:25px;}
   .st-now .st-label{font-size:13px;}
-  .st-btn .st-label{font-size:11px;}
+  .st-btn .st-label{font-size:10.5px;letter-spacing:-.3px;}
+  .st-btn .st-icon{font-size:18px;}
 }
 
 /* ---------- 할 일 보드 ---------- */
@@ -611,6 +647,12 @@ a{color:inherit;}
   </div>
 </header>
 
+<!-- 크리스마스 장식: 산타 모빌 (pointer-events:none — 클릭·터치를 가로막지 않습니다) -->
+<div class="xmas-mobile" aria-hidden="true">
+  <span class="xmas-string"></span>
+  <img class="xmas-santa" src="./assets/santa-ornament.png" alt="" decoding="async">
+</div>
+
 <main class="wrap">
   <section class="study-sec" aria-label="스터디 바로가기">
     <h2><span aria-hidden="true">📌</span> 스터디 바로가기</h2>
@@ -649,7 +691,7 @@ a{color:inherit;}
       <span class="pill" id="status-pill">모두 쉬는 중</span>
     </div>
     <div class="status-grid" id="status-grid"></div>
-    <p class="hint">내 칸의 아이콘을 누르면 가족에게 바로 보여요. 같은 상태를 한 번 더 누르면 <b>🏠 집에서 쉬는 중</b>으로 돌아가요.</p>
+    <p class="hint">아래 <b>세 가지 중 하나</b>를 누르면 가족에게 바로 보여요. 기본은 <b>🛋️ 쉬는중</b>이에요.</p>
   </section>
 
   <section class="card block week-card" aria-label="이번주 중요한 일">
@@ -746,7 +788,7 @@ a{color:inherit;}
     </div>
     <div class="modal-body" style="font-size:13px;line-height:1.7;font-weight:600;color:#5C4636;">
       <p style="margin-bottom:9px;">📚 위쪽 <b>예현 스터디</b>·<b>예서 스터디</b> 카드를 누르면 아이별 학습 화면으로 바로 들어가요.</p>
-      <p style="margin-bottom:9px;">👀 <b>지금 우리 가족은?</b>에서 내 아이콘을 누르면 예현·예서·엄마·아빠가 지금 뭐 하는지 한눈에 보여요.</p>
+      <p style="margin-bottom:9px;">👀 <b>지금 우리 가족은?</b>에서 내 상태를 고르면 예현·예서·엄마·아빠가 지금 뭐 하는지 한눈에 보여요.</p>
       <p style="margin-bottom:9px;">📅 <b>이번주 중요한 일</b>에는 시험·행사·준비물처럼 이번 주에 꼭 챙길 일을 예현·예서 칸에 적어 두고, ✏️로 고치고 ✓로 체크해요.</p>
       <p style="margin-bottom:9px;">✅ <b>오늘의 할 일</b>은 추가·체크·수정·삭제할 수 있고, <b>매일</b>을 누르면 매일 반복되는 루틴이 돼요.</p>
       <p>설정(⚙️)에서 백업 파일로 내보내거나 새로 시작할 수 있어요.</p>
@@ -759,7 +801,7 @@ a{color:inherit;}
 <script>
 'use strict';
 /* =========================================================================
-   우리 가족 학습관리 대시보드 v2.2 (할 일은 예현·예서, 상태판은 네 사람)
+   우리 가족 학습관리 대시보드 v2.3 (할 일은 예현·예서, 상태판은 네 사람 · 크리스마스 산타 모빌)
    - 스터디 바로가기(예현 ./study/?v=날짜, 예서 ./yeseo/?v=날짜) + 가족 상태판 + 오늘의 할 일
      · ?v= 는 사파리 캐시 우회용. 스터디 페이지 HTML을 크게 고쳤을 때만 날짜를 올리면 되고,
        학습지 목록은 study/materials.json 만 고치면 항상 최신으로 불러옵니다.
@@ -838,43 +880,59 @@ FAMILY.forEach(function (m) { MEMBER_MAP[m.id] = m; });
 function memberById(id) { return MEMBER_MAP[id] || null; }
 
 /* ------------------------- 1-1. 현재 상태 아이콘 ------------------------- */
-var STATUS_HOME = { key: 'home', emoji: '🏠', label: '집에서 쉬는 중' };
+/* 네 사람 모두 '세 가지 중 하나 고르기' 방식입니다.
+   'rest'(쉬는중)가 기본값이라 따로 '기본 상태' 버튼을 두지 않습니다.
+   예전 저장값(home·cook·study·sleep·work·commute)은 statusFind 가 알아서 맞춰 줍니다. */
+var STATUS_DEFAULT_KEY = 'rest';
 var STATUS_SETS = {
-  dad: [
-    { key: 'work',    emoji: '💼', label: '일하는 중' },
-    { key: 'commute', emoji: '🚇', label: '퇴근 중' }
-  ],
-  mom: [
-    { key: 'work', emoji: '💻', label: '일하는 중' },
-    { key: 'cook', emoji: '🍳', label: '식사준비' }
-  ],
   yehyun: [
-    { key: 'study', emoji: '✏️', label: '공부하는 중' },
-    { key: 'sleep', emoji: '🌙', label: '잠자리' }
+    { key: 'study', emoji: '✏️', label: '공부중' },
+    { key: 'rest',  emoji: '🛋️', label: '쉬는중' },
+    { key: 'sleep', emoji: '🌙', label: '꿈나라' }
   ],
   yeseo: [
-    { key: 'study', emoji: '✏️', label: '공부하는 중' },
-    { key: 'sleep', emoji: '🌙', label: '잠자리' }
+    { key: 'study', emoji: '✏️', label: '공부중' },
+    { key: 'rest',  emoji: '🛋️', label: '쉬는중' },
+    { key: 'sleep', emoji: '🌙', label: '꿈나라' }
+  ],
+  mom: [
+    { key: 'work',  emoji: '💻', label: '일or공부' },
+    { key: 'house', emoji: '🧺', label: '집안일' },
+    { key: 'rest',  emoji: '🛋️', label: '쉬는중' }
+  ],
+  dad: [
+    { key: 'work',    emoji: '💼', label: '일하는중' },
+    { key: 'commute', emoji: '🚇', label: '퇴근중' },
+    { key: 'rest',    emoji: '🛋️', label: '쉬는중' }
   ]
 };
 
 function statusOptions(id) { return STATUS_SETS[id] || []; }
 
+/* 예전 상태 키를 지금 세 가지로 맞춥니다. 모르는 값이나 없는 값은 '쉬는중'. */
+var STATUS_LEGACY = { home: 'rest', idle: 'rest', away: 'rest', cook: 'house', cooking: 'house' };
+
 function statusFind(id, key) {
-  if (!key || key === 'home') return STATUS_HOME;
   var list = statusOptions(id);
+  var want = String(key || '');
+  if (Object.prototype.hasOwnProperty.call(STATUS_LEGACY, want)) want = STATUS_LEGACY[want];
   for (var i = 0; i < list.length; i++) {
-    if (list[i].key === key) return list[i];
+    if (list[i].key === want) return list[i];
   }
-  return STATUS_HOME;
+  for (var j = 0; j < list.length; j++) {
+    if (list[j].key === STATUS_DEFAULT_KEY) return list[j];
+  }
+  return list[0] || { key: STATUS_DEFAULT_KEY, emoji: '🛋️', label: '쉬는중' };
 }
 
 function statusOf(id) {
   var all = (Store.state && Store.state.statuses) || {};
   var rec = all[id];
-  if (!rec || typeof rec !== 'object') return { key: 'home', at: null };
-  var opt = statusFind(id, rec.key);
-  return { key: opt.key, at: (opt.key === 'home' ? null : (typeof rec.at === 'string' ? rec.at : null)) };
+  var opt = statusFind(id, (rec && typeof rec === 'object') ? rec.key : '');
+  return {
+    key: opt.key,
+    at: (opt.key === STATUS_DEFAULT_KEY ? null : (rec && typeof rec.at === 'string' ? rec.at : null))
+  };
 }
 
 function statusAgo(at) {
@@ -889,22 +947,21 @@ function statusAgo(at) {
   return Math.floor(h / 24) + '일 전';
 }
 
-/* 상태 바꾸기: 같은 상태를 다시 누르면 기본(집에서 쉬는 중)으로 */
+/* 상태 고르기: 세 가지 중 누른 것을 그대로 저장 (같은 것을 다시 누르면 그대로 둘) */
 function setStatus(id, key) {
-  if (!memberById(id)) return;
-  var want = statusFind(id, key).key;
-  var cur = statusOf(id).key;
-  var next = (want !== 'home' && want === cur) ? 'home' : want;
+  var m = memberById(id);
+  if (!m) return;
+  var opt = statusFind(id, key);
+  if (statusOf(id).key === opt.key) { toast(m.name + ' · ' + opt.label); return; }
   ui.statusFx = { member: id, at: Date.now() };
   Store.commit(function () {
     Store.state.statuses = Store.state.statuses || {};
     Store.state.statuses[id] = {
-      key: next,
-      at: (next === 'home' ? null : new Date().toISOString())
+      key: opt.key,
+      at: (opt.key === STATUS_DEFAULT_KEY ? null : new Date().toISOString())
     };
   });
-  var m = memberById(id);
-  toast(m.name + ' · ' + statusFind(id, next).label);
+  toast(m.name + ' · ' + opt.label);
 }
 
 /* ------------------------- 2. 기본 할 일 ------------------------- */
@@ -974,8 +1031,8 @@ function defaultState() {
       })
     };
   });
-  /* 상태는 네 사람 모두 */
-  FAMILY.forEach(function (m) { statuses[m.id] = { key: 'home', at: null }; });
+  /* 상태는 네 사람 모두 — 기본값은 '쉬는중' */
+  FAMILY.forEach(function (m) { statuses[m.id] = { key: STATUS_DEFAULT_KEY, at: null }; });
   return {
     v: 2,
     today: dateKey(),
@@ -1080,7 +1137,7 @@ function normalize(raw) {
       var opt = statusFind(m.id, s.key);
       base.statuses[m.id] = {
         key: opt.key,
-        at: (opt.key === 'home' ? null : (typeof s.at === 'string' ? s.at : null))
+        at: (opt.key === STATUS_DEFAULT_KEY ? null : (typeof s.at === 'string' ? s.at : null))
       };
     });
   }
@@ -1392,17 +1449,18 @@ function renderStatusBoard() {
   FAMILY.forEach(function (m) {
     var cur = statusOf(m.id);
     var opt = statusFind(m.id, cur.key);
-    var home = (cur.key === 'home');
-    if (!home) activeCount++;
-    var when = home ? '' : statusAgo(cur.at);
-    var just = !home && ui.statusFx && ui.statusFx.member === m.id && (now - ui.statusFx.at) < 1200;
+    var resting = (cur.key === STATUS_DEFAULT_KEY);
+    if (!resting) activeCount++;
+    var when = resting ? '' : statusAgo(cur.at);
+    var just = !resting && ui.statusFx && ui.statusFx.member === m.id && (now - ui.statusFx.at) < 1200;
 
+    /* 아랫줄: 세 가지 선택 버튼을 한 줄에 나란히 (3열) */
     var btns = '';
     statusOptions(m.id).forEach(function (o) {
-      var on = (!home && opt.key === o.key);
+      var on = (opt.key === o.key);
       btns += '<button class="st-btn' + (on ? ' on' : '') + '" data-act="status-set" data-member="' + m.id +
         '" data-status="' + o.key + '" aria-pressed="' + (on ? 'true' : 'false') +
-        '" aria-label="' + esc(m.name) + ' ' + esc(o.label) + (on ? ' (누르면 기본으로)' : '') + '">' +
+        '" aria-label="' + esc(m.name) + ' ' + esc(o.label) + '">' +
         '<span class="st-icon" aria-hidden="true">' + o.emoji + '</span>' +
         '<span class="st-label">' + esc(o.label) + '</span></button>';
     });
@@ -1413,14 +1471,12 @@ function renderStatusBoard() {
       '<span class="st-name">' + esc(m.name) + '</span>' +
       (when ? '<span class="st-when">' + esc(when) + '</span>' : '') +
       '</div>' +
-      '<button class="st-now' + (home ? ' idle' : '') + (just ? ' just' : '') + '" data-act="status-now" data-member="' + m.id +
-      '" aria-label="' + esc(m.name) + ' 지금 ' + esc(opt.label) + ' — 누르면 상태가 바뀌어요">' +
+      '<div class="st-now' + (resting ? ' idle' : '') + (just ? ' just' : '') + '" data-member="' + m.id +
+      '" role="status" aria-label="' + esc(m.name) + ' 지금 ' + esc(opt.label) + '">' +
       '<span class="st-icon" aria-hidden="true">' + opt.emoji + '</span>' +
       '<span class="st-label">' + esc(opt.label) + '</span>' +
-      '</button>' +
+      '</div>' +
       '<div class="st-btns">' + btns + '</div>' +
-      '<button class="st-reset' + (home ? ' on' : '') + '" data-act="status-set" data-member="' + m.id + '" data-status="home"' +
-      (home ? ' aria-current="true"' : '') + '>' + (home ? '기본 상태' : '🏠 쉬는 중으로') + '</button>' +
       '</div>';
   });
   host.innerHTML = html;
@@ -1726,12 +1782,6 @@ document.addEventListener('click', function (e) {
   var itemId = t.getAttribute('data-item');
 
   if (act === 'status-set') { setStatus(memberId, t.getAttribute('data-status')); return; }
-  if (act === 'status-now') {
-    var sCur = statusOf(memberId).key;
-    var sOpts = statusOptions(memberId);
-    setStatus(memberId, (sCur === 'home' && sOpts.length) ? sOpts[0].key : 'home');
-    return;
-  }
   if (act === 'toggle') { toggleTask(memberId, taskId); return; }
   if (act === 'routine') { toggleRoutine(memberId, taskId); return; }
   if (act === 'edit') {
