@@ -759,7 +759,7 @@ a{color:inherit;}
 <script>
 'use strict';
 /* =========================================================================
-   우리 가족 학습관리 대시보드 v2.1 (아이들 먼저 보이는 순서)
+   우리 가족 학습관리 대시보드 v2.2 (할 일은 예현·예서, 상태판은 네 사람)
    - 스터디 바로가기(예현 ./study/?v=날짜, 예서 ./yeseo/?v=날짜) + 가족 상태판 + 오늘의 할 일
      · ?v= 는 사파리 캐시 우회용. 스터디 페이지 HTML을 크게 고쳤을 때만 날짜를 올리면 되고,
        학습지 목록은 study/materials.json 만 고치면 항상 최신으로 불러옵니다.
@@ -799,13 +799,13 @@ function fmtAmpm(iso) {
 }
 
 /* ------------------------- 1. 가족 ------------------------- */
-/* 아이들이 먼저 보이도록 순서를 예현 → 예서 → 엄마 → 아빠로 둡니다.
-   (넓은 화면에서는 두 칸씩: 첫 줄 예현·예서, 아랫줄 엄마·아빠) */
+/* FAMILY — '지금 우리 가족은?' 상태판의 네 사람. 예현 → 예서 → 엄마 → 아빠 순서.
+   (넓은 화면에서는 네 칸이 한 줄) */
 /* 아이폰인지 판별 — 알림장 링크를 아이폰에서만 앱 경로(Universal Link)로 보냅니다. */
 var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-var MEMBERS = [
+var FAMILY = [
   { id: 'yehyun', name: '예현', sub: '초4', emoji: '🐶', tint: '#FFE9BE', soft: '#FFF4DC', deep: '#DBA044',
     /* 이번주 중요한 일 머리말의 알림장 바로가기
        하이클래스 앱이 Universal Link로 가져가는 경로는 /sru/*, /m/* 두 가지뿐입니다(hiclass.net AASA 기준).
@@ -821,14 +821,20 @@ var MEMBERS = [
   { id: 'dad',    name: '아빠', sub: '',    emoji: '🐳', tint: '#E4EFFF', soft: '#F0F5FF', deep: '#6E97D9' }
 ];
 
+/* MEMBERS — '오늘의 할 일' 보드에서 할 일을 관리하는 사람.
+   2026-11-30 한나 님 요청: 할 일 보드는 예현·예서만. 엄마·아빠는 '지금 우리 가족은?' 상태판에만 남깁니다. */
+var TASK_MEMBER_IDS = ['yehyun', 'yeseo'];
+var MEMBERS = FAMILY.filter(function (m) { return TASK_MEMBER_IDS.indexOf(m.id) >= 0; });
+
 /* 기기에 맞는 알림장 주소 — iosHref가 있으면 아이폰에서만 그 주소를 씁니다. */
 function noticeHref(notice) {
   if (!notice) return '';
   return (IS_IOS && notice.iosHref) ? notice.iosHref : notice.href;
 }
 
+/* 이름·색 찾기는 네 사람 모두에서 — 상태판 토스트("엄마 · 일하는 중")도 이 표를 씁니다. */
 var MEMBER_MAP = {};
-MEMBERS.forEach(function (m) { MEMBER_MAP[m.id] = m; });
+FAMILY.forEach(function (m) { MEMBER_MAP[m.id] = m; });
 function memberById(id) { return MEMBER_MAP[id] || null; }
 
 /* ------------------------- 1-1. 현재 상태 아이콘 ------------------------- */
@@ -902,6 +908,8 @@ function setStatus(id, key) {
 }
 
 /* ------------------------- 2. 기본 할 일 ------------------------- */
+/* 예현·예서 기본 목록. 엄마·아빠 목록은 2026-11-30 할 일 보드에서 뺐으며,
+   예전 기록과 함께 남겨 두어 나중에 다시 쓰고 싶을 때 참고할 수 있게 둡니다. */
 var DEFAULT_TASKS = {
   yehyun: [
     { text: '스스로 숙제하기', emoji: '✏️' },
@@ -958,14 +966,16 @@ var STORAGE_KEY = 'family-dashboard:v1';
 function defaultState() {
   var members = {};
   var statuses = {};
+  /* 할 일은 예현·예서만 새로 만듭니다 */
   MEMBERS.forEach(function (m) {
     members[m.id] = {
       tasks: (DEFAULT_TASKS[m.id] || []).map(function (t) {
         return { id: uid(), text: t.text, emoji: t.emoji, routine: true, done: false };
       })
     };
-    statuses[m.id] = { key: 'home', at: null };
   });
+  /* 상태는 네 사람 모두 */
+  FAMILY.forEach(function (m) { statuses[m.id] = { key: 'home', at: null }; });
   return {
     v: 2,
     today: dateKey(),
@@ -1017,6 +1027,26 @@ function sanitizeWeekly(raw) {
   return out;
 }
 
+/* 저장된 할 일 목록을 현재 구조로 정리하는 도우미 (예현·예서와 그 밖의 옛 칸 모두 같은 규칙) */
+function cleanStoredTasks(src) {
+  var tasks = [];
+  if (!src || typeof src !== 'object') return tasks;
+  if (Object.prototype.toString.call(src.tasks) !== '[object Array]') return tasks;
+  src.tasks.forEach(function (t) {
+    if (!t || typeof t.text !== 'string') return;
+    var text = t.text.trim().slice(0, 40);
+    if (!text) return;
+    tasks.push({
+      id: typeof t.id === 'string' && t.id ? t.id : uid(),
+      text: text,
+      emoji: (typeof t.emoji === 'string' && t.emoji) ? String(t.emoji).replace(/[<>&"']/g, '').slice(0, 8) || '✅' : '✅',
+      routine: t.routine !== false,
+      done: !!t.done
+    });
+  });
+  return tasks;
+}
+
 /* 저장된 데이터를 현재 구조에 맞게 정리 (v1 펫 데이터는 버리고 할 일·상태는 살립니다) */
 function normalize(raw) {
   var base = defaultState();
@@ -1027,28 +1057,24 @@ function normalize(raw) {
       var src = raw.members[m.id];
       if (!src || typeof src !== 'object') return;
       var dst = base.members[m.id];
-      if (Object.prototype.toString.call(src.tasks) === '[object Array]') {
-        var tasks = [];
-        src.tasks.forEach(function (t) {
-          if (!t || typeof t.text !== 'string') return;
-          var text = t.text.trim().slice(0, 40);
-          if (!text) return;
-          tasks.push({
-            id: typeof t.id === 'string' && t.id ? t.id : uid(),
-            text: text,
-            emoji: (typeof t.emoji === 'string' && t.emoji) ? String(t.emoji).replace(/[<>&"']/g, '').slice(0, 8) || '✅' : '✅',
-            routine: t.routine !== false,
-            done: !!t.done
-          });
-        });
-        /* 할 일을 일부러 모두 지운 경우(빈 목록)도 그대로 존중 */
-        if (Object.prototype.toString.call(src.tasks) === '[object Array]') dst.tasks = tasks;
-      }
+      if (!dst) return;
+      /* 할 일을 일부러 모두 지운 경우(빈 목록)도 그대로 존중 */
+      if (Object.prototype.toString.call(src.tasks) === '[object Array]') dst.tasks = cleanStoredTasks(src);
+    });
+
+    /* 옛 칸(엄마·아빠, mama·papa 등)의 할 일은 화면에 그리지 않지만 지우지도 않고 그대로 보관합니다.
+       다른 폰/클라우드에서 넘어와도 읽기만 하고 무시하므로 렌더링·추가·동기화에 지장이 없습니다. */
+    Object.keys(raw.members).forEach(function (key) {
+      if (TASK_MEMBER_IDS.indexOf(key) >= 0) return;
+      if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+      var src = raw.members[key];
+      if (!src || typeof src !== 'object') return;
+      base.members[key] = { tasks: cleanStoredTasks(src) };
     });
   }
 
   if (raw.statuses && typeof raw.statuses === 'object') {
-    MEMBERS.forEach(function (m) {
+    FAMILY.forEach(function (m) {
       var s = raw.statuses[m.id];
       if (!s || typeof s !== 'object') return;
       var opt = statusFind(m.id, s.key);
@@ -1191,7 +1217,9 @@ function rolloverIfNeeded() {
   var today = dateKey();
   if (Store.state.today === today) return false;
   for (var i = 0; i < MEMBERS.length; i++) {
-    var tasks = Store.state.members[MEMBERS[i].id].tasks;
+    var slot = Store.state.members[MEMBERS[i].id];
+    if (!slot || !slot.tasks) continue;
+    var tasks = slot.tasks;
     for (var j = 0; j < tasks.length; j++) tasks[j].done = false;
   }
   Store.state.today = today;
@@ -1360,7 +1388,8 @@ function renderStatusBoard() {
   var html = '';
   var activeCount = 0;
   var now = Date.now();
-  MEMBERS.forEach(function (m) {
+  /* 상태판은 네 사람 그대로 */
+  FAMILY.forEach(function (m) {
     var cur = statusOf(m.id);
     var opt = statusFind(m.id, cur.key);
     var home = (cur.key === 'home');
@@ -1525,7 +1554,7 @@ function renderChecklists() {
         '</div>';
     }
 
-    html += '<article class="card list-card' + (m.id === 'mom' ? ' mom-card' : '') + '" data-member="' + m.id +
+    html += '<article class="card list-card" data-member="' + m.id +
       '" style="--tint:' + m.soft + ';--soft:' + m.soft + ';--deep:' + m.deep + '">' +
       '<div class="list-head">' +
       '<span class="list-avatar" aria-hidden="true">' + m.emoji + '</span>' +
