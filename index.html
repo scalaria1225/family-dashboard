@@ -250,14 +250,14 @@ a{color:inherit;}
 
 /* ---------- 크리스마스 산타 모빌 (장식, 터치 방해 없음) ---------- */
 .xmas-mobile{
-  position:fixed;top:-18px;right:58px;width:54px;
+  position:fixed;top:0;right:46px;width:48px;
   z-index:45;pointer-events:none;
   transform-origin:50% 0;
   animation:santaSway 7.5s ease-in-out infinite alternate;
   will-change:transform;
 }
 .xmas-string{
-  display:block;width:4px;height:72px;margin:0 auto;border-radius:2px;
+  display:block;width:4px;height:66px;margin:0 auto;border-radius:2px;
   background:repeating-linear-gradient(180deg,#2F7D4F 0 7px,#F8F7F1 7px 14px);
   box-shadow:0 1px 2px rgba(90,70,40,.10);
 }
@@ -267,12 +267,12 @@ a{color:inherit;}
 }
 @keyframes santaSway{
   from{transform:translateY(0) rotate(-1.4deg);}
-  to{transform:translateY(16px) rotate(1.6deg);}
+  to{transform:translateY(12px) rotate(1.6deg);}
 }
 @media (prefers-reduced-motion:reduce){ .xmas-mobile{animation:none;} }
 @media (max-width:374px){
-  .xmas-mobile{right:52px;width:46px;}
-  .xmas-string{height:64px;}
+  .xmas-mobile{right:44px;width:44px;}
+  .xmas-string{height:60px;}
 }
 @media (min-width:1024px){
   .xmas-mobile{right:18px;width:88px;top:-22px;}
