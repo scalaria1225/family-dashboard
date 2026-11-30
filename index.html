@@ -262,7 +262,7 @@ a{color:inherit;}
   position:absolute;top:0;right:46px;width:48px;
   z-index:45;pointer-events:none;
   transform-origin:50% 0;
-  animation:santaSway 7.5s ease-in-out infinite alternate;
+  animation:santaSway 4.4s ease-in-out infinite alternate;
   will-change:transform;
 }
 .xmas-string{
@@ -284,7 +284,7 @@ a{color:inherit;}
   .xmas-string{height:60px;}
 }
 @media (min-width:1024px){
-  .xmas-mobile{right:18px;width:88px;top:-22px;}
+  .xmas-mobile{right:18px;width:88px;top:-22px;animation-duration:5s;}
   .xmas-string{height:104px;width:5px;}
   @keyframes santaSway{
     from{transform:translateY(0) rotate(-1.2deg);}
@@ -640,17 +640,55 @@ a{color:inherit;}
 .tree-scene::after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
 }
+/* 트리 그림과 정확히 같은 크기의 래퍼 — 전구는 이 안에서 % 좌표로 놓여 크기가 바뀌어도 자리를 지킵니다 */
+.tree-wrap{
+  position:absolute;left:0;bottom:0;width:148px;
+  line-height:0;
+}
 .tree-img{
-  position:absolute;left:0;bottom:0;display:block;
-  width:148px;height:auto;
+  display:block;width:100%;height:auto;
   filter:drop-shadow(0 12px 16px rgba(52,76,86,.16));
+}
+/* 전구 반짝임 — 그림 위에 겹치는 따뜻한 빛 번짐 */
+.tree-light{
+  position:absolute;display:block;
+  width:7%;aspect-ratio:1/1;border-radius:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  background:radial-gradient(circle,
+    rgba(255,248,214,.95) 0%,
+    rgba(255,224,150,.72) 26%,
+    rgba(255,199,105,.34) 52%,
+    rgba(255,190,90,.10) 70%,
+    rgba(255,190,90,0) 78%);
+  opacity:.3;
+  animation:treeTwinkle 2.2s ease-in-out infinite;
+  animation-delay:var(--d,0s);
+}
+/* 꼭대기 별은 조금 크고 느리게 은은하게 */
+.tree-light.star{
+  width:26%;
+  background:radial-gradient(circle,
+    rgba(255,252,224,.92) 0%,
+    rgba(255,232,160,.55) 34%,
+    rgba(255,206,110,.22) 58%,
+    rgba(255,200,100,0) 76%);
+  animation-duration:3.4s;
+}
+@keyframes treeTwinkle{
+  0%,100%{opacity:.22;transform:translate(-50%,-50%) scale(.66);}
+  38%{opacity:.92;transform:translate(-50%,-50%) scale(1);}
+  62%{opacity:.48;transform:translate(-50%,-50%) scale(.86);}
+}
+@media (prefers-reduced-motion:reduce){
+  .tree-light{animation:none !important;opacity:.5;}
 }
 @media (min-width:1180px){
   /* 넓은 화면에서는 가운데 900px 단 밖 왼쪽 아래 여백에 놓인다 */
   .tree-scene{position:fixed;left:0;bottom:-2px;width:0;height:0;margin:0;z-index:1;}
   .tree-scene::before{left:-60px;bottom:0;width:460px;height:150px;}
   .tree-scene::after{display:none;}
-  .tree-img{width:min(calc((100vw - 940px) / 2), 300px);}
+  .tree-wrap{width:min(calc((100vw - 940px) / 2), 300px);}
 }
 
 /* ---------- 푸터 ---------- */
@@ -756,12 +794,41 @@ a{color:inherit;}
   </p>
 
   <!-- 겨울 트리 장식 (pointer-events:none — 글자·버튼을 가리지 않습니다)
-       이미지는 한나 님이 보내준 사진에서 tools/extract_tree.py 로 추출했습니다(별·전구·기둥 + 눈더미). -->
+       이미지는 한나 님이 보내준 사진에서 tools/extract_tree.py 로 추출했습니다(별·전구·기둥 + 눈더미).
+       전구 위치는 assets/christmas-tree.png(496×880)에서 노란 전구 픽셀을 검출해 % 좌표로 옮겼습니다. -->
   <div class="tree-scene" aria-hidden="true">
-    <picture>
-      <source srcset="./assets/christmas-tree.webp" type="image/webp">
-      <img class="tree-img" src="./assets/christmas-tree.png" alt="" width="496" height="880" decoding="async">
-    </picture>
+    <div class="tree-wrap">
+      <picture>
+        <source srcset="./assets/christmas-tree.webp" type="image/webp">
+        <img class="tree-img" src="./assets/christmas-tree.png" alt="" width="496" height="880" decoding="async">
+      </picture>
+      <span class="tree-light star" style="left:50.90%;top:4.84%;--d:-0.6s"></span>
+      <span class="tree-light" style="left:45.03%;top:19.71%;--d:-0.15s;animation-duration:2.2s"></span>
+      <span class="tree-light" style="left:52.19%;top:22.14%;--d:-0.46s;animation-duration:1.8s"></span>
+      <span class="tree-light" style="left:59.93%;top:22.55%;--d:-0.77s;animation-duration:2.6s"></span>
+      <span class="tree-light" style="left:65.70%;top:31.95%;--d:-1.08s;animation-duration:2.0s"></span>
+      <span class="tree-light" style="left:58.78%;top:32.23%;--d:-1.39s;animation-duration:2.4s"></span>
+      <span class="tree-light" style="left:62.45%;top:34.41%;--d:-1.70s;animation-duration:1.7s"></span>
+      <span class="tree-light" style="left:50.08%;top:36.89%;--d:-2.01s;animation-duration:2.8s"></span>
+      <span class="tree-light" style="left:56.17%;top:37.44%;--d:-2.32s;animation-duration:2.1s"></span>
+      <span class="tree-light" style="left:32.67%;top:38.40%;--d:-2.63s;animation-duration:2.3s"></span>
+      <span class="tree-light" style="left:39.30%;top:39.25%;--d:-2.94s;animation-duration:1.9s"></span>
+      <span class="tree-light" style="left:28.21%;top:48.87%;--d:-3.25s;animation-duration:2.5s"></span>
+      <span class="tree-light" style="left:42.17%;top:49.61%;--d:-3.56s;animation-duration:2.0s"></span>
+      <span class="tree-light" style="left:34.46%;top:51.10%;--d:-3.87s;animation-duration:2.7s"></span>
+      <span class="tree-light" style="left:57.82%;top:51.78%;--d:-4.18s;animation-duration:1.8s"></span>
+      <span class="tree-light" style="left:47.63%;top:53.53%;--d:-4.49s;animation-duration:2.2s"></span>
+      <span class="tree-light" style="left:78.52%;top:53.47%;--d:-4.80s;animation-duration:2.4s"></span>
+      <span class="tree-light" style="left:71.95%;top:54.91%;--d:-5.11s;animation-duration:1.7s"></span>
+      <span class="tree-light" style="left:63.63%;top:55.06%;--d:-5.42s;animation-duration:2.6s"></span>
+      <span class="tree-light" style="left:78.56%;top:65.14%;--d:-5.73s;animation-duration:2.1s"></span>
+      <span class="tree-light" style="left:61.02%;top:67.15%;--d:-6.04s;animation-duration:2.3s"></span>
+      <span class="tree-light" style="left:40.85%;top:68.95%;--d:-6.35s;animation-duration:1.9s"></span>
+      <span class="tree-light" style="left:69.21%;top:69.03%;--d:-6.66s;animation-duration:2.5s"></span>
+      <span class="tree-light" style="left:17.61%;top:69.63%;--d:-6.97s;animation-duration:2.0s"></span>
+      <span class="tree-light" style="left:50.33%;top:71.52%;--d:-7.28s;animation-duration:2.8s"></span>
+      <span class="tree-light" style="left:28.96%;top:71.76%;--d:-7.59s;animation-duration:2.2s"></span>
+    </div>
   </div>
 </main>
 
