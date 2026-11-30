@@ -2145,8 +2145,8 @@ document.addEventListener('keydown', function (e) {
 
 /* ------------------------- 눈 내리는 효과 (바탕) ------------------------- */
 /* 함박눈이 아니라 아주 작은 눈송이가 천천히, 살짝 좌우로 흩날리며 내립니다.
-   - 지름 1.5~3.5px(기기 픽셀 아님, CSS px) · 투명도 0.18~0.52 · 초당 7~22px 로 아주 천천히
-   - 모바일 34개 · 태블릿 48개 · 데스크톱 64개로 절제된 밀도
+   - 지름 1.5~3.5px(기기 픽셀 아님, CSS px) · 투명도 0.28~0.64 · 초당 7~22px 로 아주 천천히
+   - 모바일 38개 · 태블릿 52개 · 데스크톱 70개로 절제된 밀도
    - 캔버스는 카드 뒤(z-index:-1)에 있고 pointer-events:none 이라 터치를 가로막지 않습니다.
    - 흐린 탭에서는 멈추고, prefers-reduced-motion 이면 아예 그리지 않습니다. */
 (function () {
@@ -2167,8 +2167,8 @@ document.addEventListener('keydown', function (e) {
   var sctx = sprite.getContext('2d');
   var grad = sctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
   grad.addColorStop(0, 'rgba(255,255,255,1)');
-  grad.addColorStop(0.42, 'rgba(255,255,255,.82)');
-  grad.addColorStop(0.72, 'rgba(255,255,255,.34)');
+  grad.addColorStop(0.42, 'rgba(255,255,255,.9)');
+  grad.addColorStop(0.72, 'rgba(255,255,255,.42)');
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   sctx.fillStyle = grad;
   sctx.beginPath();
@@ -2177,9 +2177,9 @@ document.addEventListener('keydown', function (e) {
 
   function targetCount() {
     var w = window.innerWidth || 390;
-    if (w >= 1024) return 64;
-    if (w >= 700) return 48;
-    return 34;
+    if (w >= 1024) return 70;
+    if (w >= 700) return 52;
+    return 38;
   }
   function makeFlake(anywhere) {
     var size = 1.5 + Math.random() * 2;              /* 지름 1.5 ~ 3.5px */
@@ -2187,7 +2187,7 @@ document.addEventListener('keydown', function (e) {
       x: Math.random() * (W || window.innerWidth),
       y: anywhere ? Math.random() * (H || window.innerHeight) : -4 - Math.random() * 12,
       r: size / 2,                                     /* 그리기용 반지름 */
-      a: 0.18 + Math.random() * 0.34,                  /* 은은한 투명도 */
+      a: 0.28 + Math.random() * 0.36,                  /* 은은한 투명도 */
       vy: 7 + Math.random() * 15,                      /* 아주 천천히 내려갑니다 */
       sway: 5 + Math.random() * 13,                    /* 좌우로 흩날리는 폭 */
       phase: Math.random() * Math.PI * 2,
