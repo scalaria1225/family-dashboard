@@ -691,6 +691,17 @@ a{color:inherit;}
   .tree-wrap{width:min(calc((100vw - 940px) / 2), 300px);}
 }
 
+/* ---------- 눈 내리는 효과 (바탕 레이어 — 터치 방해 없음) ---------- */
+/* 아주 작은 눈송이가 천천히 좌우로 흩날리며 내립니다. 카드보다 뒤에 놓여 글씨를 가리지 않습니다. */
+#snow{
+  position:fixed;inset:0;width:100%;height:100%;
+  display:block;pointer-events:none;
+  z-index:-1;
+}
+@media (prefers-reduced-motion:reduce){
+  #snow{display:none;}
+}
+
 /* ---------- 푸터 ---------- */
 .foot{
   max-width:900px;margin:16px auto 0;padding:0 4px 10px;
@@ -711,6 +722,8 @@ a{color:inherit;}
 </style>
 </head>
 <body>
+<!-- 눈 내리는 바탕 레이어 (canvas, pointer-events:none — 클릭·터치를 가로막지 않습니다) -->
+<canvas id="snow" aria-hidden="true"></canvas>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
@@ -941,6 +954,28 @@ function dateKey(d) {
   var x = d || new Date();
   return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
 }
+
+/* 한국 시간(Asia/Seoul) 기준 오늘 날짜 — 할 일 체크 리셋의 기준입니다.
+   가족은 모두 한국에 살지만, 기기 시간대가 달라도 같은 날짜로 맞추려고 서울 시간을 씁니다.
+   (한국은 서머타임이 없어 UTC+9 로 계산해도 같습니다) */
+var SEOUL_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function seoulDateKey(d) {
+  var x = d ? new Date(d) : new Date();
+  try {
+    var s = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(x);
+    if (SEOUL_DATE_RE.test(s)) return s;
+  } catch (e) {}
+  var t = new Date(x.getTime() + 9 * 3600 * 1000);
+  return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate());
+}
+/* 한국 시간 다음 자정까지 남은 밀리초 (조금 지나서 깨어나도록 1.5초 여유) */
+function msUntilSeoulMidnight() {
+  var seoulNow = Date.now() + 9 * 3600 * 1000;
+  var nextMidnight = (Math.floor(seoulNow / 86400000) + 1) * 86400000;
+  return Math.max(1000, nextMidnight - seoulNow + 1500);
+}
 function fmtDateLong(d) {
   return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAY_KO[d.getDay()] + '요일';
 }
@@ -1149,7 +1184,9 @@ function defaultState() {
   FAMILY.forEach(function (m) { statuses[m.id] = { key: STATUS_DEFAULT_KEY, at: null }; });
   return {
     v: 2,
-    today: dateKey(),
+    today: seoulDateKey(),
+    /* 오늘의 할 일 체크를 마지막으로 새로 시작한 날 (Asia/Seoul YYYY-MM-DD) — 가족 클라우드에도 함께 저장됩니다 */
+    lastTaskResetDate: seoulDateKey(),
     members: members,
     statuses: statuses,
     /* 이번주 중요한 일 — 아이 둘 칸. 예현(노랑) · 예서(분홍) */
@@ -1263,7 +1300,12 @@ function normalize(raw) {
   /* 이번주 중요한 일 (없으면 빈 칸 두 개로 시작) */
   base.weeklyImportant = sanitizeWeekly(raw.weeklyImportant);
 
-  base.today = typeof raw.today === 'string' ? raw.today : dateKey();
+  /* 할 일 체크 리셋 기준일. 이 항목이 없던 예전 기록은 today 값을 이어받고,
+     그것도 없으면 오늘로 기록만 해 둡니다(지난 기록의 체크를 지우지 않고 그대로 인정). */
+  var lastReset = SEOUL_DATE_RE.test(String(raw.lastTaskResetDate || '')) ? String(raw.lastTaskResetDate)
+    : (SEOUL_DATE_RE.test(String(raw.today || '')) ? String(raw.today) : seoulDateKey());
+  base.lastTaskResetDate = lastReset;
+  base.today = lastReset;
   base.seenIntro = !!raw.seenIntro;
   base.createdAt = numOr(raw.createdAt, Date.now());
   /* 가족 동기화용 꼬리표(마지막 변경 식별자·시각)는 그대로 이어받습니다 */
@@ -1329,6 +1371,9 @@ var Store = {
     this.state = normalize(next);
     this.save();
     this.applyingRemote = false;
+    /* 다른 폰이 어제 체크를 그대로 올려 두었으면 여기서도 새 날로 맞춥니다.
+       이미 오늘 날짜(lastTaskResetDate === 오늘)면 그대로 두고, 다시 리셋하지 않습니다. */
+    rolloverIfNeeded();
     renderAll();
   }
 };
@@ -1382,20 +1427,46 @@ function memberStats(id) {
 }
 function isComplete(id) { return memberStats(id).complete; }
 
-/* 하루가 지나면 할 일 체크를 다시 시작 */
+/* 하루가 지나면 오늘의 할 일 체크를 다시 시작 (한국 시간 자정 기준)
+   - 할 일 항목 자체는 지우지 않고 체크(done)만 풉니다.
+   - '이번주 중요한 일'(weeklyImportant)과 상태판(statuses)은 건드리지 않습니다.
+   - lastTaskResetDate 가 오늘과 같으면(다른 폰에서 이미 맞춘 경우) 아무것도 하지 않습니다. */
 function rolloverIfNeeded() {
   if (!Store.state) return false;
-  var today = dateKey();
-  if (Store.state.today === today) return false;
-  for (var i = 0; i < MEMBERS.length; i++) {
-    var slot = Store.state.members[MEMBERS[i].id];
-    if (!slot || !slot.tasks) continue;
-    var tasks = slot.tasks;
-    for (var j = 0; j < tasks.length; j++) tasks[j].done = false;
-  }
+  var today = seoulDateKey();
+  var last = String(Store.state.lastTaskResetDate || Store.state.today || '');
+  if (last === today) return false;
+  var members = Store.state.members || {};
+  Object.keys(members).forEach(function (key) {
+    var slot = members[key];
+    if (!slot || Object.prototype.toString.call(slot.tasks) !== '[object Array]') return;
+    slot.tasks.forEach(function (t) { if (t && typeof t === 'object') t.done = false; });
+  });
+  Store.state.lastTaskResetDate = today;
   Store.state.today = today;
+  /* 체크 리셋도 상태 변경 — 가족 클라우드에 새 변경으로 올려 두 폰이 같게 맞춰집니다 */
+  Store.state._rev = uid();
+  Store.state._up = Date.now();
   Store.save();
   return true;
+}
+
+/* 자정 타이머 · 화면 복귀 시 확인 — 새 날이 시작됐으면 체크를 비우고 알려 줍니다 */
+var midnightTimer = null;
+function checkNewDay() {
+  if (!rolloverIfNeeded()) return false;
+  renderAll();
+  renderDateline();
+  renderStatusBoard();
+  toast('새로운 하루가 시작됐어요! ☀️ 오늘 할 일을 다시 체크해요');
+  return true;
+}
+function scheduleMidnightReset() {
+  if (midnightTimer) clearTimeout(midnightTimer);
+  midnightTimer = setTimeout(function () {
+    checkNewDay();
+    scheduleMidnightReset();
+  }, msUntilSeoulMidnight());
 }
 
 /* ------------------------- 6. 할 일 조작 ------------------------- */
@@ -2072,14 +2143,128 @@ document.addEventListener('keydown', function (e) {
   }
 });
 
+/* ------------------------- 눈 내리는 효과 (바탕) ------------------------- */
+/* 함박눈이 아니라 아주 작은 눈송이가 천천히, 살짝 좌우로 흩날리며 내립니다.
+   - 지름 1.5~3.5px(기기 픽셀 아님, CSS px) · 투명도 0.18~0.52 · 초당 7~22px 로 아주 천천히
+   - 모바일 34개 · 태블릿 48개 · 데스크톱 64개로 절제된 밀도
+   - 캔버스는 카드 뒤(z-index:-1)에 있고 pointer-events:none 이라 터치를 가로막지 않습니다.
+   - 흐린 탭에서는 멈추고, prefers-reduced-motion 이면 아예 그리지 않습니다. */
+(function () {
+  var cvs = document.getElementById('snow');
+  if (!cvs || !cvs.getContext) return;
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if (reduce && reduce.matches) { cvs.style.display = 'none'; return; }
+
+  var ctx = cvs.getContext('2d');
+  if (!ctx) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, flakes = [], raf = 0, last = 0;
+
+  /* 부드러운 가장자리의 눈송이를 32px 스프라이트로 한 번만 그리고 매 프레임 복사합니다 */
+  var sprite = document.createElement('canvas');
+  var S = 32;
+  sprite.width = sprite.height = S;
+  var sctx = sprite.getContext('2d');
+  var grad = sctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.42, 'rgba(255,255,255,.82)');
+  grad.addColorStop(0.72, 'rgba(255,255,255,.34)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  sctx.fillStyle = grad;
+  sctx.beginPath();
+  sctx.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2);
+  sctx.fill();
+
+  function targetCount() {
+    var w = window.innerWidth || 390;
+    if (w >= 1024) return 64;
+    if (w >= 700) return 48;
+    return 34;
+  }
+  function makeFlake(anywhere) {
+    var size = 1.5 + Math.random() * 2;              /* 지름 1.5 ~ 3.5px */
+    return {
+      x: Math.random() * (W || window.innerWidth),
+      y: anywhere ? Math.random() * (H || window.innerHeight) : -4 - Math.random() * 12,
+      r: size / 2,                                     /* 그리기용 반지름 */
+      a: 0.18 + Math.random() * 0.34,                  /* 은은한 투명도 */
+      vy: 7 + Math.random() * 15,                      /* 아주 천천히 내려갑니다 */
+      sway: 5 + Math.random() * 13,                    /* 좌우로 흩날리는 폭 */
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.18 + Math.random() * 0.42,              /* 흩날림 속도 */
+      drift: (Math.random() - 0.5) * 4                 /* 살짝 옆으로 밀리는 흐름 */
+    };
+  }
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var want = targetCount();
+    while (flakes.length > want) flakes.pop();
+    while (flakes.length < want) flakes.push(makeFlake(true));
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      if (f.x > W) f.x = Math.random() * W;
+      if (f.y > H) f.y = Math.random() * H;
+    }
+    paint(0);
+  }
+  function paint(dt) {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.phase += f.speed * dt;
+      f.y += f.vy * dt;
+      f.x += f.drift * dt;
+      var x = f.x + Math.sin(f.phase) * f.sway;
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+      if (f.x < -20) f.x = W + 10;
+      else if (f.x > W + 20) f.x = -10;
+      var d = f.r * 2;
+      ctx.globalAlpha = f.a;
+      ctx.drawImage(sprite, x - d / 2, f.y - d / 2, d, d);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function frame(now) {
+    var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    last = now;
+    paint(dt);
+    raf = window.requestAnimationFrame(frame);
+  }
+  function start() {
+    if (raf) return;
+    last = 0;
+    raf = window.requestAnimationFrame(frame);
+  }
+  function stop() {
+    if (!raf) return;
+    window.cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 220);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') stop();
+    else { resize(); start(); }
+  });
+
+  resize();
+  start();
+})();
+
 /* ------------------------- 17. 시작 ------------------------- */
 function clockTick() {
   renderDateline();
   renderStatusBoard();
-  if (rolloverIfNeeded()) {
-    renderAll();
-    toast('새로운 하루가 시작됐어요! ☀️');
-  }
+  /* 30초마다 날짜를 확인 — 자정 타이머가 놓쳐도 열어 둔 화면에서 바로 체크가 새로 시작됩니다 */
+  checkNewDay();
 }
 
 function init() {
@@ -2096,6 +2281,17 @@ function init() {
 
   startFamilySync();
   setInterval(clockTick, 30000);
+  /* 밤 12시(한국 시간)에 바로 체크를 새로 시작하고, 폰을 다시 열어도 날짜를 확인합니다 */
+  scheduleMidnightReset();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    checkNewDay();
+    scheduleMidnightReset();
+  });
+  window.addEventListener('focus', function () {
+    checkNewDay();
+    scheduleMidnightReset();
+  });
 }
 
 if (document.readyState === 'loading') {
