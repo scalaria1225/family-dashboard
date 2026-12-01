@@ -814,8 +814,8 @@
     ctx.globalAlpha = a;
     // 구름 본체
     const g = ctx.createLinearGradient(0, y10 - 4, 0, cBase);
-    const topC = `rgba(${Math.round(108+lit*52)},${Math.round(122+lit*52)},${Math.round(148+lit*50)},1)`;
-    const midC = `rgba(${Math.round(78+lit*48)},${Math.round(92+lit*48)},${Math.round(116+lit*46)},1)`;
+    const topC = `rgba(${Math.round(108+lit*70)},${Math.round(122+lit*70)},${Math.round(148+lit*66)},1)`;
+    const midC = `rgba(${Math.round(78+lit*62)},${Math.round(92+lit*62)},${Math.round(116+lit*58)},1)`;
     const botC = `rgba(${Math.round(50+lit*34)},${Math.round(62+lit*34)},${Math.round(84+lit*32)},1)`;
     g.addColorStop(0, topC);
     g.addColorStop(0.45, midC);
@@ -948,18 +948,18 @@
 
     const drawChannel = (pts, wMul) => {
       // 넓은 옅은 광
-      ctx.strokeStyle = `rgba(150,180,255,${0.095*strength})`;
-      ctx.lineWidth = 15*L.k*wMul;
+      ctx.strokeStyle = `rgba(150,180,255,${0.11*strength})`;
+      ctx.lineWidth = 24*L.k*wMul;
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       dashedLine(pts, reveal);
-      ctx.strokeStyle = `rgba(185,210,255,${0.26*strength})`;
-      ctx.lineWidth = 6.6*L.k*wMul;
+      ctx.strokeStyle = `rgba(185,210,255,${0.30*strength})`;
+      ctx.lineWidth = 10*L.k*wMul;
       dashedLine(pts, reveal);
-      ctx.strokeStyle = `rgba(235,244,255,${0.70*strength})`;
-      ctx.lineWidth = 2.8*L.k*wMul;
+      ctx.strokeStyle = `rgba(235,244,255,${0.78*strength})`;
+      ctx.lineWidth = 4.2*L.k*wMul;
       dashedLine(pts, reveal);
-      ctx.strokeStyle = `rgba(255,255,255,${0.92*strength})`;
-      ctx.lineWidth = 0.95*L.k*wMul;
+      ctx.strokeStyle = `rgba(255,255,255,${0.98*strength})`;
+      ctx.lineWidth = 1.5*L.k*wMul;
       dashedLine(pts, reveal);
     };
 
@@ -1372,7 +1372,7 @@
     if(f > 0.002){
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = `rgba(150,185,255,${Math.min(0.14, f*0.13)})`;
+      ctx.fillStyle = `rgba(150,185,255,${Math.min(0.19, f*0.17)})`;
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
