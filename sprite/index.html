@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="theme-color" content="#04060f" />
+<meta name="description" content="붉은 스프라이트 번개가 생기는 과정을 다섯 단계로 보여주는 수업용 애니메이션" />
+<title>붉은 스프라이트 번개는 어떻게 생길까? | 과학문해력 수업</title>
+<style>
+  :root{
+    --ink:#eef3ff;
+    --ink-dim:#a8bad6;
+    --ink-faint:#7b8ca8;
+    --red:#ff5169;
+    --warm:#ffd39a;
+    --cyan:#8fe9ff;
+    --card:rgba(7,11,20,.74);
+    --line:rgba(150,180,235,.18);
+    --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background:#04060f;color:var(--ink);font-family:var(--font);
+    overflow:hidden;-webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  #stage{
+    position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;
+    cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    overscroll-behavior:none;
+  }
+  canvas#scene{position:absolute;inset:0;display:block;width:100%;height:100%;}
+
+  /* ---------- top brand (steps 1~5) ---------- */
+  #brand{
+    position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(12px,2vh,26px);
+    display:flex;align-items:center;gap:10px;
+    opacity:0;transform:translateY(-6px);transition:opacity .5s ease,transform .5s ease;
+    pointer-events:none;
+  }
+  #brand.on{opacity:1;transform:none;}
+  #brand .kicker{
+    font-size:clamp(10px,1.05vw,13px);letter-spacing:.14em;font-weight:700;
+    color:#ffd7dd;background:rgba(255,81,105,.14);border:1px solid rgba(255,81,105,.34);
+    border-radius:999px;padding:4px 10px;white-space:nowrap;
+  }
+  #brand .brandtitle{
+    font-size:clamp(12px,1.35vw,17px);font-weight:700;color:#c9d6ee;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  @media (max-width:700px){ #brand .brandtitle{display:none;} }
+
+  #tip{
+    position:absolute;right:clamp(14px,2.4vw,34px);top:clamp(12px,2vh,26px);
+    font-size:13px;color:var(--ink-faint);letter-spacing:.02em;
+    opacity:0;transition:opacity .6s ease;pointer-events:none;white-space:nowrap;
+  }
+  #tip.on{opacity:.85;}
+  @media (max-width:820px){ #tip{display:none;} }
+
+  /* ---------- intro (step 0) ---------- */
+  #intro{
+    position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);
+    width:min(92vw,1000px);text-align:center;pointer-events:none;
+    opacity:1;transition:opacity .55s ease,transform .55s ease,filter .55s ease;
+  }
+  #intro.gone{opacity:0;transform:translate(-50%,-56%);filter:blur(6px);}
+  #intro .kicker{
+    display:inline-block;font-size:clamp(11px,1.15vw,14px);letter-spacing:.18em;
+    font-weight:700;color:#ffd7dd;border:1px solid rgba(255,81,105,.36);
+    background:rgba(255,81,105,.12);border-radius:999px;padding:5px 13px;margin-bottom:clamp(14px,2.4vh,26px);
+  }
+  #intro h1{
+    font-size:clamp(27px,4.7vw,60px);line-height:1.26;font-weight:800;letter-spacing:-.02em;
+    text-shadow:0 0 46px rgba(120,165,255,.22),0 6px 30px rgba(0,0,0,.55);
+  }
+  #intro h1 .hl{
+    background:linear-gradient(100deg,#ffb3bd 0%,#ff5169 46%,#ff8f5e 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  #intro .sub{
+    margin-top:clamp(14px,2.6vh,26px);font-size:clamp(13px,1.55vw,20px);line-height:1.7;
+    color:#b6c6e0;font-weight:500;
+  }
+  #intro .sub .mb{display:none;}
+  @media (max-width:560px){ #intro .sub .mb{display:block;} }
+
+  /* ---------- hint (step 0, bottom) ---------- */
+  #hint{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 74px);
+    display:flex;align-items:center;gap:9px;white-space:nowrap;
+    font-size:clamp(13px,1.4vw,18px);font-weight:700;color:#dbe7ff;
+    text-shadow:0 2px 14px rgba(0,0,0,.7);
+    opacity:1;transition:opacity .4s ease;pointer-events:none;
+  }
+  #hint.gone{opacity:0;}
+  #hint .dot{
+    width:11px;height:11px;border-radius:50%;background:#ff5169;
+    box-shadow:0 0 0 0 rgba(255,81,105,.55);animation:pulse 1.7s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,81,105,.55);}
+    70%{box-shadow:0 0 0 16px rgba(255,81,105,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,81,105,0);}
+  }
+
+  /* ---------- footer ---------- */
+  #footer{
+    position:absolute;left:0;right:0;bottom:0;
+    display:flex;flex-direction:column;align-items:center;gap:9px;
+    padding:0 clamp(10px,2vw,20px) calc(10px + env(safe-area-inset-bottom,0px));
+    pointer-events:none;
+  }
+  #caption{
+    pointer-events:none;
+    width:min(1020px,100%);
+    background:var(--card);
+    -webkit-backdrop-filter:blur(12px) saturate(120%);
+    backdrop-filter:blur(12px) saturate(120%);
+    border:1px solid var(--line);border-radius:18px;
+    padding:clamp(11px,1.5vh,16px) clamp(14px,2vw,24px) clamp(10px,1.4vh,14px);
+    box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+    opacity:0;transform:translateY(10px);
+    transition:opacity .42s ease,transform .42s ease;
+  }
+  #caption.on{opacity:1;transform:none;}
+  .cap-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  #badge{
+    font-size:clamp(11px,1.1vw,14px);font-weight:800;letter-spacing:.02em;
+    color:#ffd2d8;background:linear-gradient(180deg,rgba(255,81,105,.28),rgba(255,81,105,.14));
+    border:1px solid rgba(255,81,105,.42);border-radius:999px;
+    padding:2px 10px;white-space:nowrap;
+  }
+  #capTitle{
+    font-size:clamp(15px,1.85vw,25px);font-weight:800;letter-spacing:-.01em;color:#f4f8ff;
+  }
+  #capDesc{
+    margin-top:clamp(4px,.8vh,8px);
+    font-size:clamp(13px,1.42vw,19px);line-height:1.62;color:#c6d4ea;font-weight:500;
+    word-break:keep-all;
+  }
+  #capDesc b{color:#fff;font-weight:800;}
+  #capDesc b.cg{color:#ffe0a6;}
+  #footnote{
+    margin-top:clamp(5px,.9vh,9px);
+    font-size:clamp(10.5px,1.02vw,13px);line-height:1.5;color:#8797b2;font-weight:500;
+    word-break:keep-all;
+  }
+
+  #controls{
+    pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;
+    flex-wrap:wrap;
+  }
+  #controls button{
+    font-family:inherit;font-size:clamp(12.5px,1.2vw,15.5px);font-weight:700;color:#dce7fb;
+    background:rgba(15,23,38,.82);border:1px solid rgba(150,180,235,.24);
+    border-radius:999px;padding:0 clamp(12px,1.6vw,18px);height:40px;
+    cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .12s ease,opacity .18s ease;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    box-shadow:0 8px 22px rgba(0,0,0,.35);
+  }
+  #controls button:hover:not(:disabled){background:rgba(34,50,80,.92);border-color:rgba(170,200,255,.45);}
+  #controls button:active:not(:disabled){transform:scale(.96);}
+  #controls button:disabled{opacity:.3;cursor:default;}
+  #controls button:focus-visible{outline:2px solid #7fb0ff;outline-offset:2px;}
+  #controls #next{
+    background:linear-gradient(180deg,rgba(255,81,105,.9),rgba(214,45,72,.9));
+    border-color:rgba(255,140,155,.55);color:#fff;
+    box-shadow:0 8px 24px rgba(220,50,80,.32);
+  }
+  #controls #next:hover:not(:disabled){background:linear-gradient(180deg,rgba(255,105,125,.95),rgba(230,55,84,.95));}
+  #counter{
+    min-width:clamp(62px,7vw,84px);text-align:center;
+    font-size:clamp(13px,1.3vw,16px);font-weight:800;color:#cfe0f8;
+    font-variant-numeric:tabular-nums;letter-spacing:.04em;
+  }
+  #counter .cur{color:#fff;}
+  @media (max-width:420px){
+    #controls{gap:6px;}
+    #controls button{padding:0 11px;height:38px;}
+  }
+</style>
+</head>
+<body>
+<div id="stage" role="application" aria-label="붉은 스프라이트 번개 발생 과정 단계별 애니메이션">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div id="brand">
+    <span class="kicker">과학문해력 수업</span>
+    <span class="brandtitle">붉은 스프라이트 번개는 어떻게 생길까?</span>
+  </div>
+
+  <div id="tip">클릭 · 스페이스바 · → 다음 단계</div>
+
+  <div id="intro">
+    <span class="kicker">과학문해력 수업 · 대기 전기</span>
+    <h1><span class="hl">붉은 스프라이트 번개</span>는<br />어떻게 생길까?</h1>
+    <p class="sub">구름 위 50~90km 하늘에서 벌어지는 일을<br class="mb" /> 다섯 단계로 하나씩 보여드릴게요.</p>
+  </div>
+
+  <div id="hint"><span class="dot"></span>화면을 클릭해 1단계 시작</div>
+
+  <div id="footer">
+    <div id="caption">
+      <div class="cap-head">
+        <span id="badge">1단계</span>
+        <span id="capTitle">구름 속 전하 분리</span>
+      </div>
+      <p id="capDesc"></p>
+      <p id="footnote">※ 그림 속 고도 간격과 구름 크기는 한눈에 보기 쉽게 단순화한 도식입니다. 실제 적란운 꼭대기는 10~15km, 스프라이트는 그보다 훨씬 높은 50~90km에서 나타납니다.</p>
+    </div>
+    <div id="controls">
+      <button id="prev" type="button" aria-label="이전 단계">◀ 이전</button>
+      <div id="counter" aria-live="polite"><span class="cur">0</span> / 5</div>
+      <button id="next" type="button" aria-label="다음 단계">다음 ▶</button>
+      <button id="reset" type="button" aria-label="처음으로">처음으로 ↺</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     기초 유틸
+  ========================================================= */
+  const FONT = '"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif';
+  const TAU = Math.PI * 2;
+  const clamp = (v,a,b)=> v<a?a:(v>b?b:v);
+  const lerp  = (a,b,t)=> a+(b-a)*t;
+  const easeOut = t => 1-Math.pow(1-t,3);
+  const easeOutBack = t => { const c=1.6; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+  /* =========================================================
+     DOM
+  ========================================================= */
+  const stage    = document.getElementById('stage');
+  const canvas   = document.getElementById('scene');
+  const ctx      = canvas.getContext('2d', { alpha:false });
+  const brandEl  = document.getElementById('brand');
+  const tipEl    = document.getElementById('tip');
+  const introEl  = document.getElementById('intro');
+  const hintEl   = document.getElementById('hint');
+  const capEl    = document.getElementById('caption');
+  const badgeEl  = document.getElementById('badge');
+  const capTitle = document.getElementById('capTitle');
+  const capDesc  = document.getElementById('capDesc');
+  const prevBtn  = document.getElementById('prev');
+  const nextBtn  = document.getElementById('next');
+  const resetBtn = document.getElementById('reset');
+  const counterEl= document.getElementById('counter');
+
+  /* =========================================================
+     단계 콘텐츠
+  ========================================================= */
+  const STEPS = [
+    null,
+    {
+      badge:'1단계', title:'구름 속 전하 분리',
+      desc:'적란운 속에서 얼음 알갱이가 서로 부딪치면, 가벼운 얼음은 <b>(+)전하</b>를 띠고 위로, 무거운 알갱이는 <b>(−)전하</b>를 띠고 아래로 가라앉습니다. 구름 위와 아래에 전하가 차곡차곡 쌓여요.'
+    },
+    {
+      badge:'2단계', title:'강력한 번개 — 양(+)전하 번개(+CG)',
+      desc:'위쪽 (+)전하가 한계를 넘으면, 구름 윗부분의 <b class="cg">양(+)전하가 한꺼번에 땅으로 내리치는</b> 아주 강한 번개(<b class="cg">+CG</b>)가 칩니다. 스프라이트는 바로 이 번개 직후에 나타납니다.'
+    },
+    {
+      badge:'3단계', title:'구름 위 전기장의 급격한 변화',
+      desc:'번개로 구름 위 전하가 순식간에 빠져나가면서, 구름 위쪽(<b>성층권~중간권</b>)의 전기장이 크게 흔들리며 위로 솟구칩니다.'
+    },
+    {
+      badge:'4단계', title:'전자와 질소 분자의 충돌',
+      desc:'강해진 전기장에 이끌린 <b>전자(e⁻)</b>가 50~90km 높은 대기에서 빠르게 가속되어 <b>질소 분자(N₂)</b>와 부딪힙니다. 이때 에너지가 질소 분자로 전달돼요.'
+    },
+    {
+      badge:'5단계', title:'붉은 스프라이트 발광 — 약 50~90km',
+      desc:'에너지를 받은 질소 분자가 빛을 내며, <b class="cg">붉은 스프라이트</b>가 50~90km 하늘에 순식간에 피어오릅니다. 위는 붉게 퍼지고, 아래 가느다란 끝은 푸르스름합니다.'
+    }
+  ];
+  const MAX_STEP = 5;
+
+  /* =========================================================
+     상태
+  ========================================================= */
+  let step = 0;
+  let stepT = performance.now();
+  let W = 0, H = 0, dpr = 1;
+  let L = null;
+  let lastT = performance.now();
+  let flashT = -1e9;             // 번개가 시작된 시각 (플래시 계산용)
+  let clock = performance.now(); // 화면연출용 시계
+
+  const vis = { 1:0, 2:0, 3:0, 4:0, 5:0 };
+  const visTarget = { 1:0, 2:0, 3:0, 4:0, 5:0 };
+
+  /* =========================================================
+     레이아웃
+  ========================================================= */
+  const bgCanvas = document.createElement('canvas');
+  const bgx = bgCanvas.getContext('2d');
+
+  let stars = [];
+  let cloudPath = null;
+  let boltGeom = null;
+  let spriteGeom = null;
+  let fieldArrowXs = [];
+  let molecules = [];
+  let electrons = [];
+  let iceParticles = [];
+
+  function layout(){
+    const rect = stage.getBoundingClientRect();
+    W = Math.max(320, Math.round(rect.width));
+    H = Math.max(360, Math.round(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width  = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    // 캡션 카드 상단을 기준으로 지표면 높이 결정 (장면이 카드에 가리지 않도록)
+    const cRect = capEl.getBoundingClientRect();
+    const sRect = stage.getBoundingClientRect();
+    const capTop = cRect.top - sRect.top;
+    const gap = H < 560 ? 12 : (W < 560 ? 24 : 38);
+    const groundY = clamp(capTop - gap, H*0.48, H*0.92);
+    const topY = Math.max(34, H * 0.075);
+    const H0 = groundY - topY;
+    const cloudH = clamp(H0 * 0.340, 96, 210);
+    const k = clamp(Math.min(W/1000, H/700), 0.72, 1.42);
+
+    L = {
+      W, H, dpr, k, topY, groundY,
+      usable: H0,
+      cx: W * 0.5,
+      cloudH: cloudH,
+      y10: groundY - cloudH,
+      y50: groundY - cloudH - H0 * 0.220,
+      y90: 0
+    };
+    L.cloudTop = L.y10;
+    L.cloudBase = L.y10 + cloudH * 0.78;
+    L.cloudH = L.cloudBase - L.y10;
+    L.y90 = Math.max(topY, L.y50 - H0 * 0.440);
+    L.band = L.y50 - L.y90;
+
+    buildStars();
+    buildCloud();
+    buildBolt();
+    buildSprite();
+    buildField();
+    buildParticles();
+    drawBackdrop();
+  }
+
+  /* ---------- 별 ---------- */
+  function buildStars(){
+    const rnd = mulberry32(77);
+    stars = [];
+    const n = Math.round(clamp(W*H/9000, 70, 230));
+    for(let i=0;i<n;i++){
+      const x = rnd()*W;
+      const y = rnd()*L.groundY*0.98;
+      const r = 0.35 + rnd()*rnd()*1.7;
+      const a = 0.16 + rnd()*0.62;
+      const tw = rnd()*TAU;
+      stars.push({x, y, r, a, tw, sp:0.4+rnd()*1.2});
+    }
+    // 밝은 별 몇 개 (십자 반짝임)
+    stars.bright = [];
+    for(let i=0;i<6;i++){
+      stars.bright.push({x:rnd()*W, y:rnd()*L.groundY*0.72, r:1.2+rnd()*1.1, a:0.5+rnd()*0.4, tw:rnd()*TAU});
+    }
+  }
+
+  /* ---------- 구름 ---------- */
+  function buildCloud(){
+    const {cx, y10, W:width} = L;
+    const cH = L.cloudH;
+    const cW = Math.min(width * 0.86, cH * 4.2);
+    L.cloudW = cW;
+    const X = u => cx + u * cW * 0.5;
+    const Y = v => y10 + v * cH;
+    const p = new Path2D();
+    // 적란운 실루엣: 넓은 모루 + 불룩한 몸통 + 봉긋한 밑면
+    p.moveTo(X(-0.50), Y(0.30));
+    p.bezierCurveTo(X(-0.47), Y(0.10), X(-0.34), Y(0.02), X(-0.20), Y(0.04));
+    p.bezierCurveTo(X(-0.12), Y(-0.03), X(0.02), Y(-0.02), X(0.10), Y(0.04));
+    p.bezierCurveTo(X(0.24), Y(0.00), X(0.40), Y(0.08), X(0.50), Y(0.30));
+    p.bezierCurveTo(X(0.45), Y(0.40), X(0.41), Y(0.44), X(0.39), Y(0.52));
+    p.bezierCurveTo(X(0.42), Y(0.62), X(0.39), Y(0.74), X(0.30), Y(0.82));
+    p.bezierCurveTo(X(0.25), Y(0.95), X(0.13), Y(1.00), X(0.05), Y(0.97));
+    p.bezierCurveTo(X(-0.01), Y(1.02), X(-0.09), Y(1.00), X(-0.15), Y(0.96));
+    p.bezierCurveTo(X(-0.26), Y(0.99), X(-0.34), Y(0.90), X(-0.36), Y(0.80));
+    p.bezierCurveTo(X(-0.42), Y(0.70), X(-0.42), Y(0.58), X(-0.38), Y(0.50));
+    p.bezierCurveTo(X(-0.44), Y(0.44), X(-0.47), Y(0.38), X(-0.50), Y(0.30));
+    p.closePath();
+    cloudPath = p;
+  }
+
+  /* ---------- 번개 ---------- */
+  function buildBolt(){
+    const rnd = mulberry32(20261201);
+    const cH = L.cloudH;
+    const startX = L.cx + (rnd()-0.5) * W*0.02;
+    const startY = L.y10 + cH*0.30;
+    const endX   = L.cx + (rnd()-0.5) * W*0.05;
+    const endY   = L.groundY - 1;
+    const segs = 13;
+    const pts = [{x:startX, y:startY}];
+    for(let i=1;i<=segs;i++){
+      const t = i/segs;
+      const y = lerp(startY, endY, t);
+      const spread = W*0.020 * (1 - t*0.55);
+      const x = lerp(startX, endX, t) + (rnd()-0.5)*spread*2;
+      pts.push({x, y});
+    }
+    const branches = [];
+    for(let b=0;b<3;b++){
+      const idx = 3 + Math.floor(rnd()*(segs-5));
+      const p0 = pts[idx];
+      const dir = rnd()<0.5 ? -1 : 1;
+      const nb = 3 + Math.floor(rnd()*2);
+      const bp = [{x:p0.x, y:p0.y}];
+      for(let i=1;i<=nb;i++){
+        const t = i/nb;
+        bp.push({
+          x: p0.x + dir*t*(W*0.022 + rnd()*W*0.014),
+          y: p0.y + t*(endY-startY)*0.16*(0.7+rnd()*0.7)
+        });
+      }
+      branches.push(bp);
+    }
+    // 채널 길이 누적 (진행 그리기용)
+    let total = 0;
+    const cum = [0];
+    for(let i=1;i<pts.length;i++){
+      total += Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
+      cum.push(total);
+    }
+    boltGeom = {pts, branches, total, cum, endX, endY};
+  }
+
+  /* ---------- 전기장 화살표 ---------- */
+  function buildField(){
+    const n = W < 560 ? 5 : (W < 900 ? 7 : 9);
+    const span = Math.min(W*0.62, 760*L.k);
+    fieldArrowXs = [];
+    for(let i=0;i<n;i++){
+      const u = n===1?0:(i/(n-1))*2-1;
+      fieldArrowXs.push(L.cx + u*span*0.5);
+    }
+  }
+
+  /* ---------- 입자(4단계) ---------- */
+  function buildParticles(){
+    const rnd = mulberry32(9911);
+    const top = L.y90 + (L.y50-L.y90)*0.03;
+    const bot = L.y50 - (L.y50-L.y90)*0.05;
+    molecules = [];
+    const mn = W < 560 ? 9 : 14;
+    for(let i=0;i<mn;i++){
+      molecules.push({
+        x: L.cx + (rnd()-0.5) * Math.min(W*0.66, 820*L.k),
+        y: lerp(top, bot, rnd()),
+        r: 3.4 + rnd()*1.6,
+        ph: rnd()*TAU,
+        spin: (rnd()-0.5)*0.9,
+        hitT: -1e9
+      });
+    }
+    electrons = [];
+    const en = W < 560 ? 7 : 10;
+    for(let i=0;i<en;i++){
+      electrons.push({
+        x: L.cx + (rnd()-0.5)*Math.min(W*0.60, 760*L.k),
+        y: lerp(top, bot, rnd()),
+        v: 0.028 + rnd()*0.028,     // 화면 높이 대비 /초
+        ph: rnd()*TAU,
+        amp: 8 + rnd()*18,
+        cool: 0
+      });
+    }
+    // 1단계 얼음 알갱이
+    iceParticles = [];
+    const iceN = W < 560 ? 30 : 48;
+    for(let i=0;i<iceN;i++){
+      iceParticles.push({
+        x: L.cx + (rnd()-0.5)*L.cloudW*0.28,
+        y: lerp(L.y10 + L.cloudH*0.18, L.cloudBase - L.cloudH*0.12, rnd()),
+        v: 0.10 + rnd()*0.16,
+        ph: rnd()*TAU,
+        sp: 0.8 + rnd()*1.8,
+        spark: -1e9
+      });
+    }
+  }
+
+  /* ---------- 스프라이트 ---------- */
+  function buildSprite(){
+    const rnd = mulberry32(31415);
+    const bottom = L.y50;
+    const band = bottom - L.y90;
+    const top = L.y90 + band * 0.14;
+    const h = bottom - top;
+    const halfW = Math.min(W * 0.30, h * 0.85);
+    const n = W < 560 ? 15 : 25;
+    const profile = (t) => {
+      // 아래에서 살짝 좁았다가 위로 갈수록 넓게 퍼지는 '커튼' 형태
+      if(t < 0.26) return lerp(0.30, 0.90, easeOut(t/0.26));
+      if(t < 0.86) return lerp(0.90, 1.00, (t-0.26)/0.60);
+      return lerp(1.00, 0.90, (t-0.86)/0.14);
+    };
+    const strands = [];
+    for(let i=0;i<n;i++){
+      const u = n===1 ? 0 : (i/(n-1))*2-1;
+      const ph = rnd()*TAU;
+      const wob = 0.040 + rnd()*0.055;
+      const spread = 0.90 + rnd()*0.12;
+      const hMul = 0.80 + rnd()*0.20;   // 기둥마다 높이를 조금씩 달리해 위쪽을 부드럽게
+      const steps = 30;
+      const pts = [];
+      for(let s=0;s<=steps;s++){
+        const t = s/steps;
+        const x = L.cx + u*halfW*profile(t)*spread
+                + Math.sin(t*3.4 + ph)*halfW*wob
+                + Math.sin(t*7.9 + ph*1.7)*halfW*wob*0.34;
+        const y = bottom - t*h*hMul;
+        pts.push({x, y, t});
+      }
+      const tip = pts[pts.length-1];
+      // 위쪽 잔가닥
+      const hairs = [];
+      for(let b=0;b<2;b++){
+        const sgn = u === 0 ? (b === 0 ? -1 : 1) : Math.sign(u);
+        const dir = sgn * (0.10 + rnd()*0.30);
+        const len = h*(0.04 + rnd()*0.07);
+        const hp = [];
+        for(let s=0;s<=6;s++){
+          const q = s/6;
+          hp.push({
+            x: tip.x + dir*q*halfW*0.16 + Math.sin(q*2.2 + ph)*halfW*0.02,
+            y: tip.y - q*len
+          });
+        }
+        hairs.push({pts:hp, delay: 0.34 + rnd()*0.28});
+      }
+      // 아래 푸른 덩굴손
+      const base = pts[0];
+      const tendrils = [];
+      for(let b=0;b<2;b++){
+        const sgn = u === 0 ? (b === 0 ? -1 : 1) : Math.sign(u);
+        const dir = sgn * (0.18 + rnd()*0.65);
+        const len = h*(0.10 + rnd()*0.10);
+        const tp = [];
+        for(let s=0;s<=5;s++){
+          const q = s/5;
+          tp.push({
+            x: base.x + dir*q*halfW*0.20 + Math.sin(q*2.4 + ph)*halfW*0.03,
+            y: base.y + q*len
+          });
+        }
+        tendrils.push({pts:tp});
+      }
+      strands.push({pts, hairs, tendrils, u, delay: 0.10 + Math.abs(u)*0.15 + rnd()*0.08});
+    }
+    // 몸통 실루엣 (빛무리용)
+    const body = new Path2D();
+    const bodyInner = new Path2D();
+    const N = 26;
+    body.moveTo(L.cx - halfW*profile(0)*0.9, bottom + 1);
+    for(let s=1;s<=N;s++){ const t=s/N; body.lineTo(L.cx - halfW*profile(t)*0.98, bottom - t*h); }
+    for(let s=N;s>=0;s--){ const t=s/N; body.lineTo(L.cx + halfW*profile(t)*0.98, bottom - t*h); }
+    body.closePath();
+    bodyInner.moveTo(L.cx - halfW*profile(0)*0.5, bottom + 1);
+    for(let s=1;s<=N;s++){ const t=s/N; bodyInner.lineTo(L.cx - halfW*profile(t)*0.58, bottom - t*h); }
+    for(let s=N;s>=0;s--){ const t=s/N; bodyInner.lineTo(L.cx + halfW*profile(t)*0.58, bottom - t*h); }
+    bodyInner.closePath();
+    spriteGeom = {strands, top, bottom, h, halfW, band, body, bodyInner};
+  }
+
+  /* =========================================================
+     배경 (정적) 그리기
+  ========================================================= */
+  function drawBackdrop(){
+    bgCanvas.width = canvas.width;
+    bgCanvas.height = canvas.height;
+    bgx.setTransform(dpr,0,0,dpr,0,0);
+    bgx.clearRect(0,0,W,H);
+
+    // 하늘
+    const g = bgx.createLinearGradient(0, 0, 0, L.groundY);
+    g.addColorStop(0.00, '#04060e');
+    g.addColorStop(0.35, '#070d1b');
+    g.addColorStop(0.65, '#0d1729');
+    g.addColorStop(0.86, '#14233b');
+    g.addColorStop(1.00, '#1b2f4c');
+    bgx.fillStyle = g;
+    bgx.fillRect(0, 0, W, L.groundY + 4);
+
+    // 아주 옅은 대기광
+    const ag = bgx.createRadialGradient(W*0.5, L.groundY*1.02, 0, W*0.5, L.groundY*1.02, Math.max(W,H)*0.75);
+    ag.addColorStop(0, 'rgba(70,110,170,.22)');
+    ag.addColorStop(0.45, 'rgba(40,70,120,.10)');
+    ag.addColorStop(1, 'rgba(20,35,70,0)');
+    bgx.fillStyle = ag;
+    bgx.fillRect(0,0,W,L.groundY+4);
+
+    // 별
+    for(const s of stars){
+      bgx.globalAlpha = s.a;
+      bgx.fillStyle = '#dfe9ff';
+      bgx.beginPath();
+      bgx.arc(s.x, s.y, s.r, 0, TAU);
+      bgx.fill();
+    }
+    bgx.globalAlpha = 1;
+
+    // 고도선
+    const lines = [
+      {y:L.y90, label:'90km', sub:'중간권 상부'},
+      {y:L.y50, label:'50km', sub:'중간권 아래'},
+      {y:L.y10, label:'10km', sub:'대류권 꼭대기'},
+      {y:L.groundY, label:'0km', sub:'지표면'}
+    ];
+    const fs = Math.max(11, 15.5*L.k);
+    bgx.font = `700 ${fs}px ${FONT}`;
+    bgx.textBaseline = 'alphabetic';
+    for(const ln of lines){
+      bgx.save();
+      bgx.strokeStyle = ln.y===L.groundY ? 'rgba(150,190,220,.30)' : 'rgba(150,178,220,.22)';
+      bgx.lineWidth = 1;
+      bgx.setLineDash([7, 7]);
+      bgx.beginPath();
+      bgx.moveTo(fs*3.6, ln.y);
+      bgx.lineTo(W - fs*1.2, ln.y);
+      bgx.stroke();
+      bgx.restore();
+
+      bgx.fillStyle = ln.y===L.groundY ? 'rgba(196,220,240,.85)' : 'rgba(178,198,228,.88)';
+      bgx.textAlign = 'left';
+      bgx.fillText(ln.label, fs*0.9, ln.y - fs*0.38);
+      if(W > 720){
+        bgx.save();
+        bgx.font = `500 ${fs*0.72}px ${FONT}`;
+        bgx.fillStyle = 'rgba(140,162,196,.55)';
+        bgx.fillText(ln.sub, fs*0.9, ln.y + fs*0.92);
+        bgx.restore();
+        bgx.font = `700 ${fs}px ${FONT}`;
+      }
+    }
+
+    // 권역 이름 (오른쪽)
+    if(W > 560){
+      const rz = Math.max(10, 12.5*L.k);
+      bgx.font = `600 ${rz}px ${FONT}`;
+      bgx.fillStyle = 'rgba(140,165,205,.42)';
+      bgx.textAlign = 'right';
+      bgx.fillText('중간권', W - rz*2.2, lerp(L.y90, L.y50, 0.5));
+      bgx.fillText('성층권', W - rz*2.2, lerp(L.y50, L.y10, 0.55));
+      bgx.fillText('대류권', W - rz*2.2, L.y10 + (L.groundY-L.y10)*0.42);
+    }
+
+    // 지표면 언덕
+    bgx.beginPath();
+    bgx.moveTo(-4, H + 4);
+    bgx.lineTo(-4, L.groundY + 2);
+    bgx.bezierCurveTo(W*0.14, L.groundY - 16*L.k, W*0.30, L.groundY + 4, W*0.46, L.groundY + 3);
+    bgx.bezierCurveTo(W*0.62, L.groundY + 2, W*0.74, L.groundY - 14*L.k, W*0.88, L.groundY - 2);
+    bgx.bezierCurveTo(W*0.95, L.groundY + 3, W*0.99, L.groundY + 1, W + 4, L.groundY - 4);
+    bgx.lineTo(W + 4, H + 4);
+    bgx.closePath();
+    const gg = bgx.createLinearGradient(0, L.groundY - 10, 0, H);
+    gg.addColorStop(0, '#0d2320');
+    gg.addColorStop(0.35, '#081614');
+    gg.addColorStop(1, '#040a0a');
+    bgx.fillStyle = gg;
+    bgx.fill();
+
+    bgx.save();
+    bgx.beginPath();
+    bgx.moveTo(-4, L.groundY + 2);
+    bgx.bezierCurveTo(W*0.14, L.groundY - 16*L.k, W*0.30, L.groundY + 4, W*0.46, L.groundY + 3);
+    bgx.bezierCurveTo(W*0.62, L.groundY + 2, W*0.74, L.groundY - 14*L.k, W*0.88, L.groundY - 2);
+    bgx.bezierCurveTo(W*0.95, L.groundY + 3, W*0.99, L.groundY + 1, W + 4, L.groundY - 4);
+    bgx.strokeStyle = 'rgba(120,190,170,.20)';
+    bgx.lineWidth = 1.4;
+    bgx.stroke();
+    bgx.restore();
+
+    // 지표면 얇은 빛무리
+    const hg = bgx.createLinearGradient(0, L.groundY - 26*L.k, 0, L.groundY + 8);
+    hg.addColorStop(0, 'rgba(120,170,220,0)');
+    hg.addColorStop(1, 'rgba(120,170,220,.10)');
+    bgx.fillStyle = hg;
+    bgx.fillRect(0, L.groundY - 26*L.k, W, 34*L.k);
+  }
+
+  /* =========================================================
+     그리기 도우미
+  ========================================================= */
+  function roundRect(c, x, y, w, h, r){
+    if(c.roundRect){ c.beginPath(); c.roundRect(x, y, w, h, r); return; }
+    c.beginPath();
+    c.moveTo(x+r, y);
+    c.arcTo(x+w, y, x+w, y+h, r);
+    c.arcTo(x+w, y+h, x, y+h, r);
+    c.arcTo(x, y+h, x, y, r);
+    c.arcTo(x, y, x+w, y, r);
+    c.closePath();
+  }
+
+  function pill(text, x, y, opt){
+    opt = opt || {};
+    const size = opt.size || Math.max(11, 15*L.k);
+    const color = opt.color || '#dce8ff';
+    const alpha = opt.alpha === undefined ? 1 : opt.alpha;
+    const align = opt.align || 'left';
+    if(alpha <= 0.02) return null;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `700 ${size}px ${FONT}`;
+    const tw = ctx.measureText(text).width;
+    const padX = size*0.72, padY = size*0.44;
+    const dotR = opt.dot ? size*0.26 : 0;
+    const dotGap = opt.dot ? size*0.86 : 0;
+    const w = tw + padX*2 + dotGap;
+    const h = size + padY*2;
+    let lx = x - (align==='center' ? w/2 : align==='right' ? w : 0);
+    const ly = y - h/2;
+    lx = clamp(lx, 8, W - w - 8);
+    ctx.fillStyle = opt.bg || 'rgba(6,11,22,.72)';
+    roundRect(ctx, lx, ly, w, h, h/2);
+    ctx.fill();
+    ctx.strokeStyle = opt.border || 'rgba(140,175,230,.26)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    let tx = lx + padX;
+    if(opt.dot){
+      ctx.beginPath();
+      ctx.arc(lx + padX + dotR, y, dotR, 0, TAU);
+      ctx.fillStyle = opt.dot;
+      ctx.fill();
+      tx += dotGap;
+    }
+    ctx.fillStyle = color;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, tx, y + size*0.03);
+    ctx.restore();
+    return {x:lx, y:ly, w, h};
+  }
+
+  function dashedLine(pts, upTo){
+    // pts: [{x,y}] , upTo: 0~1 길이 비율
+    if(pts.length < 2) return;
+    let total = 0;
+    const seg = [];
+    for(let i=1;i<pts.length;i++){
+      const d = Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
+      seg.push(d); total += d;
+    }
+    let want = total * clamp(upTo,0,1);
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i=1;i<pts.length;i++){
+      if(want <= 0) break;
+      const d = seg[i-1];
+      if(d <= want){
+        ctx.lineTo(pts[i].x, pts[i].y);
+        want -= d;
+      } else {
+        const t = want/d;
+        ctx.lineTo(lerp(pts[i-1].x, pts[i].x, t), lerp(pts[i-1].y, pts[i].y, t));
+        want = 0;
+      }
+    }
+    ctx.stroke();
+  }
+
+  /* =========================================================
+     번개 플래시 세기
+  ========================================================= */
+  function flashValue(now){
+    const t = now - flashT;
+    if(t < 0) return 0;
+    if(t < 300) return 0.10 * (t/300);          // 방전 전 고조
+    const d = t - 300;
+    const a = 0.92*Math.exp(-d/110)
+            + 0.26*Math.exp(-d/700)
+            + 0.18*Math.exp(-Math.pow((d-200)/70,2))
+            + 0.10*Math.exp(-Math.pow((d-460)/90,2));
+    return a;
+  }
+
+  /* =========================================================
+     구름
+  ========================================================= */
+  function drawCloud(now, a){
+    if(!cloudPath || a <= 0.004) return;
+    const f = flashValue(now);
+    const lit = clamp(f, 0, 1.2);
+    const {cx, y10, groundY} = L;
+    const cBase = L.cloudBase;
+    const cH = cBase - y10;
+
+    ctx.save();
+    ctx.globalAlpha = a;
+    // 구름 본체
+    const g = ctx.createLinearGradient(0, y10 - 4, 0, cBase);
+    const topC = `rgba(${Math.round(108+lit*52)},${Math.round(122+lit*52)},${Math.round(148+lit*50)},1)`;
+    const midC = `rgba(${Math.round(78+lit*48)},${Math.round(92+lit*48)},${Math.round(116+lit*46)},1)`;
+    const botC = `rgba(${Math.round(50+lit*34)},${Math.round(62+lit*34)},${Math.round(84+lit*32)},1)`;
+    g.addColorStop(0, topC);
+    g.addColorStop(0.45, midC);
+    g.addColorStop(1, botC);
+    ctx.fillStyle = g;
+    ctx.fill(cloudPath);
+
+    // 경계 안쪽 음영 · 윗면 하이라이트
+    ctx.save();
+    ctx.clip(cloudPath);
+    const tg = ctx.createLinearGradient(0, y10 - 2, 0, y10 + cH*0.34);
+    tg.addColorStop(0, `rgba(205,222,248,${0.24+lit*0.16})`);
+    tg.addColorStop(1, 'rgba(205,222,248,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(cx - L.cloudW, y10 - 6, L.cloudW*2, cH*0.38);
+    const sg = ctx.createLinearGradient(0, cBase - cH*0.38, 0, cBase);
+    sg.addColorStop(0, 'rgba(4,8,16,0)');
+    sg.addColorStop(1, 'rgba(4,8,16,0.30)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(cx - L.cloudW, cBase - cH*0.40, L.cloudW*2, cH*0.42);
+    ctx.restore();
+
+    // 구름 속 은은한 내부광 (번개)
+    if(lit > 0.01){
+      const ig = ctx.createRadialGradient(cx, y10 + cH*0.45, 0, cx, y10 + cH*0.45, Math.min(W*0.45, cH*3.0));
+      ig.addColorStop(0, `rgba(255,240,220,${0.05 + lit*0.26})`);
+      ig.addColorStop(1, 'rgba(255,240,220,0)');
+      ctx.save();
+      ctx.clip(cloudPath);
+      ctx.fillStyle = ig;
+      ctx.fillRect(0, y10 - 10, W, cH + 20);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* =========================================================
+     1단계 — 전하 분리
+  ========================================================= */
+  function drawCharges(now, a1){
+    const {cx, y10} = L;
+    const cH = L.cloudH;
+    const sep = easeOut(clamp((now - stepT)/900, 0, 1)) * (step >= 1 ? 1 : 0);
+    const baseAlpha = step === 0 ? 0.42 : 1;
+
+    const nP = W < 560 ? 4 : 5;
+    const nN = W < 560 ? 4 : 5;
+    const plusY  = y10 + cH*0.380;
+    const minusY = y10 + cH*0.720;
+    const midY   = y10 + cH*0.600;
+    const fs = Math.max(12, Math.min(L.cloudW*0.075, cH*0.26));
+    const spanX = Math.min(L.cloudW*0.34, W*0.62);
+
+    ctx.save();
+    ctx.font = `800 ${fs}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for(let i=0;i<nP;i++){
+      const u = nP===1?0:(i/(nP-1))*2-1;
+      const x = cx + u*spanX*0.5 + Math.sin(now*0.0011 + i)*3*L.k;
+      const y = lerp(midY, plusY, sep) + Math.sin(now*0.0017 + i*1.3)*(3+sep*2)*L.k;
+      const glow = 0.55 + 0.45*Math.sin(now*0.0022 + i);
+      ctx.globalAlpha = baseAlpha * a1 * (0.72 + 0.28*glow);
+      ctx.shadowColor = 'rgba(255,190,120,.85)';
+      ctx.shadowBlur = fs*0.55;
+      ctx.fillStyle = '#ffcf8a';
+      ctx.fillText('+', x, y);
+    }
+    for(let i=0;i<nN;i++){
+      const u = nN===1?0:(i/(nN-1))*2-1;
+      const x = cx + u*spanX*0.5 + Math.sin(now*0.0013 + i*2.1)*3*L.k;
+      const y = lerp(midY, minusY, sep) + Math.sin(now*0.0019 + i*0.7)*(3+sep*2)*L.k;
+      const glow = 0.55 + 0.45*Math.sin(now*0.0024 + i*0.9);
+      ctx.globalAlpha = baseAlpha * a1 * (0.66 + 0.28*glow);
+      ctx.shadowColor = 'rgba(120,190,255,.85)';
+      ctx.shadowBlur = fs*0.55;
+      ctx.fillStyle = '#a8d8ff';
+      ctx.fillText('−', x, y);
+    }
+    ctx.restore();
+  }
+
+  function drawIce(now, a){
+    if(!iceParticles.length) return;
+    const {cx} = L;
+    const span = Math.min(W*0.58, 720*L.k);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(const p of iceParticles){
+      const life = ((now*0.001*p.v*3.2 + p.ph) % 1);
+      const y = lerp(L.y10 + L.cloudH*0.18, L.cloudBase - L.cloudH*0.10, life);
+      const x = cx + (p.x - cx)*1 + Math.sin(now*0.0012*p.sp + p.ph)*4*L.k;
+      const alpha = a * (0.18 + 0.5*Math.sin(life*Math.PI));
+      const r = 1.1*L.k + 1.5*L.k*Math.sin(life*Math.PI);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(215,235,255,1)';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      // 부딪힘 반짝임
+      if(life > 0.92){
+        const q = (life-0.92)/0.08;
+        ctx.globalAlpha = alpha * (1-q) * 0.9;
+        ctx.strokeStyle = 'rgba(200,235,255,1)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x, y, 2 + q*9*L.k, 0, TAU); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* =========================================================
+     2단계 — +CG 번개
+  ========================================================= */
+  function drawBolt(now, a){
+    if(!boltGeom) return;
+    const t = now - flashT;
+    // 진행도: 번개가 위에서 아래로 뻗어나감
+    let reveal = 0;
+    if(t < 300) reveal = 0;
+    else if(t < 430) reveal = easeOut(clamp((t-300)/130, 0, 1));
+    else reveal = 1;
+
+    const residual = t > 600 ? clamp(1 - (t-600)/2600, 0, 1) : 0;
+    const flick = 0.82 + 0.18*Math.sin(now*0.05) * Math.sin(now*0.013);
+    const strength = clamp((t < 300 ? 0.10 : 1) * (1 - residual*0.74) * flick, 0, 1.05);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = a;
+
+    const drawChannel = (pts, wMul) => {
+      // 넓은 옅은 광
+      ctx.strokeStyle = `rgba(150,180,255,${0.095*strength})`;
+      ctx.lineWidth = 15*L.k*wMul;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      dashedLine(pts, reveal);
+      ctx.strokeStyle = `rgba(185,210,255,${0.26*strength})`;
+      ctx.lineWidth = 6.6*L.k*wMul;
+      dashedLine(pts, reveal);
+      ctx.strokeStyle = `rgba(235,244,255,${0.70*strength})`;
+      ctx.lineWidth = 2.8*L.k*wMul;
+      dashedLine(pts, reveal);
+      ctx.strokeStyle = `rgba(255,255,255,${0.92*strength})`;
+      ctx.lineWidth = 0.95*L.k*wMul;
+      dashedLine(pts, reveal);
+    };
+
+    drawChannel(boltGeom.pts, 1);
+    for(const b of boltGeom.branches) drawChannel(b, 0.55);
+
+    // 지표면 충돌 광
+    if(reveal > 0.98){
+      const ix = boltGeom.endX, iy = boltGeom.endY;
+      const R = (34 + 62*clamp(strength,0,1))*L.k;
+      const rg = ctx.createRadialGradient(ix, iy, 0, ix, iy, R);
+      rg.addColorStop(0, `rgba(220,235,255,${0.30*strength})`);
+      rg.addColorStop(0.45, `rgba(150,190,255,${0.10*strength})`);
+      rg.addColorStop(1, 'rgba(120,160,255,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.ellipse(ix, iy, R, R*0.40, 0, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+
+    // 라벨 (2단계에서만)
+    const labA = clamp((a-0.7)/0.3, 0, 1) * clamp((t-360)/420, 0, 1);
+    pill('양(+)전하 번개 +CG', L.cx, L.y10 - Math.max(20, 26*L.k), {
+      size: Math.max(11, 14.5*L.k), align:'center',
+      color:'#ffe6b8', border:'rgba(255,205,130,.45)',
+      bg:'rgba(40,24,10,.80)', dot:'#ffc36b', alpha: labA
+    });
+  }
+
+  /* =========================================================
+     3단계 — 전기장 급변
+  ========================================================= */
+  function drawField(now, a, age){
+    const yTop = L.y50 + (L.y10 - L.y50)*0.02;
+    const yBot = L.y10 - 4*L.k;
+    const h = yBot - yTop;
+    const burst = 1 + 0.5*Math.exp(-age/700);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    const n = fieldArrowXs.length;
+    for(let i=0;i<n;i++){
+      const x = fieldArrowXs[i];
+      const wave = 0.55 + 0.45*Math.sin(now*0.0032 - i*0.55);
+      const al = a * (0.42 + 0.58*wave) * burst;
+      // 화살대
+      const g = ctx.createLinearGradient(0, yBot, 0, yTop);
+      g.addColorStop(0, `rgba(150,200,255,${0.30*al})`);
+      g.addColorStop(0.55, `rgba(150,200,255,${0.16*al})`);
+      g.addColorStop(1, `rgba(190,220,255,${0.03*al})`);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2.2*L.k;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, yBot);
+      ctx.lineTo(x, yTop + 12*L.k);
+      ctx.stroke();
+
+      // 화살촉
+      const ah = Math.max(9, 14*L.k);
+      ctx.fillStyle = `rgba(190,225,255,${0.85*al})`;
+      ctx.beginPath();
+      ctx.moveTo(x, yTop);
+      ctx.lineTo(x - ah*0.55, yTop + ah);
+      ctx.lineTo(x + ah*0.55, yTop + ah);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = `rgba(150,200,255,${0.45*al})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // 위로 흐르는 빛 알갱이
+      const p = ((now*0.00050 + i*0.11) % 1);
+      const py = lerp(yBot, yTop + 6*L.k, p);
+      const pg = ctx.createLinearGradient(0, py + 30*L.k, 0, py);
+      pg.addColorStop(0, 'rgba(200,230,255,0)');
+      pg.addColorStop(1, `rgba(225,242,255,${0.75*al})`);
+      ctx.strokeStyle = pg;
+      ctx.lineWidth = 3.0*L.k;
+      ctx.beginPath();
+      ctx.moveTo(x, py + 30*L.k);
+      ctx.lineTo(x, py);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(240,250,255,${0.85*al})`;
+      ctx.beginPath(); ctx.arc(x, py, 2.2*L.k, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+
+    // 라벨
+    const labA = clamp((a-0.7)/0.3, 0, 1) * clamp(age/500, 0, 1);
+    pill('전기장의 급격한 변화', L.cx, yTop - Math.max(18, 24*L.k), {
+      size: Math.max(10.5, 14*L.k), align:'center',
+      color:'#dcebff', border:'rgba(150,200,255,.42)', bg:'rgba(10,20,40,.70)',
+      dot:'#8fc8ff', alpha: labA
+    });
+  }
+
+  /* =========================================================
+     4단계 — 전자와 질소 분자
+  ========================================================= */
+  function drawParticles(now, a, age){
+    const top = L.y90 + (L.y50-L.y90)*0.02;
+    const bot = L.y50 - (L.y50-L.y90)*0.02;
+    const bandH = bot - top;
+
+    ctx.save();
+    ctx.globalAlpha = clamp(a, 0, 1);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 위로 흐르는 전기장 결
+    ctx.globalAlpha = a*0.35;
+    for(let i=0;i<5;i++){
+      const x = L.cx + ((i/4)-0.5)*Math.min(W*0.62, 720*L.k);
+      const g = ctx.createLinearGradient(0, bot, 0, top);
+      g.addColorStop(0,'rgba(120,180,255,.20)');
+      g.addColorStop(1,'rgba(120,180,255,0)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, bot); ctx.lineTo(x, top); ctx.stroke();
+    }
+    ctx.globalAlpha = clamp(a, 0, 1);
+
+    // 질소 분자
+    for(const m of molecules){
+      const bob = Math.sin(now*0.0016 + m.ph)*3*L.k;
+      const y = m.y + bob;
+      const x = m.x + Math.sin(now*0.0011 + m.ph*1.7)*3*L.k;
+      const dt = now - m.hitT;
+      const hit = dt < 420 ? 1 - dt/420 : 0;
+      const ang = now*0.0004*m.spin + m.ph;
+      const r = m.r*L.k;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      // 이원자 분자: 두 개의 원
+      for(const s of [-1, 1]){
+        ctx.beginPath();
+        ctx.arc(s*r*0.95, 0, r, 0, TAU);
+        ctx.fillStyle = hit > 0
+              ? `rgba(${255},${Math.round(180+60*hit)},${Math.round(190+50*hit)},${0.30 + 0.55*hit})`
+              : 'rgba(150,175,255,0.26)';
+        ctx.fill();
+        ctx.strokeStyle = hit > 0
+              ? `rgba(255,220,200,${0.55*hit + 0.22})`
+              : 'rgba(170,195,255,0.42)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if(hit > 0.01){
+        ctx.beginPath();
+        ctx.arc(x, y, r*1.6 + (1-hit)*26*L.k, 0, TAU);
+        ctx.strokeStyle = `rgba(255,215,180,${0.55*hit})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+    }
+
+    // 전자
+    for(const e of electrons){
+      // 이동
+      const sp = e.v * (bandH) * 0.016;
+      e.y -= sp;
+      if(e.y < top){
+        e.y = bot;
+        e.x = L.cx + (Math.random()-0.5)*Math.min(W*0.58, 700*L.k);
+      }
+      const x = e.x + Math.sin(now*0.0022 + e.ph)*e.amp*L.k*0.4;
+      const y = e.y;
+      // 충돌 판정
+      if(e.cool <= 0){
+        for(const m of molecules){
+          const dx = x - m.x, dy = y - m.y;
+          if(dx*dx + dy*dy < Math.pow((m.r*2.4)*L.k, 2)){
+            m.hitT = now;
+            e.cool = 0.35;
+            break;
+          }
+        }
+      } else e.cool -= 0.016;
+
+      const trail = ctx.createLinearGradient(0, y + 26*L.k, 0, y);
+      trail.addColorStop(0, 'rgba(120,235,255,0)');
+      trail.addColorStop(1, `rgba(150,240,255,${0.55*a})`);
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = 2.4*L.k;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y + 26*L.k); ctx.lineTo(x, y); ctx.stroke();
+
+      ctx.fillStyle = `rgba(210,250,255,${0.95*a})`;
+      ctx.beginPath(); ctx.arc(x, y, 2.4*L.k, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+
+    // 라벨
+    const labA = a * clamp(age/500, 0, 1) * clamp((a-0.72)/0.25, 0, 1);
+    pill('N₂ · 질소 분자', W - 12, lerp(L.y90, L.y50, 0.60), {
+      size: Math.max(10, 13*L.k), align:'right', color:'#c9d8ff', border:'rgba(150,175,255,.40)',
+      bg:'rgba(10,16,34,.78)', dot:'#9fb6ff', alpha:labA*0.95
+    });
+    pill('e⁻ · 전자', 12, lerp(L.y90, L.y50, 0.82), {
+      size: Math.max(10, 13*L.k), align:'left', color:'#bff2ff', border:'rgba(120,230,255,.40)',
+      bg:'rgba(8,20,28,.78)', dot:'#7fe6ff', alpha:labA*0.95
+    });
+  }
+
+  /* =========================================================
+     5단계 — 붉은 스프라이트
+  ========================================================= */
+  function drawSprite(now, a, age){
+    if(!spriteGeom) return;
+    const g = easeOut(clamp(age/620, 0, 1));
+    if(g <= 0.001) return;
+    const {strands, bottom, h, halfW} = spriteGeom;
+
+    const cy = lerp(bottom, bottom - h, 0.52);
+    const flick = 0.90 + 0.10*Math.sin(now*0.0062)*Math.sin(now*0.0131 + 1.1);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 전체 붉은 기운
+    const R = h*1.25;
+    const gl = ctx.createRadialGradient(L.cx, cy, 0, L.cx, cy, R);
+    gl.addColorStop(0, `rgba(255,66,92,${0.20*a*g*flick})`);
+    gl.addColorStop(0.42, `rgba(210,36,76,${0.09*a*g*flick})`);
+    gl.addColorStop(1, 'rgba(110,8,45,0)');
+    ctx.fillStyle = gl;
+    ctx.beginPath();
+    ctx.ellipse(L.cx, cy, halfW*1.6, h*0.78, 0, 0, TAU);
+    ctx.fill();
+
+    // 시작점 섬광
+    if(age < 300){
+      const p = age/300;
+      const sg = ctx.createRadialGradient(L.cx, bottom - h*0.05, 0, L.cx, bottom - h*0.05, 110*L.k*(0.4+p));
+      sg.addColorStop(0, `rgba(255,225,232,${0.70*a*(1-p)})`);
+      sg.addColorStop(1, 'rgba(255,80,110,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(L.cx, bottom - h*0.05, 110*L.k*(0.5+p), 0, TAU); ctx.fill();
+    }
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 몸통 빛무리 — 부드러운 덩어리감
+    {
+      const cyB = bottom - h*0.46;
+      const rxB = halfW*1.02, ryB = h*0.58;
+      const bgd = ctx.createRadialGradient(L.cx, cyB, 0, L.cx, cyB, Math.max(rxB, ryB));
+      bgd.addColorStop(0, `rgba(255,48,74,${0.50*a*g*flick})`);
+      bgd.addColorStop(0.55, `rgba(255,40,66,${0.34*a*g*flick})`);
+      bgd.addColorStop(1, 'rgba(180,20,50,0)');
+      ctx.save();
+      ctx.translate(L.cx, cyB);
+      ctx.scale(1, ryB/Math.max(rxB,ryB));
+      ctx.translate(-L.cx, -cyB);
+      ctx.fillStyle = bgd;
+      ctx.beginPath(); ctx.arc(L.cx, cyB, Math.max(rxB, ryB), 0, TAU); ctx.fill();
+      ctx.restore();
+
+      const inn = ctx.createRadialGradient(L.cx, bottom - h*0.40, 0, L.cx, bottom - h*0.40, halfW*0.52);
+      inn.addColorStop(0, `rgba(255,110,118,${0.30*a*g*flick})`);
+      inn.addColorStop(1, 'rgba(255,60,86,0)');
+      ctx.fillStyle = inn;
+      ctx.beginPath();
+      ctx.ellipse(L.cx, bottom - h*0.40, halfW*0.55, h*0.34, 0, 0, TAU);
+      ctx.fill();
+
+      // 아래쪽 뜨거운 중심
+      const hot = ctx.createRadialGradient(L.cx, bottom - h*0.10, 0, L.cx, bottom - h*0.10, halfW*0.85);
+      hot.addColorStop(0, `rgba(255,150,140,${0.26*a*g*flick})`);
+      hot.addColorStop(0.45, `rgba(255,96,120,${0.14*a*g*flick})`);
+      hot.addColorStop(1, 'rgba(255,60,90,0)');
+      ctx.fillStyle = hot;
+      ctx.beginPath(); ctx.ellipse(L.cx, bottom - h*0.12, halfW*0.85, h*0.22, 0, 0, TAU); ctx.fill();
+    }
+
+    // 세로 기둥들
+    for(let i=0;i<strands.length;i++){
+      const s = strands[i];
+      const grow = easeOut(clamp((age - s.delay*760)/640, 0, 1));
+      if(grow <= 0.01) continue;
+      const shim = 0.86 + 0.14*Math.sin(now*0.0042 + i*1.3);
+      const centerBoost = 1 + 0.35*Math.exp(-Math.pow(s.u/0.30, 2));
+      const edgeFade = 0.62 + 0.38*(1 - Math.abs(s.u));
+      const al = a * g * shim * flick * centerBoost * edgeFade;
+      const upTo = grow*0.985;
+
+      ctx.strokeStyle = `rgba(255,26,54,${0.10*al})`;
+      ctx.lineWidth = Math.max(7, 10*L.k);
+      dashedLine(s.pts, upTo);
+
+      ctx.strokeStyle = `rgba(255,38,66,${0.17*al})`;
+      ctx.lineWidth = Math.max(2.6, 3.6*L.k);
+      dashedLine(s.pts, upTo);
+
+      ctx.strokeStyle = `rgba(255,92,108,${0.44*al})`;
+      ctx.lineWidth = Math.max(1.1, 1.7*L.k);
+      dashedLine(s.pts, upTo);
+
+      ctx.strokeStyle = `rgba(255,206,206,${0.19*al})`;
+      ctx.lineWidth = Math.max(0.5, 0.75*L.k);
+      dashedLine(s.pts, upTo);
+
+      // 위쪽 잔가닥
+      for(const hr of s.hairs){
+        const hg = easeOut(clamp((age - 240 - hr.delay*620)/560, 0, 1));
+        if(hg <= 0.02) continue;
+        ctx.strokeStyle = `rgba(255,52,82,${0.10*al*hg})`;
+        ctx.lineWidth = Math.max(2.6, 3.4*L.k);
+        dashedLine(hr.pts, hg);
+        ctx.strokeStyle = `rgba(255,120,132,${0.34*al*hg})`;
+        ctx.lineWidth = Math.max(0.7, 1.0*L.k);
+        dashedLine(hr.pts, hg);
+      }
+
+      // 아래 푸른 덩굴손
+      const tg = easeOut(clamp((age - 200)/620, 0, 1));
+      if(tg > 0.02){
+        for(const td of s.tendrils){
+          ctx.strokeStyle = `rgba(112,165,255,${0.26*a*tg*flick})`;
+          ctx.lineWidth = Math.max(1.6, 2.4*L.k);
+          dashedLine(td.pts, tg);
+          ctx.strokeStyle = `rgba(175,210,255,${0.30*a*tg*flick})`;
+          ctx.lineWidth = Math.max(0.6, 0.85*L.k);
+          dashedLine(td.pts, tg);
+        }
+      }
+    }
+
+    // 꼭대기 붉은 안개
+    const cg = ctx.createRadialGradient(L.cx, bottom - h*0.88, 0, L.cx, bottom - h*0.88, halfW*1.35);
+    cg.addColorStop(0, `rgba(255,90,112,${0.14*a*g*flick})`);
+    cg.addColorStop(1, 'rgba(255,52,86,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.ellipse(L.cx, bottom - h*0.86, halfW*1.3, h*0.24, 0, 0, TAU);
+    ctx.fill();
+
+    ctx.restore();
+
+    // 라벨
+    const labA = a * clamp((age-460)/520, 0, 1);
+    if(W >= 620 && labA > 0.02){
+      const ly = lerp(bottom, bottom - h, 0.58);
+      const lx = Math.min(W*0.80, L.cx + halfW*1.18 + 14*L.k);
+      pill('스프라이트 · 약 50~90km', lx, ly, {
+        size: Math.max(11, 14.5*L.k), color:'#ffd3d9',
+        border:'rgba(255,110,130,.42)', bg:'rgba(30,8,16,.78)',
+        dot:'#ff5f78', alpha:labA
+      });
+      ctx.save();
+      ctx.globalAlpha = labA*0.35;
+      ctx.strokeStyle = 'rgba(255,140,160,.6)';
+      ctx.setLineDash([3,4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(L.cx + halfW*0.92, ly);
+      ctx.lineTo(lx - 6*L.k, ly);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* =========================================================
+     매 프레임
+  ========================================================= */
+  function tick(now){
+    const dt = Math.min(60, now - lastT);
+    lastT = now;
+
+    // 표시 가중치 스무딩
+    for(let k=1;k<=5;k++){
+      let target;
+      if(step < k) target = 0;
+      else {
+        const d = step - k;
+        target = d === 0 ? 1 : Math.max(0.15, 0.40 - 0.12*(d-1));
+      }
+      visTarget[k] = target;
+      vis[k] += (target - vis[k]) * Math.min(1, dt/200);
+      if(Math.abs(vis[k]-target) < 0.004) vis[k] = target;
+    }
+
+    const age = now - stepT;
+
+    // 배경
+    ctx.drawImage(bgCanvas, 0, 0, W, H);
+
+    // 별 반짝임 (밝은 별만 동적으로)
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for(const s of stars.bright){
+      const tw = 0.35 + 0.65*Math.pow(0.5 + 0.5*Math.sin(now*0.0016 + s.tw), 2);
+      ctx.globalAlpha = s.a * tw * 0.9;
+      ctx.fillStyle = '#e8f1ff';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
+      ctx.globalAlpha = s.a * tw * 0.30;
+      ctx.fillRect(s.x - s.r*2.8, s.y - 0.5, s.r*5.6, 1);
+      ctx.fillRect(s.x - 0.5, s.y - s.r*2.8, 1, s.r*5.6);
+    }
+    ctx.restore();
+
+    // 번개 전체 플래시
+    const f = flashValue(now);
+    if(f > 0.002){
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(150,185,255,${Math.min(0.14, f*0.13)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 장면 요소들
+    drawCloud(now, clamp(vis[1], 0, 1));
+
+    if(step >= 1) drawIce(now, vis[1]);
+    drawCharges(now, vis[1]);
+    if(vis[2] > 0.01) drawBolt(now, vis[2]);
+    if(vis[3] > 0.01) drawField(now, vis[3], now - stepT);
+    if(vis[4] > 0.01) drawParticles(now, vis[4] * clamp(1 - vis[5]*1.6, 0, 1), now - stepT);
+    if(vis[5] > 0.01) drawSprite(now, vis[5], now - stepT);
+
+    // 비네트
+    const vg = ctx.createRadialGradient(W/2, H*0.45, Math.min(W,H)*0.30, W/2, H*0.5, Math.max(W,H)*0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.38)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    requestAnimationFrame(tick);
+  }
+
+  /* =========================================================
+     단계 전환
+  ========================================================= */
+  function renderStep(){
+    const s = STEPS[step];
+    counterEl.innerHTML = `<span class="cur">${step}</span> / ${MAX_STEP}`;
+    prevBtn.disabled = step === 0;
+    nextBtn.disabled = step === MAX_STEP;
+
+    if(step === 0){
+      capEl.classList.remove('on');
+      badgeEl.textContent = '1단계';
+      capTitle.textContent = STEPS[1].title;
+      capDesc.innerHTML = STEPS[1].desc;
+      introEl.classList.remove('gone');
+      hintEl.classList.remove('gone');
+      brandEl.classList.remove('on');
+      tipEl.classList.remove('on');
+    } else {
+      capEl.classList.add('on');
+      badgeEl.textContent = s.badge;
+      capTitle.textContent = s.title;
+      capDesc.innerHTML = s.desc;
+      introEl.classList.add('gone');
+      hintEl.classList.add('gone');
+      brandEl.classList.add('on');
+      tipEl.classList.add('on');
+    }
+  }
+
+  function setStep(n){
+    n = clamp(n, 0, MAX_STEP);
+    if(n === step) return;
+    step = n;
+    stepT = performance.now();
+    clock = stepT;
+    if(n === 2) flashT = stepT;
+    renderStep();
+  }
+
+  /* =========================================================
+     이벤트
+  ========================================================= */
+  stage.addEventListener('click', (ev)=>{
+    if(ev.target.closest('button')) return;
+    if(step >= MAX_STEP) return;
+    setStep(step + 1);
+  });
+
+  prevBtn.addEventListener('click', (e)=>{ e.stopPropagation(); setStep(step - 1); });
+  nextBtn.addEventListener('click', (e)=>{ e.stopPropagation(); setStep(step + 1); });
+  resetBtn.addEventListener('click', (e)=>{ e.stopPropagation(); setStep(0); });
+  // 버튼에서 발생할 수 있는 중복 클릭 차단
+  [prevBtn,nextBtn,resetBtn].forEach(b=>{
+    b.addEventListener('pointerdown', e=>e.stopPropagation());
+    b.addEventListener('dblclick', e=>e.stopPropagation());
+  });
+
+  window.addEventListener('keydown', (e)=>{
+    if(e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'Enter'){
+      e.preventDefault();
+      if(step < MAX_STEP) setStep(step + 1);
+    } else if(e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace'){
+      e.preventDefault();
+      setStep(step - 1);
+    } else if(e.key === 'Home' || e.key === 'Escape'){
+      e.preventDefault();
+      setStep(0);
+    }
+  }, {passive:false});
+
+  // 더블클릭 확대 방지 (아이패드)
+  document.addEventListener('dblclick', (e)=>e.preventDefault(), {passive:false});
+
+  let rz;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(rz);
+    rz = setTimeout(()=>{ layout(); }, 120);
+  });
+  window.addEventListener('orientationchange', ()=>{
+    setTimeout(layout, 320);
+  });
+
+  /* =========================================================
+     시작
+  ========================================================= */
+  layout();
+  renderStep();
+  requestAnimationFrame((t)=>{ lastT = t; tick(t); });
+
+  // 폰트 로딩 후 한 번 더 (캔버스 텍스트 폭 보정)
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(()=>{ layout(); });
+  }
+})();
+</script>
+</body>
+</html>
