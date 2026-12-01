@@ -940,7 +940,7 @@
 
     const residual = t > 600 ? clamp(1 - (t-600)/2600, 0, 1) : 0;
     const flick = 0.82 + 0.18*Math.sin(now*0.05) * Math.sin(now*0.013);
-    const strength = clamp((t < 300 ? 0.10 : 1) * (1 - residual*0.74) * flick, 0, 1.05);
+    const strength = clamp((t < 300 ? 0.10 : 1) * (1 - residual*0.52) * flick, 0, 1.05);
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -969,10 +969,11 @@
     // 지표면 충돌 광
     if(reveal > 0.98){
       const ix = boltGeom.endX, iy = boltGeom.endY;
+      const persist = 0.55 + 0.45*Math.min(1, strength);
       const R = (34 + 62*clamp(strength,0,1))*L.k;
       const rg = ctx.createRadialGradient(ix, iy, 0, ix, iy, R);
-      rg.addColorStop(0, `rgba(220,235,255,${0.30*strength})`);
-      rg.addColorStop(0.45, `rgba(150,190,255,${0.10*strength})`);
+      rg.addColorStop(0, `rgba(220,235,255,${0.30*strength*persist})`);
+      rg.addColorStop(0.45, `rgba(150,190,255,${0.10*strength*persist})`);
       rg.addColorStop(1, 'rgba(120,160,255,0)');
       ctx.fillStyle = rg;
       ctx.beginPath(); ctx.ellipse(ix, iy, R, R*0.40, 0, 0, TAU); ctx.fill();
