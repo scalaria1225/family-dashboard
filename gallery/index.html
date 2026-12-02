@@ -303,6 +303,24 @@
   }
   .upload-action-btn:active { transform: scale(0.96); }
 
+  /* Gallery Banner */
+  .gallery-banner-wrap {
+    margin-bottom: 16px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1.5px solid var(--card-border);
+    box-shadow: var(--shadow-sm);
+    background: var(--card);
+  }
+  .gallery-banner-wrap img {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
   /* Filter toolbar */
   .filter-row {
     display: flex;
@@ -670,6 +688,10 @@
         </div>
       </div>
       <button class="upload-action-btn" id="openAddModalBtn" type="button">+ 작품 올리기</button>
+    </div>
+
+    <div id="galleryBannerWrap" class="gallery-banner-wrap hidden">
+      <img id="galleryBannerImg" src="" alt="갤러리 배너">
     </div>
 
     <div class="filter-row">
@@ -1100,6 +1122,15 @@
     $('navMiniAvatar').innerHTML = getAvatarHtml(currentKidId);
     $('galleryKidHeading').textContent = `${kid.name} 갤러리`;
     $('sortOrderBtn').textContent = sortDescending ? '최신순 ▾' : '오래된순 ▴';
+
+    const bannerWrap = $('galleryBannerWrap');
+    const bannerImg = $('galleryBannerImg');
+    if (currentKidId === 'yehyun') {
+      bannerImg.src = 'yehyun-banner.jpg';
+      bannerWrap.classList.remove('hidden');
+    } else {
+      bannerWrap.classList.add('hidden');
+    }
 
     let items = (state.artworks || []).filter((a) => a.kidId === currentKidId);
     if (currentCategory !== '전체') {
