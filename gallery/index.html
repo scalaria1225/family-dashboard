@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Ye’s Gallery</title>
+<style>
+  :root {
+    --bg: #f8f6f0;
+    --bg-accent: #f0e9df;
+    --card: #ffffff;
+    --card-border: #e6dcce;
+    --text: #2a241e;
+    --muted: #786d62;
+    --accent: #d97742;
+    --accent-soft: #fdece3;
+    --accent-2: #4f7a65;
+    --accent-2-soft: #e7f1ec;
+    --danger: #c84b4b;
+    --danger-soft: #fdeaea;
+    --shadow: 0 10px 28px rgba(42, 36, 30, 0.08);
+    --shadow-sm: 0 4px 12px rgba(42, 36, 30, 0.05);
+    --radius: 22px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #191715;
+      --bg-accent: #23201c;
+      --card: #25221e;
+      --card-border: #38332d;
+      --text: #f4eee7;
+      --muted: #a69c91;
+      --accent: #e58956;
+      --accent-soft: #3b281d;
+      --accent-2: #6fa389;
+      --accent-2-soft: #1f3229;
+      --danger: #e26b6b;
+      --danger-soft: #3b2020;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  body {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .app-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 16px 24px;
+  }
+
+  /* Sync status badge */
+  .sync-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-accent);
+    color: var(--muted);
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #888;
+  }
+  .sync-status.live .sync-dot { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+  .sync-status.syncing .sync-dot { background: #f59e0b; }
+  .sync-status.error .sync-dot { background: #ef4444; }
+
+  /* Home */
+  .home-header {
+    text-align: center;
+    padding: 16px 8px 24px;
+  }
+  .home-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .home-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .home-title {
+    margin: 0;
+    font-size: clamp(26px, 5.5vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .home-sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  .kids-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    max-width: 740px;
+    margin: 0 auto;
+  }
+  @media (min-width: 600px) {
+    .kids-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+  }
+
+  .kid-card {
+    background: var(--card);
+    border: 1.5px solid var(--card-border);
+    border-radius: 28px;
+    padding: 26px 20px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .kid-card:active { transform: scale(0.985); }
+  @media (hover: hover) {
+    .kid-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+  }
+
+  .avatar-box {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin-bottom: 16px;
+  }
+  .avatar-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--bg-accent);
+    border: 4px solid var(--bg-accent);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .avatar-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .avatar-cam-btn {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2.5px solid var(--card);
+    background: var(--accent);
+    color: #fff;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+  }
+  .avatar-cam-btn:active { transform: scale(0.92); }
+
+  .kid-name {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .kid-sub {
+    margin: 4px 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .kid-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--bg-accent);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .kid-enter-text {
+    margin-top: 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Gallery View */
+  .gallery-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0 16px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .back-btn {
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--text);
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .nav-kid-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .nav-mini-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--bg-accent);
+    border: 1.5px solid var(--card-border);
+    flex-shrink: 0;
+  }
+  .nav-mini-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery-heading {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .upload-action-btn {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    height: 40px;
+    padding: 0 15px;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .upload-action-btn:active { transform: scale(0.96); }
+
+  /* Filter toolbar */
+  .filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-chips {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+  }
+  .f-chip {
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--muted);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .f-chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .sort-toggle {
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Art Grid */
+  .artworks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 600px) {
+    .artworks-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+  }
+  @media (min-width: 880px) {
+    .artworks-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .artwork-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.14s ease;
+  }
+  .artwork-card:active { transform: scale(0.98); }
+  .art-img-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--bg-accent);
+    overflow: hidden;
+    position: relative;
+  }
+  .art-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .art-badge {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #2a241e;
+    backdrop-filter: blur(4px);
+  }
+  .art-card-body {
+    padding: 10px 12px 12px;
+  }
+  .art-card-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .art-card-date {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Empty state */
+  .empty-state {
+    background: var(--card);
+    border: 1.5px dashed var(--card-border);
+    border-radius: 24px;
+    padding: 50px 20px;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .empty-state-icon { font-size: 42px; margin-bottom: 10px; }
+  .empty-state-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .empty-state-text { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 16, 12, 0.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 600px) {
+    .modal-overlay { align-items: center; }
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-title { margin: 0; font-size: 18px; font-weight: 800; }
+  .close-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-accent);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 13px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--muted);
+  }
+  .form-input, .form-textarea {
+    width: 100%;
+    border: 1.5px solid var(--card-border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+  }
+  .form-textarea { min-height: 74px; resize: vertical; }
+
+  .photo-picker {
+    border: 1.5px dashed var(--card-border);
+    border-radius: 16px;
+    background: var(--bg);
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .photo-picker-preview {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto 8px;
+    object-fit: contain;
+  }
+  .cat-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cat-option {
+    border: 1.5px solid var(--card-border);
+    background: var(--bg);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cat-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .m-btn {
+    flex: 1;
+    height: 44px;
+    border-radius: 13px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .m-btn-primary { background: var(--accent); color: #fff; }
+  .m-btn-secondary { background: var(--bg-accent); color: var(--text); }
+  .m-btn-danger { background: var(--danger-soft); color: var(--danger); }
+  .m-btn:disabled { opacity: 0.5; cursor: default; }
+
+  /* Detail view */
+  .detail-photo-wrap {
+    background: var(--bg);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .detail-photo-wrap img {
+    max-width: 100%;
+    max-height: 55vh;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .detail-info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .detail-cat-badge {
+    background: var(--accent-2-soft);
+    color: var(--accent-2);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .detail-memo-box {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    margin: 10px 0 6px;
+  }
+  .danger-confirm-bar {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--danger-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--danger);
+  }
+  .danger-confirm-bar button {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .toast-popup {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .toast-popup.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <!-- HOME VIEW -->
+  <section id="homeSection">
+    <header class="home-header">
+      <div class="home-badge-row">
+        <div class="home-badge">🎨 우리 집 작은 미술관</div>
+        <div id="syncStatusBadge" class="sync-status">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">연결 중...</span>
+        </div>
+      </div>
+      <h1 class="home-title">Ye’s Gallery</h1>
+      <p class="home-sub">이예현 · 이예서 작품 갤러리</p>
+    </header>
+    <div id="homeKidsGrid" class="kids-grid"></div>
+  </section>
+
+  <!-- GALLERY VIEW -->
+  <section id="gallerySection" class="hidden">
+    <div class="gallery-nav">
+      <div class="nav-left">
+        <button class="back-btn" id="goBackBtn" type="button">← 전체</button>
+        <div class="nav-kid-info">
+          <div class="nav-mini-avatar" id="navMiniAvatar"></div>
+          <h2 class="gallery-heading" id="galleryKidHeading"></h2>
+        </div>
+      </div>
+      <button class="upload-action-btn" id="openAddModalBtn" type="button">+ 작품 올리기</button>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-chips" id="filterChips">
+        <button class="f-chip active" data-cat="전체" type="button">전체</button>
+        <button class="f-chip" data-cat="그림" type="button">🎨 그림</button>
+        <button class="f-chip" data-cat="만들기" type="button">✂️ 만들기</button>
+        <button class="f-chip" data-cat="글씨·기타" type="button">✏️ 글씨·기타</button>
+      </div>
+      <button class="sort-toggle" id="sortOrderBtn" type="button">최신순 ▾</button>
+    </div>
+
+    <div id="artworksGrid" class="artworks-grid"></div>
+    <div id="emptyArtworkBox" class="empty-state hidden">
+      <div class="empty-state-icon">🖼️</div>
+      <h3 class="empty-state-title" id="emptyTitle">작품을 올려보세요</h3>
+      <p class="empty-state-text" id="emptyDesc">사진첩이나 카메라로 그린 그림, 만든 작품을 바로 남길 수 있어요.</p>
+      <button class="upload-action-btn" id="emptyAddBtn" type="button">+ 첫 작품 올리기</button>
+    </div>
+  </section>
+</div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+
+<!-- UPLOAD / EDIT MODAL -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" id="uploadModalTitle">작품 올리기</h3>
+      <button class="close-icon-btn" id="closeUploadModalBtn" type="button">✕</button>
+    </div>
+
+    <div class="form-group" id="photoPickerGroup">
+      <label>작품 사진</label>
+      <div class="photo-picker" id="photoPickerArea">
+        <img id="photoPickerImg" class="photo-picker-preview hidden" alt="미리보기">
+        <div id="photoPickerText">📷 사진 고르기 (사진첩 또는 카메라)</div>
+      </div>
+      <input type="file" id="artworkFileInput" accept="image/*" class="hidden">
+    </div>
+
+    <div class="form-group">
+      <label>작품 제목</label>
+      <input class="form-input" id="artTitleField" type="text" placeholder="예: 봄 소풍 그림, 레고 우주선">
+    </div>
+
+    <div class="form-group">
+      <label>종류</label>
+      <div class="cat-selector" id="catSelector">
+        <button class="cat-option selected" data-cat="그림" type="button">🎨 그림</button>
+        <button class="cat-option" data-cat="만들기" type="button">✂️ 만들기</button>
+        <button class="cat-option" data-cat="글씨·기타" type="button">✏️ 글씨·기타</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>만든 날짜</label>
+      <input class="form-input" id="artDateField" type="date">
+    </div>
+
+    <div class="form-group">
+      <label>한 줄 메모 (선택)</label>
+      <textarea class="form-textarea" id="artMemoField" placeholder="언제, 무엇을 보고 만들었는지 남겨두면 좋아요"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="m-btn m-btn-secondary" id="cancelUploadBtn" type="button">취소</button>
+      <button class="m-btn m-btn-primary" id="saveArtworkBtn" type="button">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" id="detailModalTitle"></h3>
+      <button class="close-icon-btn" id="closeDetailModalBtn" type="button">✕</button>
+    </div>
+    <div class="detail-photo-wrap">
+      <img id="detailModalImg" alt="작품">
+    </div>
+    <div class="detail-info-row">
+      <span class="detail-cat-badge" id="detailModalCat"></span>
+      <span id="detailModalDate"></span>
+    </div>
+    <div class="detail-memo-box hidden" id="detailModalMemo"></div>
+    <div class="modal-actions">
+      <button class="m-btn m-btn-secondary" id="editArtworkBtn" type="button">수정</button>
+      <button class="m-btn m-btn-danger" id="askDeleteArtworkBtn" type="button">삭제</button>
+    </div>
+    <div class="danger-confirm-bar hidden" id="deleteConfirmBox">
+      <span>이 작품을 정말 지울까요?</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="cancelDeleteActionBtn" style="background:#fff;color:#333;">취소</button>
+        <button type="button" id="confirmDeleteActionBtn" style="background:var(--danger);color:#fff;">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-popup" id="toastBox"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SUPABASE_URL = 'https://xuzeamakhvndgxpynwql.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_OZtBDZ97ar3LgKrlC6v1kw_S--2E1Vk';
+  const ROW_ID = 'gallery';
+  const STORAGE_KEY = 'yes_gallery_state_v1';
+
+  const DEFAULT_STATE = {
+    v: 1,
+    kids: {
+      yehyun: { name: '이예현', subtitle: '초4 · 첫째', avatar: '' },
+      yeseo: { name: '이예서', subtitle: '초1 · 둘째', avatar: '' }
+    },
+    artworks: []
+  };
+
+  let state = loadLocal();
+  let currentKidId = sessionStorage.getItem('yes_gallery_kid') || null;
+  let currentCategory = '전체';
+  let sortDescending = true;
+
+  let avatarUploadTargetKid = null;
+  let editingArtworkId = null;
+  let compressedPhotoBase64 = null;
+  let currentDetailArtworkId = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function showToast(text) {
+    const el = $('toastBox');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function updateSyncBadge(status) {
+    const el = $('syncStatusBadge');
+    const txt = $('syncStatusText');
+    el.className = 'sync-status ' + status;
+    if (status === 'live') txt.textContent = '실시간 동기화됨';
+    else if (status === 'syncing') txt.textContent = '동기화 중...';
+    else if (status === 'error') txt.textContent = '오프라인';
+    else txt.textContent = '연결 중...';
+  }
+
+  // Supabase Rest Sync
+  let isPushing = false;
+  let pushPending = false;
+
+  async function pullFromCloud() {
+    try {
+      updateSyncBadge('syncing');
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/family_state?id=eq.${ROW_ID}&select=*`, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error('pull failed');
+      const rows = await res.json();
+      if (rows && rows.length > 0 && rows[0].data) {
+        const cloud = rows[0].data;
+        // Merge state: ensure kids object structure exists
+        state.kids = state.kids || DEFAULT_STATE.kids;
+        if (cloud.kids) {
+          state.kids.yehyun = Object.assign({}, DEFAULT_STATE.kids.yehyun, cloud.kids.yehyun);
+          state.kids.yeseo = Object.assign({}, DEFAULT_STATE.kids.yeseo, cloud.kids.yeseo);
+        }
+        if (Array.isArray(cloud.artworks)) {
+          state.artworks = cloud.artworks;
+        }
+        saveLocal();
+        render();
+        updateSyncBadge('live');
+      } else {
+        // First time initialization in cloud
+        await pushToCloud();
+      }
+    } catch (err) {
+      console.warn('Pull error:', err);
+      updateSyncBadge('error');
+    }
+  }
+
+  async function pushToCloud() {
+    if (isPushing) {
+      pushPending = true;
+      return;
+    }
+    isPushing = true;
+    updateSyncBadge('syncing');
+    try {
+      const payload = {
+        id: ROW_ID,
+        data: state,
+        updated_at: new Date().toISOString()
+      };
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/family_state`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('push failed');
+      updateSyncBadge('live');
+    } catch (err) {
+      console.warn('Push error:', err);
+      updateSyncBadge('error');
+    } finally {
+      isPushing = false;
+      if (pushPending) {
+        pushPending = false;
+        pushToCloud();
+      }
+    }
+  }
+
+  // Realtime WebSocket for multi-device sync
+  let ws = null;
+  function connectRealtime() {
+    try {
+      const wsUrl = `wss://${SUPABASE_URL.replace('https://', '')}/realtime/v1/websocket?apikey=${SUPABASE_KEY}&vsn=1.0.0`;
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        // Join topic
+        ws.send(JSON.stringify({
+          topic: `realtime:public:family_state:id=eq.${ROW_ID}`,
+          event: 'phx_join',
+          payload: {},
+          ref: '1'
+        }));
+      };
+
+      ws.onmessage = (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.event === 'INSERT' || msg.event === 'UPDATE') {
+            const record = msg.payload ? (msg.payload.new || msg.payload.record) : null;
+            if (record && record.id === ROW_ID && record.data) {
+              const cloud = record.data;
+              if (cloud.kids) {
+                state.kids.yehyun = Object.assign({}, DEFAULT_STATE.kids.yehyun, cloud.kids.yehyun);
+                state.kids.yeseo = Object.assign({}, DEFAULT_STATE.kids.yeseo, cloud.kids.yeseo);
+              }
+              if (Array.isArray(cloud.artworks)) {
+                state.artworks = cloud.artworks;
+              }
+              saveLocal();
+              render();
+              updateSyncBadge('live');
+            }
+          }
+        } catch {}
+      };
+
+      ws.onclose = () => {
+        setTimeout(connectRealtime, 5000);
+      };
+      ws.onerror = () => {
+        ws.close();
+      };
+    } catch {
+      setTimeout(connectRealtime, 5000);
+    }
+  }
+
+  // Default Avatar SVG
+  function getDefaultAvatarSvg(kidId) {
+    const isYehyun = kidId === 'yehyun';
+    const bg = isYehyun ? '#e7f1ec' : '#fdece3';
+    const accent = isYehyun ? '#4f7a65' : '#d97742';
+    const label = isYehyun ? '예현' : '예서';
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+      <rect width="120" height="120" fill="${bg}"/>
+      <circle cx="60" cy="46" r="21" fill="${accent}" opacity="0.88"/>
+      <path d="M24 108 C24 82, 96 82, 96 108 Z" fill="${accent}" opacity="0.88"/>
+      <text x="60" y="52" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="sans-serif">${label}</text>
+    </svg>`;
+  }
+
+  function getAvatarHtml(kidId) {
+    const kid = state.kids[kidId];
+    if (kid && kid.avatar) {
+      return `<img src="${kid.avatar}" alt="${kid.name}">`;
+    }
+    return getDefaultAvatarSvg(kidId);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Image compression (JPEG base64 ~120KB for high speed & stable cloud sync)
+  function compressImageFile(file, maxDim = 1000, targetMaxBytes = 140000) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('파일 읽기 실패'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('이미지 파싱 실패'));
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          let w = img.width;
+          let h = img.height;
+          let quality = 0.82;
+          let currentDim = maxDim;
+
+          for (let i = 0; i < 7; i++) {
+            let tw = w;
+            let th = h;
+            if (tw > currentDim || th > currentDim) {
+              if (tw >= th) {
+                th = Math.round((th * currentDim) / tw);
+                tw = currentDim;
+              } else {
+                tw = Math.round((tw * currentDim) / th);
+                th = currentDim;
+              }
+            }
+            canvas.width = tw;
+            canvas.height = th;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, tw, th);
+            ctx.drawImage(img, 0, 0, tw, th);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            if (dataUrl.length <= targetMaxBytes) {
+              resolve(dataUrl);
+              return;
+            }
+            if (quality > 0.6) {
+              quality -= 0.12;
+            } else {
+              currentDim = Math.round(currentDim * 0.8);
+            }
+          }
+          resolve(canvas.toDataURL('image/jpeg', 0.5));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Render Home
+  function renderHome() {
+    const grid = $('homeKidsGrid');
+    grid.innerHTML = '';
+    const kidKeys = ['yehyun', 'yeseo'];
+
+    kidKeys.forEach((key) => {
+      const kid = state.kids[key] || DEFAULT_STATE.kids[key];
+      const count = (state.artworks || []).filter((a) => a.kidId === key).length;
+
+      const card = document.createElement('div');
+      card.className = 'kid-card';
+      card.innerHTML = `
+        <div class="avatar-box">
+          <div class="avatar-frame">${getAvatarHtml(key)}</div>
+          <button class="avatar-cam-btn" type="button" title="프로필 사진 바꾸기">📷</button>
+        </div>
+        <h2 class="kid-name">${kid.name}</h2>
+        <p class="kid-sub">${kid.subtitle || ''}</p>
+        <div class="kid-count-badge">🖼️ 작품 ${count}점</div>
+        <div class="kid-enter-text">갤러리 들어가기 →</div>
+      `;
+
+      card.addEventListener('click', () => {
+        currentKidId = key;
+        sessionStorage.setItem('yes_gallery_kid', key);
+        currentCategory = '전체';
+        updateFilterChips();
+        render();
+      });
+
+      card.querySelector('.avatar-cam-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarUploadTargetKid = key;
+        $('avatarFileInput').value = '';
+        $('avatarFileInput').click();
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  // Render Gallery
+  function renderGallery() {
+    const kid = state.kids[currentKidId] || DEFAULT_STATE.kids[currentKidId];
+    if (!kid) {
+      currentKidId = null;
+      sessionStorage.removeItem('yes_gallery_kid');
+      render();
+      return;
+    }
+
+    $('navMiniAvatar').innerHTML = getAvatarHtml(currentKidId);
+    $('galleryKidHeading').textContent = `${kid.name} 갤러리`;
+    $('sortOrderBtn').textContent = sortDescending ? '최신순 ▾' : '오래된순 ▴';
+
+    let items = (state.artworks || []).filter((a) => a.kidId === currentKidId);
+    if (currentCategory !== '전체') {
+      items = items.filter((a) => a.category === currentCategory);
+    }
+
+    items = [...items].sort((a, b) => {
+      const dCmp = (a.date || '').localeCompare(b.date || '');
+      if (dCmp !== 0) return sortDescending ? -dCmp : dCmp;
+      return sortDescending ? ((b.createdAt || 0) - (a.createdAt || 0)) : ((a.createdAt || 0) - (b.createdAt || 0));
+    });
+
+    const grid = $('artworksGrid');
+    grid.innerHTML = '';
+
+    if (items.length === 0) {
+      $('emptyArtworkBox').classList.remove('hidden');
+      $('emptyTitle').textContent = currentCategory === '전체'
+        ? `${kid.name}의 첫 작품을 올려볼까요?`
+        : `'${currentCategory}' 작품이 아직 없어요`;
+    } else {
+      $('emptyArtworkBox').classList.add('hidden');
+      items.forEach((art) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'artwork-card';
+        itemEl.innerHTML = `
+          <div class="art-img-wrap">
+            <img src="${art.photo}" alt="${escapeHtml(art.title)}" loading="lazy">
+            <span class="art-badge">${escapeHtml(art.category || '그림')}</span>
+          </div>
+          <div class="art-card-body">
+            <h3 class="art-card-title">${escapeHtml(art.title)}</h3>
+            <p class="art-card-date">${escapeHtml(art.date)}</p>
+          </div>
+        `;
+        itemEl.addEventListener('click', () => openDetailModal(art.id));
+        grid.appendChild(itemEl);
+      });
+    }
+  }
+
+  function updateFilterChips() {
+    document.querySelectorAll('#filterChips .f-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.cat === currentCategory);
+    });
+  }
+
+  function render() {
+    if (currentKidId) {
+      $('homeSection').classList.add('hidden');
+      $('gallerySection').classList.remove('hidden');
+      renderGallery();
+    } else {
+      $('gallerySection').classList.add('hidden');
+      $('homeSection').classList.remove('hidden');
+      renderHome();
+    }
+  }
+
+  // Avatar file input change
+  $('avatarFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file || !avatarUploadTargetKid) return;
+    try {
+      showToast('프로필 사진 변경 중...');
+      const base64 = await compressImageFile(file, 480, 80000);
+      state.kids[avatarUploadTargetKid].avatar = base64;
+      saveLocal();
+      render();
+      await pushToCloud();
+      showToast('프로필 사진이 저장되었어요!');
+    } catch (err) {
+      showToast('사진 처리에 실패했어요.');
+    }
+  });
+
+  // Nav actions
+  $('goBackBtn').addEventListener('click', () => {
+    currentKidId = null;
+    sessionStorage.removeItem('yes_gallery_kid');
+    render();
+  });
+
+  $('filterChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.f-chip');
+    if (!btn) return;
+    currentCategory = btn.dataset.cat;
+    updateFilterChips();
+    renderGallery();
+  });
+
+  $('sortOrderBtn').addEventListener('click', () => {
+    sortDescending = !sortDescending;
+    renderGallery();
+  });
+
+  // Upload Modal
+  function openUploadModal() {
+    editingArtworkId = null;
+    compressedPhotoBase64 = null;
+    $('uploadModalTitle').textContent = '작품 올리기';
+    $('photoPickerGroup').classList.remove('hidden');
+    $('photoPickerImg').classList.add('hidden');
+    $('photoPickerText').textContent = '📷 사진 고르기 (사진첩 또는 카메라)';
+    $('artTitleField').value = '';
+    $('artDateField').value = new Date().toISOString().slice(0, 10);
+    $('artMemoField').value = '';
+    setSelectedCat('그림');
+    $('uploadModal').classList.add('open');
+  }
+
+  function openEditModal(art) {
+    editingArtworkId = art.id;
+    compressedPhotoBase64 = art.photo;
+    $('uploadModalTitle').textContent = '작품 정보 수정';
+    $('photoPickerGroup').classList.add('hidden');
+    $('artTitleField').value = art.title;
+    $('artDateField').value = art.date;
+    $('artMemoField').value = art.memo || '';
+    setSelectedCat(art.category || '그림');
+    $('detailModal').classList.remove('open');
+    $('uploadModal').classList.add('open');
+  }
+
+  function setSelectedCat(cat) {
+    document.querySelectorAll('#catSelector .cat-option').forEach((btn) => {
+      btn.classList.toggle('selected', btn.dataset.cat === cat);
+    });
+  }
+
+  $('catSelector').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-option');
+    if (btn) setSelectedCat(btn.dataset.cat);
+  });
+
+  $('openAddModalBtn').addEventListener('click', openUploadModal);
+  $('emptyAddBtn').addEventListener('click', openUploadModal);
+  $('closeUploadModalBtn').addEventListener('click', () => $('uploadModal').classList.remove('open'));
+  $('cancelUploadBtn').addEventListener('click', () => $('uploadModal').classList.remove('open'));
+
+  $('photoPickerArea').addEventListener('click', () => {
+    $('artworkFileInput').value = '';
+    $('artworkFileInput').click();
+  });
+
+  $('artworkFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      $('photoPickerText').textContent = '사진 압축 준비 중...';
+      compressedPhotoBase64 = await compressImageFile(file, 1000, 140000);
+      $('photoPickerImg').src = compressedPhotoBase64;
+      $('photoPickerImg').classList.remove('hidden');
+      $('photoPickerText').textContent = '다른 사진으로 바꾸려면 탭하세요';
+    } catch {
+      $('photoPickerText').textContent = '사진을 불러오지 못했어요. 다시 시도해 주세요.';
+    }
+  });
+
+  $('saveArtworkBtn').addEventListener('click', async () => {
+    const title = $('artTitleField').value.trim() || '제목 없는 작품';
+    const selectedBtn = document.querySelector('#catSelector .cat-option.selected');
+    const category = selectedBtn ? selectedBtn.dataset.cat : '그림';
+    const date = $('artDateField').value || new Date().toISOString().slice(0, 10);
+    const memo = $('artMemoField').value.trim();
+
+    if (!editingArtworkId && !compressedPhotoBase64) {
+      showToast('먼저 작품 사진을 선택해 주세요!');
+      return;
+    }
+
+    const btn = $('saveArtworkBtn');
+    btn.disabled = true;
+    btn.textContent = '저장 중...';
+
+    try {
+      if (editingArtworkId) {
+        const art = state.artworks.find((a) => a.id === editingArtworkId);
+        if (art) {
+          art.title = title;
+          art.category = category;
+          art.date = date;
+          art.memo = memo;
+          art.updatedAt = Date.now();
+        }
+      } else {
+        const newArt = {
+          id: 'art_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          kidId: currentKidId,
+          title,
+          category,
+          date,
+          memo,
+          photo: compressedPhotoBase64,
+          createdAt: Date.now()
+        };
+        state.artworks.unshift(newArt);
+      }
+
+      saveLocal();
+      render();
+      $('uploadModal').classList.remove('open');
+      showToast(editingArtworkId ? '수정되었어요!' : '갤러리에 저장되었어요!');
+
+      await pushToCloud();
+    } catch (err) {
+      showToast('저장에 실패했어요.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '저장하기';
+    }
+  });
+
+  // Detail Modal
+  function openDetailModal(artId) {
+    const art = state.artworks.find((a) => a.id === artId);
+    if (!art) return;
+    currentDetailArtworkId = artId;
+    $('detailModalTitle').textContent = art.title;
+    $('detailModalImg').src = art.photo;
+    $('detailModalCat').textContent = art.category;
+    $('detailModalDate').textContent = art.date;
+    if (art.memo) {
+      $('detailModalMemo').textContent = art.memo;
+      $('detailModalMemo').classList.remove('hidden');
+    } else {
+      $('detailModalMemo').classList.add('hidden');
+    }
+    $('deleteConfirmBox').classList.add('hidden');
+    $('detailModal').classList.add('open');
+  }
+
+  $('closeDetailModalBtn').addEventListener('click', () => $('detailModal').classList.remove('open'));
+  $('editArtworkBtn').addEventListener('click', () => {
+    const art = state.artworks.find((a) => a.id === currentDetailArtworkId);
+    if (art) openEditModal(art);
+  });
+  $('askDeleteArtworkBtn').addEventListener('click', () => {
+    $('deleteConfirmBox').classList.remove('hidden');
+  });
+  $('cancelDeleteActionBtn').addEventListener('click', () => {
+    $('deleteConfirmBox').classList.add('hidden');
+  });
+  $('confirmDeleteActionBtn').addEventListener('click', async () => {
+    if (!currentDetailArtworkId) return;
+    state.artworks = state.artworks.filter((a) => a.id !== currentDetailArtworkId);
+    saveLocal();
+    $('detailModal').classList.remove('open');
+    render();
+    showToast('작품을 삭제했어요.');
+    await pushToCloud();
+  });
+
+  // Init
+  render();
+  pullFromCloud();
+  connectRealtime();
+
+  // Visibility sync refresh
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      pullFromCloud();
+    }
+  });
+})();
+</script>
+</body>
+</html>
