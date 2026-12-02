@@ -104,6 +104,7 @@ h1,h2,h3,p{margin:0;}
 }
 .badge.eng{background:#EAF3FF;color:#2C6BB5;border-color:#D5E6FA;}
 .badge.math{background:#FFF1E5;color:#B4652B;border-color:#F7DFC8;}
+.badge.hanja{background:#FDF3E7;color:#935B18;border-color:#F5DEC1;}
 .badge.soc{background:#EFF6E8;color:#4F7A32;border-color:#DCEBCE;}
 .badge.sci{background:#F2EFFB;color:#5F4CA8;border-color:#E2DCF6;}
 .tag{font-size:11.5px;font-weight:700;color:#8B7A66;background:#FAF4E9;border:1px solid #EFE4D2;border-radius:8px;padding:2px 7px;}
@@ -148,7 +149,7 @@ h1,h2,h3,p{margin:0;}
 <main class="wrap">
   <section class="hero">
     <h2>예현 · 초4 과목별 학습지</h2>
-    <p>수학·영어·사회·과학 학습지를 과목 탭에서 골라 열 수 있어요. 채팅에 학습지를 올려 주시면 문제지·정리본으로 만들어 여기에 차곡차곡 모아 둘게요.</p>
+    <p>수학·영어·한자·사회·과학 학습지를 과목 탭에서 골라 열 수 있어요. 채팅에 학습지를 올려 주시면 문제지·정리본으로 만들어 여기에 차곡차곡 모아 둘게요.</p>
   </section>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="과목 선택"></nav>
@@ -162,6 +163,7 @@ const SUBJECTS = [
   {key:"all",   name:"전체",  emoji:"📚"},
   {key:"math",  name:"수학",  emoji:"🔢"},
   {key:"english",name:"영어",  emoji:"🔤"},
+  {key:"hanja", name:"한자",  emoji:"✍️"},
   {key:"social",name:"사회",  emoji:"🌏"},
   {key:"science",name:"과학",  emoji:"🔬"}
 ];
@@ -266,8 +268,8 @@ const FALLBACK_WORKSHEETS = [
 let WORKSHEETS = FALLBACK_WORKSHEETS.slice();
 
 const EMPTY_TEXT = "아직 등록된 학습지가 없어요. 채팅에 학습지 사진을 올려주시면 여기에 정리해 둘게요.";
-const BADGE_CLASS = {math:"math", english:"eng", social:"soc", science:"sci"};
-const SUBJECT_LABEL = {math:"수학", english:"영어", social:"사회", science:"과학"};
+const BADGE_CLASS = {math:"math", english:"eng", hanja:"hanja", social:"soc", science:"sci"};
+const SUBJECT_LABEL = {math:"수학", english:"영어", hanja:"한자", social:"사회", science:"과학"};
 
 let current = "all";
 
@@ -295,18 +297,22 @@ function cardHTML(w){
   const href = encodeURI(w.file).replace(/#/g, "%23");
   const badge = BADGE_CLASS[w.subject] || "";
   const subjectName = SUBJECT_LABEL[w.subject] || w.subject || "";
+  const isImage = /\.(jpe?g|png|webp)$/i.test(w.file);
+  const saveLabel = isImage ? "이미지 저장" : "PDF 저장";
+  const previewImg = isImage ? '<div style="margin:12px 0 6px;text-align:center;"><a href="' + href + '" target="_blank" rel="noopener"><img src="' + href + '" alt="' + esc(w.title) + '" style="max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06);object-fit:contain;background:#fff;" loading="lazy" /></a></div>' : '';
   return '<article class="card">' +
     '<div class="card-top">' +
       '<span class="badge ' + badge + '">' + esc(subjectName) + '</span>' +
-      '<span class="tag">' + esc(w.unit) + '</span>' +
-      '<span class="tag">' + esc(w.type) + '</span>' +
+      (w.unit ? '<span class="tag">' + esc(w.unit) + '</span>' : '') +
+      (w.type ? '<span class="tag">' + esc(w.type) + '</span>' : '') +
     '</div>' +
     '<h3>' + esc(w.title) + '</h3>' +
     '<p class="meta">' + esc(w.pages) + ' · ' + esc(w.date) + ' 제작</p>' +
+    previewImg +
     '<ul>' + (w.points || []).map(p => '<li>' + esc(p) + '</li>').join("") + '</ul>' +
     '<div class="acts">' +
       '<a class="btn primary" href="' + href + '" target="_blank" rel="noopener">바로 보기</a>' +
-      '<a class="btn" href="' + href + '" download>PDF 저장</a>' +
+      '<a class="btn" href="' + href + '" download>' + saveLabel + '</a>' +
     '</div>' +
   '</article>';
 }
