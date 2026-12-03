@@ -2218,18 +2218,18 @@ document.addEventListener('keydown', function (e) {
 
   function targetCount() {
     var w = window.innerWidth || 390;
-    if (w >= 1024) return 70;
-    if (w >= 700) return 52;
-    return 38;
+    if (w >= 1024) return 180;
+    if (w >= 700) return 135;
+    return 95;
   }
   function makeFlake(anywhere) {
-    var size = 1.5 + Math.random() * 2.2;            /* 지름 1.5 ~ 3.7px */
+    var size = 1.8 + Math.random() * 2.6;            /* 지름 1.8 ~ 4.4px */
     return {
       x: Math.random() * (W || window.innerWidth),
       y: anywhere ? Math.random() * (H || window.innerHeight) : -4 - Math.random() * 12,
       r: size / 2,                                     /* 그리기용 반지름 */
-      a: 0.3 + Math.random() * 0.4,                    /* 은은한 투명도 */
-      vy: 7 + Math.random() * 15,                      /* 아주 천천히 내려갑니다 */
+      a: 0.38 + Math.random() * 0.44,                  /* 은은하지만 잘 보이는 투명도 */
+      vy: 9 + Math.random() * 18,                      /* 부드럽게 내려갑니다 */
       sway: 5 + Math.random() * 13,                    /* 좌우로 흩날리는 폭 */
       phase: Math.random() * Math.PI * 2,
       speed: 0.18 + Math.random() * 0.42,              /* 흩날림 속도 */
