@@ -293,6 +293,40 @@ a{color:inherit;}
   }
 }
 
+/* ---------- 크리스마스 백곰 모빌 (대시보드 가운데쯤, 터치 방해 없음) ---------- */
+.polar-mobile{
+  position:absolute;top:0;left:calc(50% - 22px);width:44px;
+  z-index:45;pointer-events:none;
+  transform-origin:50% 0;
+  animation:polarSway 5.2s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.polar-string{
+  display:block;width:2px;height:14px;margin:0 auto;
+  background:#4E522D;
+}
+.polar-bear{
+  display:block;width:100%;height:auto;
+  filter:drop-shadow(0 6px 7px rgba(120,80,40,.14));
+}
+@keyframes polarSway{
+  from{transform:translateY(0) rotate(1.2deg);}
+  to{transform:translateY(14px) rotate(-1.4deg);}
+}
+@media (prefers-reduced-motion:reduce){ .polar-mobile{animation:none;} }
+@media (max-width:374px){
+  .polar-mobile{left:calc(50% - 19px);width:38px;}
+  .polar-string{height:10px;}
+}
+@media (min-width:1024px){
+  .polar-mobile{left:calc(50% - 36px);width:72px;top:-12px;animation-duration:5.6s;}
+  .polar-string{height:32px;width:3px;}
+  @keyframes polarSway{
+    from{transform:translateY(0) rotate(1.1deg);}
+    to{transform:translateY(24px) rotate(-1.3deg);}
+  }
+}
+
 /* ---------- 지금 우리 가족은? (상태판) ---------- */
 .status-card{background:linear-gradient(180deg,#FFFFFF 0%,#F8FCFB 58%,#EAF2F2 100%);}
 .status-grid{
@@ -741,6 +775,12 @@ a{color:inherit;}
 <div class="xmas-mobile" aria-hidden="true">
   <span class="xmas-string"></span>
   <img class="xmas-santa" src="./assets/santa-ornament.png" alt="" decoding="async">
+</div>
+
+<!-- 크리스마스 장식: 백곰 모빌 (가운데쯤, pointer-events:none) -->
+<div class="polar-mobile" aria-hidden="true">
+  <span class="polar-string"></span>
+  <img class="polar-bear" src="./assets/polar-bear-ornament.png" alt="" decoding="async">
 </div>
 
 <main class="wrap">
