@@ -233,205 +233,176 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 8px 0 16px;
+    padding: 6px 0 4px;
     position: sticky;
     top: 0;
     background: var(--bg);
     z-index: 10;
   }
-  .nav-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
   .back-btn {
-    border: 1px solid var(--card-border);
-    background: var(--card);
-    color: var(--text);
-    height: 40px;
-    padding: 0 13px;
-    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 10px;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
   }
-  .nav-kid-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .nav-mini-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--bg-accent);
-    border: 1.5px solid var(--card-border);
-    flex-shrink: 0;
-  }
-  .nav-mini-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .gallery-heading {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 800;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .back-btn:hover { color: var(--text); }
 
   .upload-action-btn {
-    border: none;
-    background: var(--accent);
-    color: #fff;
-    height: 40px;
-    padding: 0 15px;
-    border-radius: 13px;
-    font-size: 14px;
-    font-weight: 700;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--text);
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
     box-shadow: var(--shadow-sm);
   }
   .upload-action-btn:active { transform: scale(0.96); }
 
-  /* Gallery Banner */
+  /* Gallery Header / Banner (borderless, clean) */
+  .gallery-title-area {
+    text-align: center;
+    padding: 4px 8px 14px;
+  }
   .gallery-banner-wrap {
-    margin-bottom: 16px;
-    border-radius: 22px;
-    overflow: hidden;
-    border: 1.5px solid var(--card-border);
-    box-shadow: var(--shadow-sm);
-    background: var(--card);
+    max-width: 360px;
+    margin: 0 auto;
+    cursor: pointer;
   }
   .gallery-banner-wrap img {
     width: 100%;
     height: auto;
-    max-height: 220px;
-    object-fit: cover;
-    object-position: center;
+    max-height: 110px;
+    object-fit: contain;
     display: block;
+    margin: 0 auto;
+    mix-blend-mode: multiply;
+  }
+  @media (prefers-color-scheme: dark) {
+    .gallery-banner-wrap img {
+      mix-blend-mode: normal;
+      border-radius: 14px;
+    }
+  }
+  .gallery-text-title {
+    margin: 6px 0 2px;
+    font-size: clamp(26px, 6vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    cursor: pointer;
   }
 
-  /* Filter toolbar */
-  .filter-row {
+  /* Category Tabs (clean text row) */
+  .cat-tabs-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 16px;
+    justify-content: center;
+    gap: clamp(16px, 5.5vw, 38px);
+    padding: 8px 4px 24px;
     flex-wrap: wrap;
   }
-  .filter-chips {
-    display: flex;
-    gap: 7px;
-    overflow-x: auto;
-  }
-  .f-chip {
-    border: 1px solid var(--card-border);
-    background: var(--card);
-    color: var(--muted);
-    padding: 6px 13px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
+  .cat-tab {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 4px 2px;
+    font-size: clamp(14.5px, 3.8vw, 17px);
+    font-weight: 700;
     cursor: pointer;
-    white-space: nowrap;
+    position: relative;
+    opacity: 0.72;
+    transition: opacity 0.15s ease;
   }
-  .f-chip.active {
+  .cat-tab:hover { opacity: 1; }
+  .cat-tab.active {
+    opacity: 1;
+  }
+  .cat-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    border-radius: 2px;
     background: var(--text);
-    color: var(--bg);
-    border-color: var(--text);
-  }
-  .sort-toggle {
-    border: 1px solid var(--card-border);
-    background: var(--card);
-    color: var(--muted);
-    padding: 6px 11px;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
   }
 
-  /* Art Grid */
+  /* Art Grid - Clean, Borderless */
   .artworks-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 28px 18px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 4px;
   }
-  @media (min-width: 600px) {
+  @media (min-width: 720px) {
     .artworks-grid {
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-  }
-  @media (min-width: 880px) {
-    .artworks-grid {
-      grid-template-columns: repeat(4, 1fr);
+      gap: 34px 26px;
+      max-width: 880px;
     }
   }
 
   .artwork-card {
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: var(--shadow-sm);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     transition: transform 0.14s ease;
   }
   .artwork-card:active { transform: scale(0.98); }
+  .art-year-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin: 0 0 6px;
+    padding-left: 2px;
+    line-height: 1.2;
+    min-height: 16px;
+  }
   .art-img-wrap {
     width: 100%;
     aspect-ratio: 4 / 3;
-    background: var(--bg-accent);
+    background: transparent;
     overflow: hidden;
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .art-img-wrap img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
   }
-  .art-badge {
-    position: absolute;
-    left: 8px;
-    top: 8px;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    color: #2a241e;
-    backdrop-filter: blur(4px);
-  }
-  .art-card-body {
-    padding: 10px 12px 12px;
-  }
   .art-card-title {
-    margin: 0;
+    margin: 8px 0 0;
     font-size: 14.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .art-card-date {
-    margin: 3px 0 0;
-    font-size: 12px;
-    color: var(--muted);
+    font-weight: 500;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.35;
+    word-break: keep-all;
   }
 
   /* Empty state */
@@ -680,28 +651,22 @@
   <!-- GALLERY VIEW -->
   <section id="gallerySection" class="hidden">
     <div class="gallery-nav">
-      <div class="nav-left">
-        <button class="back-btn" id="goBackBtn" type="button">← 전체</button>
-        <div class="nav-kid-info">
-          <div class="nav-mini-avatar" id="navMiniAvatar"></div>
-          <h2 class="gallery-heading" id="galleryKidHeading"></h2>
-        </div>
-      </div>
+      <button class="back-btn" id="goBackBtn" type="button">← 전체</button>
       <button class="upload-action-btn" id="openAddModalBtn" type="button">+ 작품 올리기</button>
     </div>
 
-    <div id="galleryBannerWrap" class="gallery-banner-wrap hidden">
-      <img id="galleryBannerImg" src="" alt="갤러리 배너">
+    <div class="gallery-title-area">
+      <div id="galleryBannerWrap" class="gallery-banner-wrap hidden" title="전체 작품 보기">
+        <img id="galleryBannerImg" src="" alt="갤러리 배너">
+      </div>
+      <h2 id="galleryTextTitle" class="gallery-text-title hidden" title="전체 작품 보기"></h2>
     </div>
 
-    <div class="filter-row">
-      <div class="filter-chips" id="filterChips">
-        <button class="f-chip active" data-cat="전체" type="button">전체</button>
-        <button class="f-chip" data-cat="그림" type="button">🎨 그림</button>
-        <button class="f-chip" data-cat="만들기" type="button">✂️ 만들기</button>
-        <button class="f-chip" data-cat="글씨·기타" type="button">✏️ 글씨·기타</button>
-      </div>
-      <button class="sort-toggle" id="sortOrderBtn" type="button">최신순 ▾</button>
+    <div class="cat-tabs-row" id="filterChips">
+      <button class="cat-tab" data-cat="Cartoon" type="button">Cartoon</button>
+      <button class="cat-tab" data-cat="Drawing" type="button">Drawing</button>
+      <button class="cat-tab" data-cat="Crafts" type="button">Crafts</button>
+      <button class="cat-tab" data-cat="Writing" type="button">Writing</button>
     </div>
 
     <div id="artworksGrid" class="artworks-grid"></div>
@@ -735,22 +700,23 @@
     </div>
 
     <div class="form-group">
-      <label>작품 제목</label>
-      <input class="form-input" id="artTitleField" type="text" placeholder="예: 봄 소풍 그림, 레고 우주선">
+      <label>년도 (위쪽 표시 · 직접 입력)</label>
+      <input class="form-input" id="artYearField" type="text" inputmode="numeric" maxlength="10" placeholder="예: 2026">
     </div>
 
     <div class="form-group">
-      <label>종류</label>
+      <label>작품명 (아래쪽 표시 · 직접 입력)</label>
+      <input class="form-input" id="artTitleField" type="text" placeholder="예: 걸어가는 청룡">
+    </div>
+
+    <div class="form-group">
+      <label>카테고리</label>
       <div class="cat-selector" id="catSelector">
-        <button class="cat-option selected" data-cat="그림" type="button">🎨 그림</button>
-        <button class="cat-option" data-cat="만들기" type="button">✂️ 만들기</button>
-        <button class="cat-option" data-cat="글씨·기타" type="button">✏️ 글씨·기타</button>
+        <button class="cat-option" data-cat="Cartoon" type="button">Cartoon</button>
+        <button class="cat-option selected" data-cat="Drawing" type="button">Drawing</button>
+        <button class="cat-option" data-cat="Crafts" type="button">Crafts</button>
+        <button class="cat-option" data-cat="Writing" type="button">Writing</button>
       </div>
-    </div>
-
-    <div class="form-group">
-      <label>만든 날짜</label>
-      <input class="form-input" id="artDateField" type="date">
     </div>
 
     <div class="form-group">
@@ -816,8 +782,23 @@
 
   let state = loadLocal();
   let currentKidId = sessionStorage.getItem('yes_gallery_kid') || null;
-  let currentCategory = '전체';
-  let sortDescending = true;
+  let currentCategory = 'ALL';
+
+  const LEGACY_CAT_MAP = {
+    '그림': 'Drawing',
+    '만들기': 'Crafts',
+    'Making': 'Crafts',
+    '글씨·기타': 'Writing'
+  };
+  function normalizeCategory(cat) {
+    if (!cat) return 'Drawing';
+    return LEGACY_CAT_MAP[cat] || cat;
+  }
+  function getArtYear(art) {
+    if (art.year !== undefined && art.year !== null) return String(art.year).trim();
+    if (art.date && /^\d{4}/.test(art.date)) return art.date.slice(0, 4);
+    return '';
+  }
 
   let avatarUploadTargetKid = null;
   let editingArtworkId = null;
@@ -1093,7 +1074,7 @@
       card.addEventListener('click', () => {
         currentKidId = key;
         sessionStorage.setItem('yes_gallery_kid', key);
-        currentCategory = '전체';
+        currentCategory = 'ALL';
         updateFilterChips();
         render();
       });
@@ -1119,28 +1100,30 @@
       return;
     }
 
-    $('navMiniAvatar').innerHTML = getAvatarHtml(currentKidId);
-    $('galleryKidHeading').textContent = `${kid.name} 갤러리`;
-    $('sortOrderBtn').textContent = sortDescending ? '최신순 ▾' : '오래된순 ▴';
-
     const bannerWrap = $('galleryBannerWrap');
     const bannerImg = $('galleryBannerImg');
+    const textTitle = $('galleryTextTitle');
     if (currentKidId === 'yehyun') {
       bannerImg.src = 'yehyun-banner.jpg';
       bannerWrap.classList.remove('hidden');
+      textTitle.classList.add('hidden');
     } else {
       bannerWrap.classList.add('hidden');
+      textTitle.textContent = kid.name;
+      textTitle.classList.remove('hidden');
     }
 
     let items = (state.artworks || []).filter((a) => a.kidId === currentKidId);
-    if (currentCategory !== '전체') {
-      items = items.filter((a) => a.category === currentCategory);
+    if (currentCategory !== 'ALL') {
+      items = items.filter((a) => normalizeCategory(a.category) === currentCategory);
     }
 
     items = [...items].sort((a, b) => {
-      const dCmp = (a.date || '').localeCompare(b.date || '');
-      if (dCmp !== 0) return sortDescending ? -dCmp : dCmp;
-      return sortDescending ? ((b.createdAt || 0) - (a.createdAt || 0)) : ((a.createdAt || 0) - (b.createdAt || 0));
+      const yA = getArtYear(a);
+      const yB = getArtYear(b);
+      const yCmp = yB.localeCompare(yA);
+      if (yCmp !== 0) return yCmp;
+      return (b.createdAt || 0) - (a.createdAt || 0);
     });
 
     const grid = $('artworksGrid');
@@ -1148,23 +1131,22 @@
 
     if (items.length === 0) {
       $('emptyArtworkBox').classList.remove('hidden');
-      $('emptyTitle').textContent = currentCategory === '전체'
+      $('emptyTitle').textContent = currentCategory === 'ALL'
         ? `${kid.name}의 첫 작품을 올려볼까요?`
-        : `'${currentCategory}' 작품이 아직 없어요`;
+        : `${currentCategory} 작품이 아직 없어요`;
     } else {
       $('emptyArtworkBox').classList.add('hidden');
       items.forEach((art) => {
+        const yearText = getArtYear(art);
+        const titleText = (art.title || '').trim();
         const itemEl = document.createElement('div');
         itemEl.className = 'artwork-card';
         itemEl.innerHTML = `
+          <div class="art-year-label">${escapeHtml(yearText)}</div>
           <div class="art-img-wrap">
-            <img src="${art.photo}" alt="${escapeHtml(art.title)}" loading="lazy">
-            <span class="art-badge">${escapeHtml(art.category || '그림')}</span>
+            <img src="${art.photo}" alt="${escapeHtml(titleText || '작품')}" loading="lazy">
           </div>
-          <div class="art-card-body">
-            <h3 class="art-card-title">${escapeHtml(art.title)}</h3>
-            <p class="art-card-date">${escapeHtml(art.date)}</p>
-          </div>
+          ${titleText ? `<p class="art-card-title">${escapeHtml(titleText)}</p>` : ''}
         `;
         itemEl.addEventListener('click', () => openDetailModal(art.id));
         grid.appendChild(itemEl);
@@ -1173,7 +1155,7 @@
   }
 
   function updateFilterChips() {
-    document.querySelectorAll('#filterChips .f-chip').forEach((btn) => {
+    document.querySelectorAll('#filterChips .cat-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.cat === currentCategory);
     });
   }
@@ -1215,16 +1197,27 @@
   });
 
   $('filterChips').addEventListener('click', (e) => {
-    const btn = e.target.closest('.f-chip');
+    const btn = e.target.closest('.cat-tab');
     if (!btn) return;
-    currentCategory = btn.dataset.cat;
+    const picked = btn.dataset.cat;
+    currentCategory = (currentCategory === picked) ? 'ALL' : picked;
     updateFilterChips();
     renderGallery();
   });
 
-  $('sortOrderBtn').addEventListener('click', () => {
-    sortDescending = !sortDescending;
-    renderGallery();
+  $('galleryBannerWrap').addEventListener('click', () => {
+    if (currentCategory !== 'ALL') {
+      currentCategory = 'ALL';
+      updateFilterChips();
+      renderGallery();
+    }
+  });
+  $('galleryTextTitle').addEventListener('click', () => {
+    if (currentCategory !== 'ALL') {
+      currentCategory = 'ALL';
+      updateFilterChips();
+      renderGallery();
+    }
   });
 
   // Upload Modal
@@ -1235,10 +1228,10 @@
     $('photoPickerGroup').classList.remove('hidden');
     $('photoPickerImg').classList.add('hidden');
     $('photoPickerText').textContent = '📷 사진 고르기 (사진첩 또는 카메라)';
+    $('artYearField').value = String(new Date().getFullYear());
     $('artTitleField').value = '';
-    $('artDateField').value = new Date().toISOString().slice(0, 10);
     $('artMemoField').value = '';
-    setSelectedCat('그림');
+    setSelectedCat(currentCategory !== 'ALL' ? currentCategory : 'Drawing');
     $('uploadModal').classList.add('open');
   }
 
@@ -1247,10 +1240,10 @@
     compressedPhotoBase64 = art.photo;
     $('uploadModalTitle').textContent = '작품 정보 수정';
     $('photoPickerGroup').classList.add('hidden');
-    $('artTitleField').value = art.title;
-    $('artDateField').value = art.date;
+    $('artYearField').value = getArtYear(art);
+    $('artTitleField').value = art.title || '';
     $('artMemoField').value = art.memo || '';
-    setSelectedCat(art.category || '그림');
+    setSelectedCat(normalizeCategory(art.category));
     $('detailModal').classList.remove('open');
     $('uploadModal').classList.add('open');
   }
@@ -1291,10 +1284,10 @@
   });
 
   $('saveArtworkBtn').addEventListener('click', async () => {
-    const title = $('artTitleField').value.trim() || '제목 없는 작품';
+    const year = $('artYearField').value.trim();
+    const title = $('artTitleField').value.trim();
     const selectedBtn = document.querySelector('#catSelector .cat-option.selected');
-    const category = selectedBtn ? selectedBtn.dataset.cat : '그림';
-    const date = $('artDateField').value || new Date().toISOString().slice(0, 10);
+    const category = selectedBtn ? selectedBtn.dataset.cat : 'Drawing';
     const memo = $('artMemoField').value.trim();
 
     if (!editingArtworkId && !compressedPhotoBase64) {
@@ -1310,9 +1303,9 @@
       if (editingArtworkId) {
         const art = state.artworks.find((a) => a.id === editingArtworkId);
         if (art) {
+          art.year = year;
           art.title = title;
           art.category = category;
-          art.date = date;
           art.memo = memo;
           art.updatedAt = Date.now();
         }
@@ -1320,9 +1313,9 @@
         const newArt = {
           id: 'art_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
           kidId: currentKidId,
+          year,
           title,
           category,
-          date,
           memo,
           photo: compressedPhotoBase64,
           createdAt: Date.now()
@@ -1349,10 +1342,11 @@
     const art = state.artworks.find((a) => a.id === artId);
     if (!art) return;
     currentDetailArtworkId = artId;
-    $('detailModalTitle').textContent = art.title;
+    const yearText = getArtYear(art);
+    $('detailModalTitle').textContent = (art.title || '').trim() || '작품';
     $('detailModalImg').src = art.photo;
-    $('detailModalCat').textContent = art.category;
-    $('detailModalDate').textContent = art.date;
+    $('detailModalCat').textContent = normalizeCategory(art.category);
+    $('detailModalDate').textContent = yearText ? `${yearText}년` : '';
     if (art.memo) {
       $('detailModalMemo').textContent = art.memo;
       $('detailModalMemo').classList.remove('hidden');
