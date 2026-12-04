@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="theme-color" content="#FFFBF4" />
+<title>🧠 사회 암기 카드 · 빈칸 퀴즈</title>
+<style>
+:root{
+  --ink:#4A3B2C;
+  --ink-strong:#2F2318;
+  --muted:#8B7A66;
+  --line:#EADCC6;
+  --card:#FFFFFF;
+  --bg:#FFFBF4;
+  --green:#4F7A32;
+  --green-soft:#EFF6E8;
+  --green-line:#D8E9C7;
+  --accent:#E08A2B;
+  --good:#2F8F4E;
+  --good-soft:#E9F7EE;
+  --bad:#D0453F;
+  --bad-soft:#FDECEB;
+  --shadow:0 1px 2px rgba(168,132,86,.08),0 8px 22px rgba(168,132,86,.10);
+  --radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.55;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 6% 0%, #EAF6DF 0, rgba(234,246,223,0) 36%),
+    radial-gradient(circle at 96% 4%, #FFF0D6 0, rgba(255,240,214,0) 32%),
+    linear-gradient(180deg,#FFFBF4 0%, #FFF7EC 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+}
+a{color:inherit;}
+h1,h2,h3,p{margin:0;}
+button{font-family:inherit;}
+
+/* ---------- 상단 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:linear-gradient(180deg,rgba(255,251,244,.98) 0%,rgba(255,250,241,.92) 80%,rgba(255,250,241,0) 100%);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.topbar-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px;}
+.back{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:9px 13px;border-radius:999px;
+  border:1px solid var(--line);background:#FFFDF8;
+  font-size:13px;font-weight:800;color:#7A695A;text-decoration:none;
+  box-shadow:0 1px 2px rgba(168,132,86,.06);
+  white-space:nowrap;
+}
+.back:active{transform:scale(.96);}
+.brand{min-width:0;}
+.brand h1{font-size:16px;font-weight:900;letter-spacing:-.5px;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---------- 본문 ---------- */
+.wrap{max-width:760px;margin:0 auto;padding:2px 12px calc(34px + env(safe-area-inset-bottom));}
+
+.modes{display:flex;gap:8px;margin:6px 0 10px;}
+.mode{
+  flex:1;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:13px 10px;border-radius:16px;
+  border:1px solid var(--line);background:#FFFDF8;color:#7A695A;
+  font-size:15px;font-weight:800;letter-spacing:-.3px;
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(168,132,86,.06);
+}
+.mode.on{
+  background:linear-gradient(180deg,#EAF6DE,#DCEFCB);
+  border-color:#C6E0AC;color:#3F6B25;
+  box-shadow:0 4px 12px rgba(110,160,70,.22);
+}
+.mode:active{transform:scale(.98);}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:0 0 auto;white-space:nowrap;
+  padding:9px 14px;border-radius:999px;
+  border:1px solid var(--line);background:#FFFDF8;color:#7A695A;
+  font-size:13px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+}
+.chip.on{background:linear-gradient(180deg,#FFF4DC,#FFE9C0);border-color:#F3D49B;color:#8A5E1B;box-shadow:0 3px 8px rgba(224,176,90,.25);}
+.chip:active{transform:scale(.97);}
+
+/* 진행률 */
+.prog{margin:2px 2px 10px;}
+.prog-row{display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;font-weight:800;color:#7C6A56;}
+.prog-bar{margin-top:6px;height:9px;border-radius:999px;background:#F1E6D4;overflow:hidden;}
+.prog-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#9ED36A,#5FA83C);transition:width .3s ease;}
+
+.tools{display:flex;gap:8px;margin:0 2px 12px;flex-wrap:wrap;}
+.tool{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:8px 12px;border-radius:999px;
+  border:1px dashed #DCCBAF;background:rgba(255,255,255,.75);color:#7C6A56;
+  font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.tool.on{border-style:solid;border-color:#F0C48A;background:#FFF3DC;color:#8A5E1B;}
+
+/* ---------- 플래시카드 ---------- */
+.fc{perspective:1200px;margin-bottom:12px;}
+.fc-inner{
+  position:relative;width:100%;min-height:330px;
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.8,.4,1);
+}
+.fc.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-face{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:20px 18px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  overflow:auto;
+}
+.fc-face.fc-back{transform:rotateY(180deg);background:linear-gradient(180deg,#FFFFFF 0%,#F6FCF0 100%);border-color:var(--green-line);}
+.fc-unit{
+  align-self:flex-start;
+  font-size:11.5px;font-weight:900;letter-spacing:-.2px;
+  padding:4px 10px;border-radius:999px;
+  background:var(--green-soft);color:var(--green);border:1px solid var(--green-line);
+}
+.fc-q{
+  margin:16px 0 0;font-size:21px;line-height:1.62;font-weight:800;letter-spacing:-.6px;color:var(--ink-strong);
+  word-break:keep-all;
+}
+.blank{
+  display:inline-block;min-width:82px;padding:0 8px;margin:0 2px;
+  border-bottom:3px solid #7FB255;color:#7FB255;text-align:center;
+}
+.fc-tap{margin-top:auto;padding-top:14px;text-align:center;font-size:12.5px;font-weight:700;color:#B4A186;}
+.hint-btn{
+  align-self:flex-start;margin-top:14px;
+  padding:9px 14px;border-radius:12px;border:1px solid #F2D8AE;background:#FFF6E6;color:#9A6A20;
+  font-size:13px;font-weight:800;cursor:pointer;
+}
+.hint-box{
+  margin-top:10px;padding:11px 13px;border-radius:14px;
+  background:#FFFAF0;border:1px solid #F4E2C2;color:#7A5F33;
+  font-size:13.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;
+}
+.fc-a{
+  margin:14px 0 8px;font-size:34px;font-weight:900;letter-spacing:-1px;color:#2F7A38;line-height:1.3;
+}
+.fc-d{font-size:15px;font-weight:700;color:#5C6B4F;line-height:1.6;letter-spacing:-.2px;}
+.fc-full{
+  margin-top:14px;padding-top:12px;border-top:1px dashed #DCE9CF;
+  font-size:13.5px;font-weight:700;color:#7A8A6C;line-height:1.65;letter-spacing:-.2px;
+}
+.fc-full b{color:#2F7A38;}
+
+.mark{display:flex;gap:9px;margin:2px 0 12px;}
+.mark button{
+  flex:1;padding:15px 10px;border-radius:16px;border:1px solid var(--line);
+  background:#FFFDF8;color:#6E5C4A;font-size:15px;font-weight:900;letter-spacing:-.3px;cursor:pointer;
+  box-shadow:0 1px 2px rgba(168,132,86,.06);
+}
+.mark .again{background:#FFF3F1;border-color:#F6D3CF;color:#B5483F;}
+.mark .ok{background:#EDF8EF;border-color:#CDE9D3;color:#2F7F4A;}
+.mark button:active{transform:scale(.97);}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;}
+.nav button{
+  padding:11px 16px;border-radius:13px;border:1px solid var(--line);background:#FFFDF8;
+  color:#7A695A;font-size:14px;font-weight:800;cursor:pointer;
+}
+.nav button:disabled{opacity:.4;}
+.nav .count{font-size:13.5px;font-weight:900;color:#8B7A66;}
+
+.note{margin:18px 4px 0;font-size:11.5px;color:#B4A186;line-height:1.65;}
+
+/* ---------- 퀴즈 ---------- */
+.panel[hidden]{display:none;}
+.setup{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 18px;box-shadow:var(--shadow);
+}
+.setup h2{font-size:19px;font-weight:900;letter-spacing:-.6px;color:var(--ink-strong);}
+.setup p{margin-top:7px;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.6;}
+.setup .btns{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.big-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:16px 14px;border-radius:16px;border:1px solid var(--line);
+  background:#FFFDF8;color:#6E5C4A;font-size:16px;font-weight:900;letter-spacing:-.4px;cursor:pointer;
+}
+.big-btn.primary{
+  background:linear-gradient(180deg,#8FCB63,#6FB143);border-color:#66A73C;color:#fff;
+  box-shadow:0 6px 16px rgba(96,160,60,.28);
+}
+.big-btn:active{transform:scale(.98);}
+
+.q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 3px 10px;}
+.q-top .score{font-size:12.5px;font-weight:900;color:#8B7A66;}
+.q-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 18px;box-shadow:var(--shadow);
+}
+.q-card .q-text{margin:14px 0 0;font-size:19px;line-height:1.65;font-weight:800;letter-spacing:-.6px;color:var(--ink-strong);word-break:keep-all;}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:18px;}
+.opt{
+  display:flex;align-items:center;gap:10px;
+  width:100%;padding:15px 15px;border-radius:15px;
+  border:1.5px solid var(--line);background:#FFFDF8;color:#4A3B2C;
+  font-size:16px;font-weight:800;letter-spacing:-.3px;text-align:left;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,transform .1s ease;
+}
+.opt .num{
+  flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:#F3E9D8;color:#9A8467;
+  font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center;
+}
+.opt:active{transform:scale(.99);}
+.opt.right{background:var(--good-soft);border-color:#9FD5AE;color:#226B3C;}
+.opt.right .num{background:#CDEBD5;color:#226B3C;}
+.opt.wrong{background:var(--bad-soft);border-color:#F0B4AE;color:#A63832;}
+.opt.wrong .num{background:#F7CFC9;color:#A63832;}
+.opt.dim{opacity:.55;}
+.opt:disabled{cursor:default;}
+
+.feedback{
+  margin-top:14px;padding:13px 14px;border-radius:15px;font-size:13.8px;font-weight:800;line-height:1.6;letter-spacing:-.2px;
+}
+.feedback.good{background:var(--good-soft);border:1px solid #CDE9D3;color:#24703C;}
+.feedback.bad{background:var(--bad-soft);border:1px solid #F6D3CF;color:#9C3630;}
+.feedback .ans{font-size:16px;font-weight:900;}
+.feedback .exp{display:block;margin-top:5px;font-size:13px;font-weight:700;color:#6D7A62;}
+.next-wrap{margin-top:14px;}
+.next-wrap .big-btn{width:100%;}
+
+.result{text-align:center;padding:8px 4px 0;}
+.result .emoji{font-size:46px;line-height:1;}
+.result h2{margin-top:10px;font-size:21px;font-weight:900;letter-spacing:-.6px;color:var(--ink-strong);}
+.result .big-score{margin-top:8px;font-size:44px;font-weight:900;letter-spacing:-2px;color:#2F7A38;}
+.result .big-score small{font-size:17px;color:#8B7A66;font-weight:800;letter-spacing:0;}
+.result p{margin-top:8px;font-size:14px;font-weight:700;color:var(--muted);line-height:1.6;}
+.wrong-list{margin-top:16px;text-align:left;display:flex;flex-direction:column;gap:9px;}
+.wrong-item{
+  background:#FFFCF7;border:1px solid #F0E1C8;border-radius:14px;padding:12px 13px;
+  font-size:13px;font-weight:700;color:#6E5C4A;line-height:1.55;letter-spacing:-.2px;
+}
+.wrong-item b{color:#2F7A38;font-weight:900;}
+@media (max-width:360px){
+  .fc-q{font-size:19px;}
+  .opt{font-size:15px;padding:14px 13px;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back" href="../"><span aria-hidden="true">←</span> 스터디 페이지로</a>
+    <div class="brand"><h1><span aria-hidden="true">🧠</span> 사회 암기 카드</h1></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="modes" role="tablist" aria-label="학습 방법">
+    <button class="mode on" id="modeCard" role="tab" aria-selected="true">🃏 암기 카드</button>
+    <button class="mode" id="modeQuiz" role="tab" aria-selected="false">✏️ 빈칸 퀴즈</button>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="단원 선택"></div>
+
+  <!-- ===== 암기 카드 ===== -->
+  <section class="panel" id="panelCard" aria-live="polite">
+    <div class="prog">
+      <div class="prog-row"><span id="progText">외웠어요 0 / 0</span><span id="progPct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+
+    <div class="tools">
+      <button class="tool" id="confusedBtn" aria-pressed="false">🔁 헷갈리는 카드만 모아보기</button>
+      <button class="tool" id="shuffleBtn">🔀 카드 섞기</button>
+    </div>
+
+    <div class="fc" id="fc">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">
+          <span class="fc-unit" id="cardUnit">단원</span>
+          <p class="fc-q" id="cardQ"></p>
+          <button class="hint-btn" id="hintBtn">💡 힌트 보기</button>
+          <div class="hint-box" id="hintBox" hidden></div>
+          <p class="fc-tap">카드를 누르면 정답이 보여요 👆</p>
+        </div>
+        <div class="fc-face fc-back">
+          <span class="fc-unit">정답</span>
+          <div class="fc-a" id="cardA"></div>
+          <p class="fc-d" id="cardD"></p>
+          <p class="fc-full" id="cardFull"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mark">
+      <button class="again" id="btnAgain">🔁 헷갈려요</button>
+      <button class="ok" id="btnOk">✅ 외웠어요</button>
+    </div>
+
+    <div class="nav">
+      <button id="prevBtn">‹ 이전</button>
+      <span class="count" id="cardCount">1 / 1</span>
+      <button id="nextBtn">다음 ›</button>
+    </div>
+
+    <p class="note">✅ 외웠어요·🔁 헷갈려요 표시는 이 폰에 저장돼서, 앱을 닫았다 열어도 그대로 남아 있어요.</p>
+  </section>
+
+  <!-- ===== 빈칸 퀴즈 ===== -->
+  <section class="panel" id="panelQuiz" hidden aria-live="polite">
+    <div class="setup" id="quizSetup">
+      <h2>빈칸 퀴즈</h2>
+      <p id="setupDesc">학습지 빈칸에 들어갈 말을 4개 중에서 골라 보세요.</p>
+      <div class="btns">
+        <button class="big-btn primary" id="startTen">10문제 풀기</button>
+        <button class="big-btn" id="startAll">이 단원 전체 풀기</button>
+      </div>
+    </div>
+
+    <div id="quizPlay" hidden>
+      <div class="q-top">
+        <span class="score" id="qScore">0문제 맞힘</span>
+        <span class="score" id="qNum">1 / 10</span>
+      </div>
+      <div class="q-card">
+        <span class="fc-unit" id="qUnit">단원</span>
+        <p class="q-text" id="qText"></p>
+        <div class="opts" id="qOpts"></div>
+        <div class="feedback" id="qFeedback" hidden></div>
+        <div class="next-wrap" id="nextWrap" hidden><button class="big-btn primary" id="nextQ">다음 문제 →</button></div>
+      </div>
+    </div>
+
+    <div class="result" id="quizResult" hidden>
+      <div class="emoji" id="resEmoji">🎉</div>
+      <h2 id="resTitle">잘했어요!</h2>
+      <div class="big-score" id="resScore">0<small> / 0</small></div>
+      <p id="resDesc"></p>
+      <div class="wrong-list" id="wrongList"></div>
+      <div class="btns" style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
+        <button class="big-btn primary" id="retryWrong">틀린 문제만 다시 풀기</button>
+        <button class="big-btn" id="retryAll">처음부터 다시 풀기</button>
+        <button class="big-btn" id="toCards">🃏 암기 카드로 가기</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">초4 사회 2학기 1단원(민주주의와 자치)·3단원(다양한 환경과 삶의 모습) 학습지의 빈칸을 그대로 담았어요. 우리 가족만 보는 페이지라 검색에는 나오지 않아요.</p>
+</main>
+
+<script>
+/* ================= 데이터 ================= */
+const UNITS = [
+  {k:'all', name:'전체'},
+  {k:'u11', name:'1-(1) 학교 민주주의'},
+  {k:'u12', name:'1-(2) 주민 자치'},
+  {k:'u31', name:'3-(1) 지역 환경·개발'},
+  {k:'u32', name:'3-(2) 도시의 특징'}
+];
+const UNIT_NAME = {u11:'1-(1) 학교 민주주의', u12:'1-(2) 주민 자치', u31:'3-(1) 지역 환경·개발', u32:'3-(2) 도시의 특징'};
+
+const DATA = [
+  /* ---- 1단원 (1) 학교생활 속 민주주의 ---- */
+  {u:'u11', q:'구성원들의 다양한 의견을 반영하여 사회 공동의 문제에 관한 ( ① )을 하는 방식이다.', a:'의사 결정', h:'여러 사람의 뜻을 모아 무엇을 할지 정하는 말이에요.', d:'민주주의는 여럿의 의견을 모아 함께 결정하는 방식이에요.'},
+  {u:'u11', q:'민주주의 사회에서는 구성원 모두가 인간으로서 ( ① ) 받고,', a:'존중', h:'사람을 사람답게 대우한다는 뜻이에요.', d:'모두가 사람답게 대접받는다는 뜻이에요.'},
+  {u:'u11', q:'( ① )한 입장에서 자신의 의견을 제시하고', a:'평등', h:'차별 없이 모두 똑같은 자리에 서는 것이에요.', d:'누구나 같은 높이에서 의견을 말할 수 있어요.'},
+  {u:'u11', q:'자신의 의견을 제시하고 ( ① )롭게 행동할 수 있다.', a:'자유', h:'하고 싶은 것을 스스로 정해서 하는 것이에요.', d:'남의 눈치 없이 스스로 생각해 행동할 수 있어요.'},
+  {u:'u11', q:'가족회의, 학급 회의, 학생 자치회 임원 ( ① ), 주민 회의 등', a:'선거', h:'대표를 뽑는 일이에요.', d:'대표를 뽑는 것도 민주주의를 실천하는 모습이에요.'},
+  {u:'u11', q:'민주주의를 실천하기 위해 충분한 ( ① )가 필요하다.', a:'대화', h:'말을 주고받으며 의견을 나누는 것이에요.', d:'서로 이야기를 나눠야 좋은 결정이 나와요.'},
+  {u:'u11', q:'상대방의 의견을 ( ① )한다.', a:'존중', h:'상대의 생각도 소중히 여기는 것이에요.', d:'다른 의견도 귀하게 여겨야 해요.'},
+  {u:'u11', q:'서로 배려하며 양보하고 ( ① )하는 태도를 갖춘다.', a:'타협', h:'서로 조금씩 물러나 합의점을 찾는 것이에요.', d:'한쪽만 이기지 않고 서로 맞춰 가는 거예요.'},
+  {u:'u11', q:'상대방 의견의 옳고 그름과 ( ① )을 생각하며 해결 방안을 찾아간다.', a:'장단점', h:'좋은 점과 나쁜 점을 함께 살피는 것이에요.', d:'좋은 점과 나쁜 점을 같이 따져 봐요.'},
+  {u:'u11', q:'함께 결정한 해결 방안은 구성원 모두가 적극적으로 ( ① )한다.', a:'실천', h:'정한 것을 실제로 해 보는 것이에요.', d:'결정만 하고 끝내지 않고 실제로 해요.'},
+  {u:'u11', q:'학교에서는 더 나은 학교를 만들려고 구성원들이 ( ① )를 실천하는 모습을 찾아볼 수 있다.', a:'민주주의', h:'이 단원의 주인공! 여럿이 함께 의논해 결정하는 방식이에요.', d:'학교에서도 함께 의논해 결정해요.'},
+  {u:'u11', q:'( ① ): 학생들이 대표를 뽑아 구성하며 학생들의 의견을 학교에 전달하고, 학교의 일을 민주적으로 해결한다.', a:'학생 자치회', h:'학생들이 스스로 뽑은 대표 모임이에요.', d:'학생 대표가 학교 일을 의논해요.'},
+  {u:'u11', q:'학교 구성원 전체 회의: ( ① ), 교사, 학부모는 학교의 여러 가지 일을 함께 의논하며 해결한다.', a:'학생', h:'회의에 모이는 사람 중 아이들이에요.', d:'학생·교사·학부모가 함께 의논해요.'},
+  {u:'u11', q:'학생 ( ① ) 예산제: 학교생활에 필요한 사업을 학생들이 제안하면 예산을 지원하고, 학생들이 스스로 기획하여 운영한다.', a:'참여', h:'학생이 직접 함께 한다는 말이에요.', d:'학생이 예산 쓰는 일을 직접 기획해요.'},
+  {u:'u11', q:'학교에서 민주주의를 실천하는 과정 ② 해결 방안을 ( ① )하고 민주적인 방법으로 결정한다.', a:'탐색', h:'여러 곳을 찾아보며 알아보는 것이에요.', d:'여러 방안을 찾아본 뒤 민주적으로 결정해요.'},
+  {u:'u11', q:'학교에서 민주주의를 실천하는 과정 ③ 해결 방안을 ( ① )하고 결과를 확인한다.', a:'실천', h:'결정한 것을 직접 해 보는 것이에요.', d:'정한 대로 해 보고 결과를 확인해요.'},
+
+  /* ---- 1단원 (2) 주민 자치와 민주주의 ---- */
+  {u:'u12', q:'주민 자치: 주민이 지역의 ( ① )으로서 지역의 일에 참여하여 함께 문제를 해결해 나가는 것이다.', a:'주인', h:'지역의 주인은 바로 주민이에요.', d:'주민이 내 지역의 주인이라는 뜻이에요.'},
+  {u:'u12', q:'주민 자치의 모습: 주민들의 ( ① )을 모으는 회의를 한다.', a:'의견', h:'사람마다 생각을 말하는 것이에요.', d:'여러 사람의 생각을 모으는 회의예요.'},
+  {u:'u12', q:'주민 자치의 모습: 지역에 필요한 ( ① )을 세우는 일에 주민이 참여한다.', a:'시설', h:'도서관·공원처럼 만들어 놓은 것이에요.', d:'주민이 필요한 시설을 함께 정해요.'},
+  {u:'u12', q:'주민 자치의 모습: 주민들이 힘을 합해 지역의 ( ① )와 문화를 알리는 축제를 연다.', a:'역사', h:'옛날부터 이어져 온 이야기예요.', d:'지역의 역사와 문화를 알리는 축제예요.'},
+  {u:'u12', q:'주민 참여가 중요한 까닭: 지역에서 일어나는 일들은 지역 주민들의 ( ① )에 많은 영향을 미치기 때문이다.', a:'생활', h:'매일 먹고 자고 지내는 모습이에요.', d:'지역의 일은 주민 생활과 바로 이어져 있어요.'},
+  {u:'u12', q:'주민 참여가 중요한 까닭: 지역의 일을 ( ① )으로 해결할 수 있고, 더 살기 좋은 지역으로 발전할 수 있기 때문이다.', a:'민주적', h:'서로 의논해 결정하는 방식이에요.', d:'주민이 모여 민주적으로 풀면 더 살기 좋아져요.'},
+  {u:'u12', q:'주민 참여의 방법: 주민들이 함께 축제를 열고 ( ① )를 한다.', a:'자원봉사', h:'돈을 받지 않고 스스로 도와주는 일이에요.', d:'축제도 주민이 서로 도와서 열어요.'},
+  {u:'u12', q:'주민 참여의 방법: ( ① )으로 지역의 중요한 일을 알린다.', a:'신문', h:'글과 사진으로 소식을 전하는 것이에요.', d:'지역 신문으로 소식을 알려요.'},
+  {u:'u12', q:'주민 참여의 방법: 우리 지역 ( ① ) 누리집 게시판에 의견을 올린다.', a:'공공 기관', h:'구청처럼 우리를 위해 일하는 곳이에요.', d:'공공 기관 누리집에 의견을 남겨요.'},
+  {u:'u12', q:'주민 참여의 방법: 지역 주민들이 모여 지역 문제를 ( ① )한다.', a:'논의', h:'여럿이 의견을 주고받으며 이야기하는 것이에요.', d:'주민이 모여 문제를 함께 이야기해요.'},
+  {u:'u12', q:'주민 참여로 얻는 효과: 지역 주민들은 주민 자치에 참여하여 중요한 역할을 하면서 지역의 ( ① )으로서 만족감을 느낄 수 있다.', a:'주인', h:'첫 카드에서 나온 그 말이에요!', d:'내가 지역의 주인이라는 뿌듯함이 들어요.'},
+  {u:'u12', q:'주민 자치 사례 조사 방법: ( ① )으로 찾아보기', a:'인터넷', h:'컴퓨터나 폰으로 검색하는 것이에요.', d:'인터넷으로 자료를 찾아봐요.'},
+  {u:'u12', q:'주민 자치 사례 조사 방법: 지역 ( ① ) 찾아보기', a:'도서관', h:'책과 자료가 모여 있는 곳이에요.', d:'도서관에서 지역 자료를 찾아요.'},
+  {u:'u12', q:'주민 자치 사례 조사 방법: 지역 주민 ( ① )하기', a:'인터뷰', h:'직접 만나 물어보는 것이에요.', d:'주민을 만나 직접 물어봐요.'},
+  {u:'u12', q:'주민 자치 사례 조사 방법: ( ① ) 방문하기 등', a:'공공 기관', h:'구청·주민센터처럼 일하는 곳이에요.', d:'공공 기관을 직접 찾아가 봐요.'},
+  {u:'u12', q:'주민 자치 참여 과정 ③ ( ① )을 세워 주민 참여 방법 실천하기', a:'계획', h:'무엇을 언제 할지 미리 정하는 것이에요.', d:'참여할 방법을 미리 계획해요.'},
+  {u:'u12', q:'주민 자치 참여 과정 ⑤ 주민 자치에 참여한 과정을 돌아보며 ( ① )하기', a:'반성', h:'내가 잘한 점과 아쉬운 점을 되돌아보는 것이에요.', d:'돌아보며 다음에 더 잘할 수 있어요.'},
+
+  /* ---- 3단원 (1) 지역의 환경과 변화 ---- */
+  {u:'u31', q:'환경이란 우리를 ( ① ) 있는 모든 것을 말한다.', a:'둘러싸고', h:'빙 둘러 있다는 뜻이에요.', d:'우리 주변을 둘러싼 모든 것이 환경이에요.'},
+  {u:'u31', q:'자연환경: ( ① ) 그대로 생겨난 것을 말한다.', a:'자연', h:'사람 손을 타지 않은 것이에요.', d:'손대지 않은 그대로를 자연환경이라고 해요.'},
+  {u:'u31', q:'산, 들, 하천, 바다와 같은 ( ① )과 비, 눈, 바람, 기온 등 날씨에 영향을 주는 것이 속한다.', a:'자연', h:'앞 카드와 같은 낱말이에요.', d:'땅의 모양도 날씨도 자연환경이에요.'},
+  {u:'u31', q:'( ① )환경: 사람이 만든 환경을 말한다.', a:'인문', h:'사람과 관계된 환경이라는 뜻이에요.', d:'사람이 만든 환경은 인문환경이에요.'},
+  {u:'u31', q:'인문환경은 ( ① )이 만든 환경이다. (논과 밭, 항구, 건물, 목장, 도로 등이 속한다.)', a:'사람', h:'바로 우리 인간이에요.', d:'사람이 만든 것은 모두 인문환경이에요.'},
+  {u:'u31', q:'산이 많은 지역에서 볼 수 있는 것: 소나 양 등을 기르는 ( ① )', a:'목장', h:'소와 양을 키우는 넓은 풀밭이에요.', d:'산기슭 목장에서 소와 양을 키워요.'},
+  {u:'u31', q:'산이 많은 지역에서 볼 수 있는 것: 바람으로 전기를 만들어 내는 ( ① )', a:'풍력 발전기', h:'바람개비처럼 생긴 커다란 기계예요.', d:'바람이 강한 산에서 전기를 만들어요.'},
+  {u:'u31', q:'산이 많은 지역에서 볼 수 있는 것: 물을 저장하거나 전기를 만들어 내는 ( ① )', a:'댐', h:'물을 막아 두는 커다란 벽이에요.', d:'댐은 물을 모으고 전기도 만들어요.'},
+  {u:'u31', q:'산이 많은 지역 사람들이 하는 일: 목장에서 ( ① )나 양 등을 기른다.', a:'소', h:'음매~ 하고 우는 동물이에요.', d:'목장에서 소를 키워요.'},
+  {u:'u31', q:'산이 많은 지역 사람들이 하는 일: 산비탈에 ( ① )을 만들어 농사를 짓는다.', a:'밭', h:'계단처럼 만든 밭이 많아요.', d:'산비탈에 밭을 만들어 농사지어요.'},
+  {u:'u31', q:'산이 많은 지역 사람들이 하는 일: 약초와 ( ① )을 재배한다.', a:'산나물', h:'산에서 나는 먹을 수 있는 풀이에요.', d:'약초와 산나물을 키워요.'},
+  {u:'u31', q:'산이 많은 지역의 변화: 오늘날 사람들이 여가 활동을 즐길 수 있도록 만든 ( ① ), 캠핑장, 삼림욕장 등을 볼 수 있다.', a:'등산로', h:'산을 걸어 올라가는 길이에요.', d:'산에 등산로와 캠핑장이 생겼어요.'},
+  {u:'u31', q:'산이 많은 지역의 변화: 사람들은 스키장 주변에 ( ① )이나 숙박 시설을 지어 관광객에게 음식을 팔거나 숙소를 빌려준다.', a:'식당', h:'밥을 먹는 곳이에요.', d:'스키장 옆에서 식당과 숙소를 운영해요.'},
+  {u:'u31', q:'들이 펼쳐진 지역에서 볼 수 있는 것: 하천이나 저수지 가까이에 만든 ( ① )과 밭', a:'논', h:'물을 대어 벼를 심는 곳이에요.', d:'저수지 물로 논농사를 지어요.'},
+  {u:'u31', q:'들이 펼쳐진 지역에서 볼 수 있는 것: 논과 밭, 축사, 그리고 채소를 따뜻하게 키우는 ( ① )', a:'비닐하우스', h:'비닐을 씌운 따뜻한 재배 집이에요.', d:'비닐하우스에서 채소를 키워요.'},
+  {u:'u31', q:'들이 펼쳐진 지역 사람들이 하는 일: 논에서 ( ① )를 짓는다.', a:'벼', h:'쌀이 되는 곡식이에요.', d:'논에서 벼를 키워 쌀을 얻어요.'},
+  {u:'u31', q:'들이 펼쳐진 지역 사람들이 하는 일: 축사에서 소나 ( ① ) 등을 키운다.', a:'닭', h:'꼬끼오! 알을 낳는 동물이에요.', d:'축사에서 소와 닭을 키워요.'},
+  {u:'u31', q:'들이 펼쳐진 지역 사람들이 하는 일: 밭이나 비닐하우스에서 여러 가지 채소와 ( ① )을 재배한다.', a:'과일', h:'사과·포도처럼 달콤한 것이에요.', d:'채소와 과일을 재배해요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 변화: 많은 사람이 모여 살면서 ( ① )와 공장, 아파트, 도로 등이 생겨났다.', a:'회사', h:'사람들이 모여 일하는 곳이에요.', d:'들 지역에도 회사와 아파트가 들어섰어요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 변화: 백화점이나 대형 할인점 등의 ( ① ), 박물관이나 미술관 등의 문화 시설도 볼 수 있다.', a:'상점', h:'물건을 파는 가게예요.', d:'백화점 같은 큰 상점이 생겼어요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 변화: 백화점이나 대형 할인점 등의 상점, 박물관이나 미술관 등의 ( ① )도 볼 수 있다.', a:'문화 시설', h:'작품을 보고 즐기는 곳이에요.', d:'박물관·미술관 같은 문화 시설이 생겼어요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 변화: 경기장, 영화관, ( ① ) 등 다양한 장소와 시설을 볼 수 있다.', a:'기차역', h:'기차가 서는 곳이에요.', d:'경기장·영화관·기차역이 생겼어요.'},
+  {u:'u31', q:'바다가 있는 지역에서 볼 수 있는 것: ( ① )이나 모래사장', a:'해변', h:'바닷가의 모래밭이에요.', d:'바닷가에 해변과 모래사장이 있어요.'},
+  {u:'u31', q:'바다가 있는 지역에서 볼 수 있는 것: 배가 안전하게 드나들 수 있는 ( ① )', a:'항구', h:'배가 정박하는 곳이에요.', d:'배가 드나드는 항구가 있어요.'},
+  {u:'u31', q:'바다가 있는 지역에서 볼 수 있는 것: 물고기나 김 등을 기를 수 있는 ( ① )', a:'양식장', h:'바다에서 물고기를 기르는 곳이에요.', d:'양식장에서 물고기와 김을 길러요.'},
+  {u:'u31', q:'바다가 있는 지역에서 볼 수 있는 것: 바닷가에 놀러 오는 사람들이 이용할 수 있는 식당이나 ( ① ) 시설', a:'숙박', h:'잠을 자고 묵는 곳이에요.', d:'바닷가에 식당과 숙박 시설이 있어요.'},
+  {u:'u31', q:'바다가 있는 지역 사람들이 하는 일: 바다에서 ( ① )를 잡는다.', a:'물고기', h:'바다에서 헤엄치는 동물이에요.', d:'바다에서 물고기를 잡아요.'},
+  {u:'u31', q:'바다가 있는 지역 사람들이 하는 일: 양식장에서 물고기나 ( ① ) 등을 기른다.', a:'김', h:'밥에 싸 먹는 검은 것이에요.', d:'양식장에서 김도 길러요.'},
+  {u:'u31', q:'바다가 있는 지역 사람들이 하는 일: ( ① )에서 생선 등을 판다.', a:'수산 시장', h:'생선을 파는 시장이에요.', d:'수산 시장에서 생선을 팔아요.'},
+  {u:'u31', q:'바다가 있는 지역 사람들이 하는 일: 바닷가에 있는 ( ① )이나 숙박 시설에서 일한다.', a:'식당', h:'밥을 파는 곳이에요.', d:'바닷가 식당과 숙소에서 일해요.'},
+  {u:'u31', q:'바다가 있는 지역의 변화: 배를 이용해 원료와 제품을 실어 나를 수 있어 ( ① )이 발달하기도 한다.', a:'공업', h:'물건을 만드는 산업이에요.', d:'배로 원료를 실어 와 물건을 만들어요.'},
+
+  /* ---- 3단원 지역의 이용과 개발 ---- */
+  {u:'u31', q:'지역의 이용과 개발(산이 많은 지역): 눈이 많이 오는 곳에 ( ① )을 만든다.', a:'스키장', h:'눈 위에서 미끄럼틀 타듯 내려오는 곳이에요.', d:'눈이 많은 산에 스키장을 만들어요.'},
+  {u:'u31', q:'지역의 이용과 개발(산이 많은 지역): 케이블카를 만들고, 산을 깎아 ( ① )을 만든다.', a:'터널', h:'산을 뚫어 만든 길이에요.', d:'산을 뚫어 터널을 만들어요.'},
+  {u:'u31', q:'지역의 이용과 개발(산이 많은 지역): ( ① )을 만든다.', a:'골프장', h:'넓은 잔디에서 공을 치는 곳이에요.', d:'산을 깎아 골프장도 만들어요.'},
+  {u:'u31', q:'산이 많은 지역의 좋은 점: 사람들이 ( ① )을 즐길 수 있다.', a:'여가 생활', h:'쉬는 날 즐기는 활동이에요.', d:'사람들이 여가를 즐길 수 있어요.'},
+  {u:'u31', q:'산이 많은 지역의 좋은 점: ( ① )로 산을 오를 수 있다.', a:'케이블카', h:'공중에 매달려 산으로 올라가는 것이에요.', d:'케이블카를 타고 산에 올라요.'},
+  {u:'u31', q:'산이 많은 지역의 좋은 점: 터널을 이용해 지역을 쉽게 ( ① )할 수 있다.', a:'이동', h:'다른 곳으로 옮겨 가는 것이에요.', d:'터널 덕분에 다른 지역으로 빨리 가요.'},
+  {u:'u31', q:'산이 많은 지역의 문제점: 삼림이 훼손되어 ( ① )가 발생할 위험이 커진다.', a:'산사태', h:'비가 많이 올 때 산이 무너져 내리는 것이에요.', d:'나무를 베면 산사태가 날 수 있어요.'},
+  {u:'u31', q:'산이 많은 지역의 문제점: 동식물이 사는 곳이 사라지고 ( ① )이 일어난다.', a:'환경 오염', h:'자연이 더러워지는 것이에요.', d:'개발하면서 환경이 오염돼요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 이용과 개발: 넓고 평평한 땅에 도로, 철도 등이 생겨나 ( ① )이 발달한다.', a:'교통', h:'사람과 물건이 오가는 길과 수단이에요.', d:'도로와 철도가 생겨 교통이 발달해요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 좋은 점: 지역 간 이동 시간이 줄어들고 ( ① )가 활발해져 사람들의 생활이 편리해진다.', a:'교류', h:'사람과 물건이 서로 오가는 것이에요.', d:'오가는 일이 많아져 생활이 편리해져요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 문제점: 지역에 따라 교통량이 늘어나 ( ① )이 나타난다.', a:'교통 체증', h:'차가 밀려 길이 막히는 것이에요.', d:'차가 많아져 길이 막혀요.'},
+  {u:'u31', q:'들이 펼쳐진 지역의 문제점: ( ① ) 오염과 소음 문제가 일어난다.', a:'환경', h:'공기와 물이 더러워지는 것이에요.', d:'오염과 소음 문제가 생겨요.'},
+  {u:'u31', q:'바다가 있는 지역의 이용과 개발: 바다의 일부나 갯벌을 ( ① )해 새로운 땅을 만든다.', a:'간척', h:'바닷물을 막아 땅으로 만드는 것이에요.', d:'갯벌을 막아 새 땅을 만들어요.'},
+  {u:'u31', q:'바다가 있는 지역의 이용과 개발: 간척으로 생긴 땅에 ( ① )나 주택 단지를 만든다.', a:'공업 단지', h:'공장이 모여 있는 곳이에요.', d:'새로 생긴 땅에 공장과 집을 지어요.'},
+  {u:'u31', q:'바다가 있는 지역의 좋은 점: 지역의 ( ① )가 발달한다.', a:'경제', h:'돈을 벌고 쓰는 살림살이예요.', d:'새 땅 덕분에 지역 경제가 커져요.'},
+  {u:'u31', q:'바다가 있는 지역의 문제점: ( ① )이 일어난다.', a:'환경 오염', h:'갯벌이 사라지면 생기는 문제예요.', d:'간척으로 갯벌이 사라지고 바다가 오염돼요.'},
+  {u:'u31', q:'인간과 환경의 조화: 도로나 철도가 야생 동물이 사는 곳을 가로지른 부분에 ( ① )를 만든다.', a:'생태 통로', h:'동물이 다닐 수 있게 만든 길이에요.', d:'동물이 안전하게 다닐 통로를 만들어요.'},
+  {u:'u31', q:'인간과 환경의 조화: 개발로 훼손되거나 오염된 하천을 ( ① )으로 되살린다.', a:'생태 하천', h:'물고기와 풀이 살던 원래 모습의 냇물이에요.', d:'오염된 하천을 살아 있는 냇물로 되돌려요.'},
+  {u:'u31', q:'인간과 환경의 조화: 자연환경이 원래 모습을 되찾을 수 있도록 일정 기간 사람의 출입을 막는 ( ① )를 시행하기도 한다.', a:'자연 휴식년제', h:'자연을 쉬게 하는 제도예요.', d:'자연이 쉬도록 사람 출입을 막아요.'},
+
+  /* ---- 3단원 (2) 도시의 특징과 생활 모습 ---- */
+  {u:'u32', q:'도시는 사람들이 살아가는 삶의 ( ① )이다.', a:'터전', h:'살아가는 바탕이 되는 땅이에요.', d:'도시는 사람들이 살아가는 터전이에요.'},
+  {u:'u32', q:'도시에는 각종 ( ① )이 자리 잡고 있다.', a:'공공 기관', h:'구청처럼 모두를 위해 일하는 곳이에요.', d:'도시에는 공공 기관이 모여 있어요.'},
+  {u:'u32', q:'도시에는 병원, 상점 등의 ( ① )이 잘 갖춰져 있다.', a:'편의 시설', h:'생활을 편하게 해 주는 시설이에요.', d:'도시는 편의 시설이 잘 갖춰져 있어요.'},
+  {u:'u32', q:'도시는 많은 인구가 모여 살면서 정치, 경제, 사회 활동의 ( ① )이 되는 곳이다.', a:'중심', h:'가운데가 되는 곳이에요.', d:'도시는 여러 활동의 중심이에요.'},
+  {u:'u32', q:'오늘날에는 우리나라 ( ① )의 인구가 도시에 살고 있다.', a:'대부분', h:'거의 전부라는 뜻이에요.', d:'우리나라 사람 대부분이 도시에 살아요.'},
+  {u:'u32', q:'도시의 모습: 사람들이 일하는 ( ① )가 많이 모여 있다.', a:'장소', h:'회사·공장처럼 일하는 곳이에요.', d:'일하는 장소가 많이 모여 있어요.'},
+  {u:'u32', q:'도시의 모습: 많은 사람이 살 수 있는 ( ① )나 연립 주택이 많다.', a:'아파트', h:'높이 지은 공동 주택이에요.', d:'도시에는 아파트가 많아요.'},
+  {u:'u32', q:'산업이 발달한 도시: 제조업, 상업, 금융업, 관광 산업 등 다양한 ( ① )이 발달했다.', a:'산업', h:'물건 만들기·팔기 같은 경제 활동이에요.', d:'도시에는 다양한 산업이 있어요.'},
+  {u:'u32', q:'산업이 발달한 도시: 물건을 만드는 ( ① ), 물건을 사고파는 시장, 사람들이 즐겨 찾는 관광지 등 산업과 관련 있는 장소가 많다.', a:'공장', h:'물건을 만들어 내는 곳이에요.', d:'물건을 만드는 공장이 많아요.'},
+  {u:'u32', q:'산업이 발달한 도시: 물건을 만드는 공장, 물건을 사고파는 ( ① ), 사람들이 즐겨 찾는 관광지 등 산업과 관련 있는 장소가 많다.', a:'시장', h:'물건을 사고파는 곳이에요.', d:'사고파는 시장이 많아요.'},
+  {u:'u32', q:'산업이 발달한 도시: 물건을 만드는 공장, 물건을 사고파는 시장, 사람들이 즐겨 찾는 ( ① ) 등 산업과 관련 있는 장소가 많다.', a:'관광지', h:'구경하러 가는 유명한 곳이에요.', d:'사람들이 즐겨 찾는 관광지가 많아요.'},
+  {u:'u32', q:'산업이 발달한 도시: 큰 규모의 ( ① ), 대형 할인점이나 백화점 등이 들어서기도 한다.', a:'생산 단지', h:'물건을 많이 만들어 내는 넓은 곳이에요.', d:'큰 생산 단지와 백화점이 들어서요.'},
+  {u:'u32', q:'산업이 발달한 도시: 다양한 ( ① ) 행사가 열리기도 한다.', a:'관광', h:'다른 곳에서 구경하러 오는 것과 관련 있어요.', d:'관광 행사도 열려요.'},
+  {u:'u32', q:'교통이 발달한 도시: 교통이 발달하여 많은 사람과 물건이 빠르고 편리하게 ( ① )할 수 있다.', a:'이동', h:'옮겨 다니는 것이에요.', d:'사람과 물건이 빠르게 이동해요.'},
+  {u:'u32', q:'교통이 발달한 도시: 버스 정류장, 기차역, 지하철역, 공항 등 교통과 관련 있는 ( ① )이 많다.', a:'시설', h:'만들어 놓은 곳이에요.', d:'교통 시설이 많아요.'},
+  {u:'u32', q:'교통이 발달한 도시: 바다가 가까운 도시에는 ( ① )가 발달하기도 한다.', a:'항구', h:'배가 드나드는 곳이에요.', d:'바다가 가까운 도시에는 항구가 있어요.'},
+  {u:'u32', q:'교통이 발달한 도시: 도시의 ( ① )에 따라 필요한 교통로와 교통수단이 발달한다.', a:'환경', h:'주변의 모습과 조건이에요.', d:'도시 환경에 맞는 교통이 발달해요.'},
+  {u:'u32', q:'도시 생활 모습의 특징: 생활 모습은 ( ① )이나 하는 일, 여가 생활 등에 따라 다양하게 나타난다.', a:'사는 곳', h:'어떤 집에 사는지를 말해요.', d:'사는 곳에 따라 생활이 달라져요.'},
+  {u:'u32', q:'도시 생활 모습의 특징: 생활 모습은 사는 곳이나 ( ① ), 여가 생활 등에 따라 다양하게 나타난다.', a:'하는 일', h:'직업, 일하는 모습이에요.', d:'하는 일에 따라 생활이 달라져요.'},
+  {u:'u32', q:'도시 생활 모습의 특징: 평일에는 편리한 ( ① )을 이용해 일터로 향한다.', a:'교통', h:'지하철·버스 같은 것이에요.', d:'평일에는 교통을 이용해 일하러 가요.'},
+  {u:'u32', q:'도시 생활 모습의 특징: 퇴근 후나 주말에는 ( ① )을 즐긴다.', a:'여가 생활', h:'쉬는 시간에 즐기는 활동이에요.', d:'퇴근 후와 주말에는 여가를 즐겨요.'},
+  {u:'u32', q:'도시에 사는 사람들의 생활 모습 ( ① ): 아파트, 단독 주택, 연립 주택, 빌라, 상점과 아파트가 함께 있는 건물 등에서 산다.', a:'사는 곳', h:'집의 종류를 보는 칸이에요.', d:'도시 사람들은 여러 가지 집에 살아요.'},
+  {u:'u32', q:'도시에 사는 사람들의 생활 모습 ( ① ): 지하철, 버스, 자동차 등을 이용한다.', a:'교통수단', h:'타고 다니는 것이에요.', d:'지하철과 버스로 다녀요.'},
+  {u:'u32', q:'도시에 사는 사람들의 생활 모습 ( ① ): 주로 회사나 공장에 다니며, 물건을 만들거나 서비스를 제공하는 일 등을 한다.', a:'일터', h:'일하러 가는 곳이에요.', d:'회사와 공장이 일터예요.'},
+  {u:'u32', q:'도시에 사는 사람들의 생활 모습 ( ① ): 미술관 관람, 아파트 놀이터에서 놀기, 자전거 타기, 운동 등을 한다.', a:'여가 생활', h:'쉬는 날 즐기는 활동이에요.', d:'미술관과 놀이터에서 여가를 즐겨요.'},
+  {u:'u32', q:'도시 생활의 좋은 점: 도로나 철도 등 교통이 발달해 ( ① )이 빠르고 편리하다.', a:'이동', h:'옮겨 다니는 일이에요.', d:'이동이 빠르고 편리해요.'},
+  {u:'u32', q:'도시 생활의 좋은 점: 산업이 발달하여 다양한 ( ① )가 있다.', a:'일자리', h:'일에 대한 자리, 직업이에요.', d:'일자리가 다양해요.'},
+  {u:'u32', q:'도시 생활의 좋은 점: 공공 기관, 영화관, 병원 등 ( ① )이 많다.', a:'편의 시설', h:'생활을 편하게 해 주는 곳이에요.', d:'편의 시설이 많아요.'},
+  {u:'u32', q:'도시 생활의 좋은 점: 새 주택이나 아파트가 지어져 ( ① )한 주거 공간이 생겨난다.', a:'쾌적', h:'깨끗하고 기분 좋은 상태예요.', d:'새 집이 지어져 쾌적해져요.'},
+  {u:'u32', q:'도시 생활의 문제점: 집값이 비싸며, 오래되고 ( ① ) 주택이 많다.', a:'낡은', h:'오래되어 헌 상태예요.', d:'오래되고 낡은 집이 많아요.'},
+  {u:'u32', q:'도시 생활의 문제점: 사람들이 버린 ( ① )의 양이 늘어나고 있다.', a:'쓰레기', h:'버려진 물건이에요.', d:'버리는 쓰레기가 늘어나요.'},
+  {u:'u32', q:'도시 생활의 문제점: 대기 오염, 수질 오염, 토양 오염 등 ( ① )가 발생한다.', a:'환경 오염', h:'공기·물·땅이 더러워지는 것이에요.', d:'여러 가지 환경 오염이 생겨요.'},
+  {u:'u32', q:'도시 생활의 문제점: 자동차가 몰려 교통이 ( ① )할 때가 많다.', a:'혼잡', h:'사람과 차가 뒤섞여 복잡한 것이에요.', d:'차가 몰려 길이 복잡해요.'},
+  {u:'u32', q:'도시 생활의 문제점: 주차할 공간이 ( ① )하다.', a:'부족', h:'모자란다는 뜻이에요.', d:'주차할 자리가 모자라요.'}
+];
+
+/* ================= 저장 ================= */
+const STORE_KEY = 'yehyun_social42_cards_v1';
+let store = {mastered:{}, confused:{}};
+try{
+  const raw = localStorage.getItem(STORE_KEY);
+  if(raw){
+    const p = JSON.parse(raw);
+    store.mastered = (p && p.mastered) || {};
+    store.confused = (p && p.confused) || {};
+  }
+}catch(e){}
+function saveStore(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+}
+
+/* ================= 공통 ================= */
+let unit = 'all';
+let mode = 'card';
+const $ = id => document.getElementById(id);
+const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+
+function cardsOf(k){ return k === 'all' ? DATA : DATA.filter(c => c.u === k); }
+function blankify(text){ return text.replace(/\( ① \)/g, '<span class="blank">?</span>'); }
+function fillAnswer(text, a){ return text.replace(/\( ① \)/g, '<b>' + esc(a) + '</b>'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ================= 단원 칩 ================= */
+function renderChips(){
+  $('chips').innerHTML = UNITS.map(u => {
+    const n = u.k === 'all' ? DATA.length : DATA.filter(c => c.u === u.k).length;
+    return '<button class="chip' + (u.k === unit ? ' on' : '') + '" data-k="' + u.k + '">' +
+      u.name + ' <span style="opacity:.65;font-weight:900">' + n + '</span></button>';
+  }).join('');
+}
+
+/* ================= 카드 ================= */
+let list = [];
+let idx = 0;
+let onlyConfused = false;
+
+function buildList(keepFirst){
+  const base = cardsOf(unit);
+  list = onlyConfused ? base.filter(c => store.confused[DATA.indexOf(c)]) : base.slice();
+  if(!list.length && onlyConfused){ idx = 0; renderCard(true); return; }
+  idx = 0;
+  renderCard(true);
+  renderProgress();
+}
+
+function renderProgress(){
+  const total = DATA.length;
+  const m = Object.keys(store.mastered).length;
+  const pct = total ? Math.round(m / total * 100) : 0;
+  $('progText').textContent = '외웠어요 ' + m + ' / ' + total;
+  $('progPct').textContent = pct + '%';
+  $('progFill').style.width = pct + '%';
+}
+
+function renderCard(reset){
+  const fc = $('fc');
+  const hintBox = $('hintBox');
+  const hintBtn = $('hintBtn');
+  if(!list.length){
+    $('cardUnit').textContent = UNIT_NAME[unit] || '전체';
+    $('cardQ').innerHTML = '아직 🔁 헷갈려요로 표시한 카드가 없어요.<br>카드를 넘기며 표시해 보세요!';
+    $('cardA').textContent = '—';
+    $('cardD').textContent = '';
+    $('cardFull').textContent = '';
+    hintBtn.hidden = true; hintBox.hidden = true;
+    $('cardCount').textContent = '0 / 0';
+    $('prevBtn').disabled = true; $('nextBtn').disabled = true;
+    return;
+  }
+  const c = list[idx];
+  const i = DATA.indexOf(c);
+  fc.classList.remove('flipped');
+  hintBox.hidden = true;
+  hintBtn.hidden = false;
+  hintBtn.textContent = '💡 힌트 보기';
+  $('cardUnit').textContent = UNIT_NAME[c.u];
+  $('cardQ').innerHTML = blankify(c.q);
+  $('cardA').textContent = c.a;
+  $('cardD').textContent = c.d;
+  $('cardFull').innerHTML = '📝 ' + fillAnswer(c.q, c.a);
+  hintBox.textContent = c.h;
+  $('cardCount').textContent = (idx + 1) + ' / ' + list.length;
+  $('prevBtn').disabled = idx === 0;
+  $('nextBtn').disabled = idx === list.length - 1;
+  $('btnOk').textContent = store.mastered[i] ? '✅ 외웠어요 (표시됨)' : '✅ 외웠어요';
+  $('btnAgain').textContent = store.confused[i] ? '🔁 헷갈려요 (표시됨)' : '🔁 헷갈려요';
+}
+
+function go(d){
+  if(!list.length) return;
+  const n = idx + d;
+  if(n < 0 || n >= list.length) return;
+  idx = n;
+  renderCard();
+}
+
+/* ================= 모드·이벤트 ================= */
+function setMode(m){
+  mode = m;
+  $('modeCard').classList.toggle('on', m === 'card');
+  $('modeQuiz').classList.toggle('on', m === 'quiz');
+  $('modeCard').setAttribute('aria-selected', m === 'card');
+  $('modeQuiz').setAttribute('aria-selected', m === 'quiz');
+  $('panelCard').hidden = m !== 'card';
+  $('panelQuiz').hidden = m !== 'quiz';
+  if(m === 'quiz') resetQuizSetup();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('modeCard').addEventListener('click', () => setMode('card'));
+$('modeQuiz').addEventListener('click', () => setMode('quiz'));
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if(!b) return;
+  unit = b.dataset.k;
+  renderChips();
+  buildList();
+  resetQuizSetup();
+});
+
+$('fc').addEventListener('click', e => {
+  if(e.target.closest('.hint-btn') || e.target.closest('.hint-box')) return;
+  $('fc').classList.toggle('flipped');
+});
+$('hintBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const box = $('hintBox');
+  box.hidden = !box.hidden;
+  $('hintBtn').textContent = box.hidden ? '💡 힌트 보기' : '💡 힌트 접기';
+});
+$('prevBtn').addEventListener('click', () => go(-1));
+$('nextBtn').addEventListener('click', () => go(1));
+$('btnOk').addEventListener('click', () => {
+  if(!list.length) return;
+  const i = DATA.indexOf(list[idx]);
+  store.mastered[i] = true;
+  delete store.confused[i];
+  saveStore(); renderProgress();
+  if(onlyConfused){ buildList(); } else { go(1); renderCard(); }
+});
+$('btnAgain').addEventListener('click', () => {
+  if(!list.length) return;
+  const i = DATA.indexOf(list[idx]);
+  store.confused[i] = true;
+  delete store.mastered[i];
+  saveStore(); renderProgress();
+  if(onlyConfused){ buildList(); } else { go(1); renderCard(); }
+});
+$('confusedBtn').addEventListener('click', () => {
+  onlyConfused = !onlyConfused;
+  $('confusedBtn').classList.toggle('on', onlyConfused);
+  $('confusedBtn').setAttribute('aria-pressed', onlyConfused);
+  $('confusedBtn').textContent = onlyConfused ? '🔁 헷갈리는 카드만 (켜짐)' : '🔁 헷갈리는 카드만 모아보기';
+  buildList();
+});
+$('shuffleBtn').addEventListener('click', () => {
+  list = shuffle(list);
+  idx = 0;
+  renderCard(true);
+});
+
+/* ================= 퀴즈 ================= */
+let quiz = null;
+
+function resetQuizSetup(){
+  $('quizSetup').hidden = false;
+  $('quizPlay').hidden = true;
+  $('quizResult').hidden = true;
+  const n = cardsOf(unit).length;
+  $('setupDesc').innerHTML = (unit === 'all' ? '전체 단원' : UNIT_NAME[unit]) + ' · 모두 <b>' + n + '</b>문제가 준비되어 있어요.<br>빈칸에 들어갈 말을 4개 중에서 골라 보세요.';
+  $('startAll').textContent = (unit === 'all' ? '전체 단원' : '이 단원') + ' 전체 풀기 (' + n + '문제)';
+}
+
+function makeOptions(card){
+  const pool = shuffle(cardsOf(card.u).filter(c => c.a !== card.a).map(c => c.a));
+  const opts = [];
+  for(const a of pool){ if(!opts.includes(a)) opts.push(a); if(opts.length === 3) break; }
+  if(opts.length < 3){
+    for(const a of shuffle(DATA.map(c => c.a))){ if(a !== card.a && !opts.includes(a)) opts.push(a); if(opts.length === 3) break; }
+  }
+  return shuffle(opts.concat([card.a]));
+}
+
+function startQuiz(scope){
+  let pool = cardsOf(unit).slice();
+  if(!pool.length) return;
+  pool = shuffle(pool);
+  if(scope === 'ten') pool = pool.slice(0, Math.min(10, pool.length));
+  quiz = {cards: pool, i: 0, score: 0, wrong: [], answered: false, picked: null, options: null};
+  $('quizSetup').hidden = true;
+  $('quizResult').hidden = true;
+  $('quizPlay').hidden = false;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = quiz;
+  const c = q.cards[q.i];
+  q.answered = false; q.picked = null;
+  q.options = makeOptions(c);
+  $('qNum').textContent = (q.i + 1) + ' / ' + q.cards.length;
+  $('qScore').textContent = q.score + '문제 맞힘';
+  $('qUnit').textContent = UNIT_NAME[c.u];
+  $('qText').innerHTML = blankify(c.q);
+  $('qOpts').innerHTML = q.options.map((o, n) =>
+    '<button class="opt" data-o="' + n + '"><span class="num">' + (n + 1) + '</span><span>' + esc(o) + '</span></button>'
+  ).join('');
+  $('qFeedback').hidden = true;
+  $('nextWrap').hidden = true;
+  $('nextQ').textContent = (q.i + 1 === q.cards.length) ? '결과 보기 →' : '다음 문제 →';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('qOpts').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if(!b || quiz.answered) return;
+  const q = quiz;
+  const c = q.cards[q.i];
+  const picked = q.options[Number(b.dataset.o)];
+  q.answered = true; q.picked = picked;
+  const correct = picked === c.a;
+  if(correct) q.score++; else q.wrong.push(c);
+
+  [...$('qOpts').children].forEach((el, n) => {
+    el.disabled = true;
+    const val = q.options[n];
+    if(val === c.a) el.classList.add('right');
+    else if(val === picked) el.classList.add('wrong');
+    else el.classList.add('dim');
+  });
+
+  const fb = $('qFeedback');
+  fb.hidden = false;
+  fb.className = 'feedback ' + (correct ? 'good' : 'bad');
+  fb.innerHTML = correct
+    ? '⭕ 정답! <span class="ans">' + esc(c.a) + '</span><span class="exp">' + esc(c.d) + '</span>'
+    : '❌ 아쉬워요. 정답은 <span class="ans">' + esc(c.a) + '</span><span class="exp">' + esc(c.d) + '</span>';
+  $('nextWrap').hidden = false;
+  $('qScore').textContent = q.score + '문제 맞힘';
+});
+
+$('nextQ').addEventListener('click', () => {
+  const q = quiz;
+  if(q.i + 1 < q.cards.length){ q.i++; renderQuestion(); }
+  else showResult();
+});
+
+function showResult(){
+  const q = quiz;
+  const total = q.cards.length;
+  const score = q.score;
+  const pct = Math.round(score / total * 100);
+  $('quizPlay').hidden = true;
+  $('quizResult').hidden = false;
+  $('resScore').innerHTML = score + '<small> / ' + total + '</small>';
+  let emoji = '🎉', title = '잘했어요!', desc = '';
+  if(pct === 100){ emoji = '🏆'; title = '완벽해요!'; desc = '모두 맞혔어요. 이제 시험 걱정 없어요!'; }
+  else if(pct >= 80){ emoji = '🌟'; title = '아주 좋아요!'; desc = '조금만 더 하면 만점이에요. 틀린 문제만 다시 풀어 봐요.'; }
+  else if(pct >= 50){ emoji = '💪'; title = '좋아요, 조금 더!'; desc = '틀린 문제를 한 번 더 풀고, 암기 카드로 외워 보세요.'; }
+  else { emoji = '🌱'; title = '괜찮아요, 다시!'; desc = '틀린 문제만 다시 풀면 금방 늘어요.'; }
+  $('resEmoji').textContent = emoji;
+  $('resTitle').textContent = title;
+  $('resDesc').textContent = desc;
+
+  if(q.wrong.length){
+    $('wrongList').innerHTML = q.wrong.map(c =>
+      '<div class="wrong-item">' + blankify(c.q) + '<br>→ 정답: <b>' + esc(c.a) + '</b></div>'
+    ).join('');
+    $('retryWrong').hidden = false;
+    $('retryWrong').textContent = '틀린 문제만 다시 풀기 (' + q.wrong.length + '문제)';
+  } else {
+    $('wrongList').innerHTML = '';
+    $('retryWrong').hidden = true;
+  }
+}
+
+$('startTen').addEventListener('click', () => startQuiz('ten'));
+$('startAll').addEventListener('click', () => startQuiz('all'));
+$('retryWrong').addEventListener('click', () => {
+  const cards = quiz.wrong.slice();
+  quiz = {cards, i: 0, score: 0, wrong: [], answered: false, picked: null, options: null};
+  $('quizResult').hidden = true;
+  $('quizPlay').hidden = false;
+  renderQuestion();
+});
+$('retryAll').addEventListener('click', () => {
+  const cards = shuffle(quiz.cards.slice());
+  quiz = {cards, i: 0, score: 0, wrong: [], answered: false, picked: null, options: null};
+  $('quizResult').hidden = true;
+  $('quizPlay').hidden = false;
+  renderQuestion();
+});
+$('toCards').addEventListener('click', () => setMode('card'));
+
+/* ================= 시작 ================= */
+renderChips();
+buildList();
+renderProgress();
+resetQuizSetup();
+</script>
+</body>
+</html>

@@ -128,6 +128,21 @@ h1,h2,h3,p{margin:0;}
   border-color:#E78C1C;color:#fff;
   box-shadow:0 4px 12px rgba(224,145,30,.28);
 }
+.quiz-banner{
+  display:flex;align-items:center;gap:11px;
+  margin:10px 0 4px;padding:14px 15px;
+  border-radius:18px;
+  border:1px solid #CBE3AF;
+  background:linear-gradient(135deg,#F2FBE8 0%,#E9F6D9 55%,#FFF6E3 100%);
+  box-shadow:0 4px 14px rgba(120,170,80,.16);
+  text-decoration:none;
+}
+.quiz-banner:active{transform:scale(.985);}
+.quiz-banner .qb-ico{font-size:26px;line-height:1;flex:0 0 auto;}
+.quiz-banner .qb-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.quiz-banner .qb-title{font-size:15px;font-weight:900;letter-spacing:-.4px;color:#3E6A24;line-height:1.35;}
+.quiz-banner .qb-sub{font-size:12px;font-weight:700;color:#6E8A56;letter-spacing:-.1px;}
+.quiz-banner .qb-go{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#4C7C2C;background:#FFFDF8;border:1px solid #CBE3AF;border-radius:999px;padding:7px 11px;}
 .empty{
   margin-top:8px;background:rgba(255,255,255,.7);border:1px dashed var(--line);
   border-radius:var(--radius);padding:34px 20px;text-align:center;
@@ -153,6 +168,14 @@ h1,h2,h3,p{margin:0;}
   </section>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="과목 선택"></nav>
+  <a class="quiz-banner" id="socialQuizBanner" href="./social-quiz/?v=20261204-socialquiz" hidden>
+    <span class="qb-ico" aria-hidden="true">🧠</span>
+    <span class="qb-body">
+      <span class="qb-title">폰으로 눌러보는 사회 암기 카드 · 빈칸 퀴즈</span>
+      <span class="qb-sub">1단원·3단원 빈칸을 카드로 외우고, 4지선다 퀴즈로 확인해요</span>
+    </span>
+    <span class="qb-go" aria-hidden="true">시작 →</span>
+  </a>
   <section class="grid" id="grid" aria-live="polite"></section>
   <p class="hint">카드의 <b>바로 보기</b>는 새 탭에서 열려요. <b>PDF 저장</b>을 누르면 아이폰·아이패드 '파일' 앱이나 PC 다운로드 폴더에 저장되고, 인쇄는 PDF를 연 뒤 인쇄 버튼을 누르면 돼요.</p>
   <p class="foot">우리 가족만 보는 페이지예요. 검색에는 나오지 않아요.</p>
@@ -317,7 +340,13 @@ function cardHTML(w){
   '</article>';
 }
 
+function syncQuizBanner(){
+  const b = document.getElementById("socialQuizBanner");
+  if(b) b.hidden = current !== "social";
+}
+
 function renderGrid(){
+  syncQuizBanner();
   const grid = document.getElementById("grid");
   const list = current === "all" ? WORKSHEETS : WORKSHEETS.filter(w => w.subject === current);
   if(!list.length){
