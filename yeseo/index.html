@@ -1527,6 +1527,7 @@ function startYeseoSync(){
 loadDB();
 if(!db.pattern) db.pattern = 'sh';
 if(location.hash === '#phonics') db.tab = 'phonics';
+else if(location.hash === '#words') db.tab = 'words';
 renderAll();
 updateDetect();
 if(!storageOk){

@@ -377,7 +377,7 @@ a{color:inherit;text-decoration:none;}
   </section>
 
   <nav class="tabs" aria-label="예서 스터디 메뉴">
-    <a class="tab" href="index.html"><span class="ico" aria-hidden="true">📖</span>단어 발음</a>
+    <a class="tab" href="index.html#words"><span class="ico" aria-hidden="true">📖</span>단어 발음</a>
     <a class="tab" href="index.html#phonics"><span class="ico" aria-hidden="true">🔤</span>파닉스</a>
     <a class="tab on" href="stars.html" aria-current="page"><span class="ico" aria-hidden="true">⭐</span>별 모으기</a>
   </nav>
@@ -1210,8 +1210,14 @@ function pickNextKey(fromKey){
 function ensureCurrent(){
   var keys = deckKeys();
   if(!keys.length){ view.current = null; return; }
+  var rec = view.current ? starDb.words[view.current] : null;
   if(view.current && keys.indexOf(view.current) >= 0) return;
+  /* 방금 졸업해서 목록에서 빠졌어도 축하 화면은 그대로 보여 준다 */
+  if(rec && rec.graduated && view.phase === 'done') return;
   view.current = pickNextKey(null) || keys[0];
+  view.phase = 'read';
+  view.award = null;
+  view.quiz = null;
 }
 
 function startRound(key){
