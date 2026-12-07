@@ -698,6 +698,8 @@ var SOUND_KEY = 'yeseo-stars:sound:v1';
 var starDb = { v:1, words:{}, _rev:'', _up:0 };
 var starHadLocal = false;
 var applyingRemote = false;
+var starsPulled = false;    /* 가족 클라우드 기록을 한 번 받았는지 */
+var localTouched = false;   /* 이 기기에서 사용자가 별을 실제로 바꿨는지 */
 var yeseoWords = [];
 var wordCacheHad = false;
 
@@ -747,7 +749,8 @@ function saveStars(){
     starDb._up = Date.now();
   }
   try { window.localStorage.setItem(STAR_KEY, JSON.stringify(starDb)); } catch(e){}
-  if(!applyingRemote && window.starSync) window.starSync.onLocalChange();
+  /* 받기 전에 이 기기의 빈 기록이 남의 기록을 덮어쓰지 않게 */
+  if(!applyingRemote && window.starSync && (starsPulled || localTouched)) window.starSync.onLocalChange();
 }
 
 function loadWordCache(){
@@ -1365,6 +1368,7 @@ function awardStarFor(key){
   if(r.day !== t){ r.day = t; r.stars = 0; }
   var before = r.stars|0;
   if(before >= 3) return null;
+  localTouched = true;
   r.stars = before + 1;
   r._up = Date.now();
   var graduated = false;
@@ -1644,6 +1648,7 @@ document.addEventListener('click', function(e){
     r.lastDate = '';
     r.streak = 0;
     r._up = Date.now();
+    localTouched = true;
     saveStars();
     view.busy = false;
     renderAll();
@@ -1700,6 +1705,7 @@ for(var ti=0; ti<tabEls.length; ti++){
 /* 별 기록 초기화 (페이지 맨 아래, 확인 창을 거쳐 실행) */
 function resetAllStars(){
   var now = Date.now();
+  localTouched = true;
   Object.keys(starDb.words || {}).forEach(function(k){
     var r = starDb.words[k];
     if(!r) return;
@@ -1780,6 +1786,7 @@ function recComparable(r){
 }
 function applyRemoteStars(data){
   if(!data || typeof data !== 'object') return;
+  starsPulled = true;
   applyingRemote = true;
   var incomingRaw = (data.words && typeof data.words === 'object') ? data.words : {};
   var incoming = {};
