@@ -777,9 +777,16 @@ function saveCustomLocal(){
 
 function applyRemoteCustom(data){
   const items = Array.isArray(data.items) ? data.items.map(sanitizeItem).filter(Boolean) : [];
+  const remoteUp = Number(data._up) || 0;
+  /* 아직 서버에 못 올린 이 기기의 최신 변경이 있으면 그것을 살리고 올린다 */
+  if(!customSlim && custom._up && custom._up > remoteUp &&
+     JSON.stringify(custom.items) !== JSON.stringify(items)){
+    if(customSync){ customSync.dirty = true; customSync.pushNow(); }
+    return;
+  }
   custom.items = items;
   custom._rev = typeof data._rev === "string" ? data._rev : "";
-  custom._up = Number(data._up) || 0;
+  custom._up = remoteUp;
   customSlim = false;
   saveCustomLocal();
   renderAll();
@@ -1261,7 +1268,7 @@ $("pickedList").addEventListener("click", e => {
   const rm = e.target.closest("[data-rm]");
   if(!rm) return;
   pickedFiles.splice(Number(rm.dataset.rm), 1);
-  renderPicked();
+  setPickedFiles(pickedFiles);
 });
 
 $("saveUpload").addEventListener("click", saveUpload);
