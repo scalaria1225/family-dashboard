@@ -549,6 +549,17 @@ var BUILTIN = {
   'pill':         { m:'먹는 알약',                         e:'💊', n:'작고 동그란 약이에요.' }
 };
 function builtinOf(key){ return BUILTIN[key] || null; }
+var GENERIC_MEANING = '뜻을 함께 알아보아요';
+
+/* 소리가 같은 말로 들려도 통과 (초1 발음) */
+var SPEECH_ALIASES = {
+  'pair': ['pear','pears','pare'],
+  'poor': ['pour','pore','paw'],
+  'couldnt': ['could not','couldent','could'],
+  'spade': ['spayed','spaid'],
+  'baked beans': ['baked bean'],
+  'cornflakes': ['corn flakes','corn flake']
+};
 
 /* ------------------------- 3. 저장 ------------------------- */
 var STAR_KEY = 'yeseo-stars:v1';
@@ -651,7 +662,7 @@ function wordEntries(){
 
 function meaningFor(key){
   var b = builtinOf(key);
-  return b ? b.m : '뜻을 함께 알아보아요';
+  return b ? b.m : GENERIC_MEANING;
 }
 
 function deckKeys(){
@@ -981,6 +992,11 @@ function speechMatches(heard, target){
   }
   var hc = h.replace(/ /g,''), tc = t.replace(/ /g,'');
   if(hc === tc) return true;
+  var aliases = SPEECH_ALIASES[t] || [];
+  for(var a=0;a<aliases.length;a++){
+    var al = cleanSpeech(aliases[a]).replace(/ /g,'');
+    if(al && hc === al) return true;
+  }
   var maxLen = Math.max(hc.length, tc.length);
   var allowed = maxLen <= 3 ? 1 : (maxLen <= 5 ? 1 : (maxLen <= 8 ? 2 : 3));
   if(lev(hc, tc) <= allowed) return true;
@@ -1222,15 +1238,25 @@ function startRound(key){
 /* ---------------- 뜻 4지선다 ---------------- */
 function buildQuiz(r){
   var correct = r.meaning || meaningFor(view.current);
+  if(!correct || correct === GENERIC_MEANING){
+    /* 뜻 메모도 기본 사전도 없으면 발음만 확인하고 별을 준다 */
+    view.quiz = { options:[], answer:-1, wrong:[], tries:0, reveal:false, locked:true, emoji:'💡', note:'' };
+    toast('이 단어는 뜻 메모가 없어서 발음만 확인하고 별을 줄게요');
+    awardStar();
+    return;
+  }
   var pool = [];
   Object.keys(starDb.words).forEach(function(k){
     var rec = starDb.words[k];
-    if(!rec || !rec.meaning || rec.meaning === correct) return;
+    if(!rec || !rec.meaning || rec.meaning === correct || rec.meaning === GENERIC_MEANING) return;
     if(pool.indexOf(rec.meaning) < 0) pool.push(rec.meaning);
   });
   yeseoWords.forEach(function(w){
-    var m = w.meaning || meaningFor(keyOf(w.word));
-    if(m && m !== correct && pool.indexOf(m) < 0) pool.push(m);
+    var k = keyOf(w.word);
+    var bu = builtinOf(k);
+    var m = w.meaning || (bu ? bu.m : '');
+    if(!m || m === correct || m === GENERIC_MEANING) return;
+    if(pool.indexOf(m) < 0) pool.push(m);
   });
   shuffle(pool);
   var opts = [correct].concat(pool.slice(0,3));
@@ -1439,7 +1465,9 @@ function renderGame(){
     } else {
       emoji = '⭐';
       line = '별 1개를 모았어요!';
-      sub = '오늘 ' + (rec.stars|0) + '/3 · 연속 ' + liveStreak(rec) + '일째'
+      var ls = liveStreak(rec);
+      sub = '오늘 ' + (rec.stars|0) + '/3'
+        + (ls > 0 ? ' · 연속 ' + ls + '일째' : '')
         + (view.quiz && view.quiz.note ? ' · ' + view.quiz.note : '');
       canAgain = ((rec.stars|0) < 3);
     }
