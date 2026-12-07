@@ -152,6 +152,8 @@ a{color:inherit;}
   cursor:pointer;transition:transform .12s ease;
 }
 .icon-btn:active{transform:scale(.94);}
+/* 폰 폭에서는 오른쪽 위 설정 버튼과 겹치지 않도록 날짜 줄 좌우에 여유를 둔다 */
+@media (max-width:520px){ .dateline{padding:0 46px;} }
 @media (max-width:470px){ .brand .motto{letter-spacing:0;} }
 
 /* ---------- 레이아웃 ---------- */
