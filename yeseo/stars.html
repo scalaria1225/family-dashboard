@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBFA">
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="예서 별 모으기">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="예서가 영어 단어를 읽고 뜻을 맞히며 별을 모으는 페이지. 별 3개를 3일 연속 모으면 졸업!">
+<title>⭐ 예서 별 모으기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{
+  --ink:#4A3B2C;
+  --ink-strong:#332619;
+  --muted:#8B7A66;
+  --line:#EADCC6;
+  --line-soft:#F4EADA;
+  --card:#FFFDF9;
+  --bg:#FFFBFA;
+  --pink:#FFE3EC;
+  --pink-deep:#D9668F;
+  --pink-soft:#FFF0F5;
+  --mint:#DFF3E5;
+  --mint-deep:#4E9C74;
+  --mint-soft:#EFF9F2;
+  --sky:#E7F0FF;
+  --sky-deep:#5A82C4;
+  --sun:#FFF0C4;
+  --sun-deep:#C08A2A;
+  --gold:#F0B23C;
+  --gold-deep:#B57B18;
+  --gold-soft:#FFF6DF;
+  --shadow:0 8px 22px rgba(168,132,86,.10),0 2px 5px rgba(168,132,86,.06);
+  --shadow-soft:0 2px 8px rgba(168,132,86,.08);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.55;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 6% 0%, #FFEFF5 0, rgba(255,239,245,0) 34%),
+    radial-gradient(circle at 97% 4%, #FFF6DF 0, rgba(255,246,223,0) 30%),
+    radial-gradient(circle at 50% 100%, #EAF7EE 0, rgba(234,247,238,0) 42%),
+    linear-gradient(180deg,#FFFCFA 0%,#FFF8F0 100%);
+  background-attachment:fixed;min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p{margin:0;}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;}
+input{font:inherit;color:inherit;}
+a{color:inherit;text-decoration:none;}
+[hidden]{display:none !important;}
+
+/* ---------- 상단 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  padding:calc(11px + env(safe-area-inset-top)) 14px 9px;
+  background:linear-gradient(180deg,rgba(255,252,250,.97) 0%,rgba(255,250,246,.9) 76%,rgba(255,250,246,0) 100%);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.topbar-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:9px;min-width:0;}
+.back{
+  flex:0 0 auto;
+  display:inline-flex;align-items:center;gap:5px;
+  padding:8px 12px;border-radius:999px;
+  border:1px solid var(--line);background:#FFFDF8;
+  font-size:12.5px;font-weight:800;color:#7A695A;
+  box-shadow:0 1px 2px rgba(168,132,86,.06);
+  transition:transform .12s ease;
+}
+.back:active{transform:scale(.96);}
+.brand{min-width:0;}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:-.4px;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sync-badge{
+  display:inline-block;margin-top:2px;padding:1px 7px;border-radius:999px;
+  font-size:10.5px;font-weight:700;letter-spacing:-.2px;line-height:1.5;
+  color:#4E7F5F;background:#EAF6EE;border:1px solid #CFE9D8;
+  white-space:nowrap;cursor:default;
+}
+.sync-badge[data-state="connecting"]{color:#8A7440;background:#FDF6E3;border-color:#F2E4BE;}
+.sync-badge[data-state="offline"],
+.sync-badge[data-state="error"]{color:#94663F;background:#FBF1E2;border-color:#F0DCC0;}
+
+/* ---------- 본문 ---------- */
+.wrap{max-width:720px;margin:0 auto;padding:4px 14px calc(42px + env(safe-area-inset-bottom));}
+.hero{padding:12px 4px 2px;}
+.hero h2{font-size:20px;font-weight:800;letter-spacing:-.6px;color:var(--ink-strong);}
+.hero p{margin-top:4px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:-.1px;line-height:1.5;}
+
+.tabs{display:flex;gap:8px;margin:13px 0;}
+.tab{
+  flex:1 1 0;min-width:0;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:11px 6px;border-radius:16px;
+  border:1px solid var(--line);background:#FFFDF8;
+  color:#7A695A;font-size:12px;font-weight:800;letter-spacing:-.4px;
+  box-shadow:0 1px 2px rgba(168,132,86,.06);
+  cursor:pointer;transition:transform .12s ease,background .15s ease;
+  text-align:center;line-height:1.25;white-space:nowrap;
+}
+.tab .ico{font-size:14px;line-height:1;}
+.tab:active{transform:scale(.97);}
+.tab.on{
+  background:linear-gradient(180deg,#FFF3CF,#FFE6A8);
+  border-color:#F3D68C;color:#8E5C0A;
+  box-shadow:0 4px 12px rgba(226,180,90,.28);
+}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:15px;
+}
+
+/* ---------- 오늘의 별 ---------- */
+.summary{margin-top:2px;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,#FFFDF6 0%,#FFF7E4 55%,#FFF1F6 100%);
+  border-color:#F2E3C4;
+}
+.stat-main{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:92px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.75);border:1px solid #F4E4C2;}
+.stat-main .big{display:flex;align-items:baseline;gap:3px;color:var(--gold-deep);}
+.stat-main .num{font-size:30px;font-weight:900;letter-spacing:-1px;line-height:1.05;}
+.stat-main .unit{font-size:12px;font-weight:800;color:#A98436;}
+.stat-main .lb{font-size:10.5px;font-weight:800;color:#A98436;letter-spacing:-.2px;margin-top:1px;}
+.stat-list{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:7px;}
+.stat-row{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#8B7A66;letter-spacing:-.2px;}
+.stat-row b{font-size:13px;font-weight:900;color:#6B5638;}
+.bar{flex:1 1 auto;height:8px;border-radius:99px;background:#F2E6D2;overflow:hidden;min-width:40px;}
+.bar > i{display:block;height:100%;border-radius:99px;width:0;
+  background:linear-gradient(90deg,#FFD874,#F5B23C);transition:width .5s ease;}
+
+/* ---------- 게임 카드 ---------- */
+.game{position:relative;margin-top:12px;padding:15px 15px 13px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFF9F4 62%,#FFF6FA 100%);
+  border-color:#F1E1CE;overflow:visible;
+}
+.game-head{display:flex;align-items:center;gap:8px;}
+.gstep{
+  font-size:11px;font-weight:800;letter-spacing:-.2px;color:#A63E67;
+  background:linear-gradient(180deg,#FFEAF2,#FFDCe9);border:1px solid #F7C6D8;
+  border-radius:99px;padding:4px 10px;
+}
+.gcount{margin-left:auto;font-size:11px;font-weight:800;color:#A6967F;letter-spacing:-.2px;}
+
+.star-stage{position:relative;margin:12px 0 4px;padding:6px 0 0;}
+.stars{display:flex;gap:12px;justify-content:center;align-items:center;min-height:44px;}
+.slot{
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:34px;line-height:1;color:#E6D6B8;
+  transition:color .18s ease,transform .18s ease,text-shadow .18s ease;
+}
+.slot.on{color:var(--gold);text-shadow:0 0 10px rgba(255,205,90,.55);animation:starPop .5s cubic-bezier(.2,1.5,.4,1);}
+@keyframes starPop{0%{transform:scale(.4);opacity:.4;}55%{transform:scale(1.32);}100%{transform:scale(1);opacity:1;}}
+
+.fly-star{
+  position:absolute;z-index:6;font-size:32px;line-height:1;color:var(--gold);
+  text-shadow:0 0 14px rgba(255,205,90,.95),0 0 4px rgba(255,240,190,.9);
+  pointer-events:none;will-change:transform;
+  transition:transform .74s cubic-bezier(.22,.72,.32,1),opacity .25s ease;
+}
+.spark{position:absolute;z-index:6;font-size:13px;color:#FFD874;pointer-events:none;
+  animation:sparkOut .8s ease-out forwards;text-shadow:0 0 8px rgba(255,210,110,.9);}
+@keyframes sparkOut{0%{opacity:0;transform:translate(-50%,-50%) scale(.4);}25%{opacity:1;}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.15);}}
+
+.word-block{margin:6px 0 12px;text-align:center;}
+.g-word{
+  font-size:42px;line-height:1.1;font-weight:900;letter-spacing:-1.4px;color:#3E2F21;
+  word-break:break-word;
+}
+.g-word.long{font-size:34px;letter-spacing:-1px;}
+.g-sub{margin-top:5px;font-size:12px;font-weight:700;color:#A6967F;letter-spacing:-.2px;min-height:18px;}
+
+.listen-row{display:flex;gap:8px;}
+.btn{
+  border-radius:15px;border:1px solid var(--line);
+  padding:12px 14px;cursor:pointer;
+  font-size:13.5px;font-weight:800;letter-spacing:-.2px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;
+  box-shadow:var(--shadow-soft);white-space:nowrap;
+}
+.btn:active{transform:scale(.97);}
+.btn .ico{font-size:16px;line-height:1;}
+.btn.soft{flex:1 1 0;min-width:0;background:#FFFDF8;color:#6F5D4C;}
+.btn.primary{
+  background:linear-gradient(180deg,#FFB8D0,#FF9CBE);
+  border-color:#F58FB3;color:#6D2242;
+  box-shadow:0 4px 12px rgba(226,130,168,.30);
+}
+.btn.mint{
+  background:linear-gradient(180deg,#B7E8C7,#8FD3AA);
+  border-color:#7CC79A;color:#20553A;
+  box-shadow:0 4px 12px rgba(110,190,145,.26);
+}
+.btn.ghost{background:#FFFDF8;color:#7A695A;}
+.btn.wide{width:100%;margin-top:9px;}
+.btn[disabled]{opacity:.55;pointer-events:none;}
+
+.mic-big{
+  width:100%;margin-top:10px;
+  padding:16px 14px;border-radius:18px;cursor:pointer;
+  font-size:15.5px;font-weight:900;letter-spacing:-.3px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:linear-gradient(180deg,#C9E3FF,#A9CEF7);
+  border:1.5px solid #93BEEE;color:#274C7A;
+  box-shadow:0 5px 16px rgba(110,160,220,.28);
+  transition:transform .12s ease,background .15s ease;
+}
+.mic-big .ico{font-size:19px;}
+.mic-big:active{transform:scale(.98);}
+.mic-big.listening{
+  background:linear-gradient(180deg,#FFD9E6,#FFBBD1);
+  border-color:#F79CBB;color:#8E2549;
+  animation:pulse 1.05s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(247,156,187,.5);}50%{box-shadow:0 0 0 9px rgba(247,156,187,0);}}
+.mic-fb{margin-top:8px;text-align:center;font-size:12px;font-weight:700;line-height:1.5;color:#8B7A66;min-height:18px;letter-spacing:-.2px;}
+.mic-fb.ok{color:#3E8B60;}
+.mic-fb.no{color:#B4573B;}
+.pass-link{
+  display:block;margin:9px auto 0;padding:5px 10px;border-radius:99px;cursor:pointer;
+  border:1px dashed #E7D8C0;background:#FFFCF6;
+  font-size:10.5px;font-weight:700;color:#B3A28B;letter-spacing:-.2px;
+}
+.pass-link.hot{border-color:#F3B9CE;color:#B04C72;background:#FFF3F8;box-shadow:0 0 0 3px rgba(243,185,206,.16);}
+
+.quiz-q{font-size:13.5px;font-weight:800;color:#5A4734;text-align:center;letter-spacing:-.3px;margin-bottom:9px;}
+.opts{display:grid;grid-template-columns:1fr;gap:7px;}
+.opt{
+  width:100%;display:flex;align-items:center;gap:8px;text-align:left;
+  padding:13px 14px;border-radius:15px;cursor:pointer;
+  border:1.5px solid #EFE2CE;background:#FFFDF8;
+  font-size:14px;font-weight:800;color:#5A4734;letter-spacing:-.2px;
+  transition:transform .12s ease,background .15s ease,border-color .15s ease;
+  line-height:1.35;
+}
+.opt:active{transform:scale(.985);}
+.opt .dot{flex:0 0 auto;width:19px;height:19px;border-radius:99px;border:2px solid #EAD9BD;background:#fff;}
+.opt.wrong{background:#FDF0EC;border-color:#F0C6B8;color:#B4573B;opacity:.7;pointer-events:none;}
+.opt.wrong .dot{border-color:#E8AE9C;background:#F7DAD1;}
+.opt.right{background:linear-gradient(180deg,#EAF8EF,#DBF2E4);border-color:#A9DCBC;color:#2E7A52;animation:starPop .45s ease;}
+.opt.right .dot{border-color:#7CC79A;background:#7CC79A;}
+.opt.reveal{border-color:#F0B23C;box-shadow:0 0 0 3px rgba(240,178,60,.18);}
+.quiz-hint{margin-top:9px;text-align:center;font-size:12px;font-weight:700;color:#A0763A;line-height:1.5;min-height:18px;letter-spacing:-.2px;}
+
+.step-done{text-align:center;padding:2px 0 2px;}
+.done-emoji{font-size:38px;line-height:1;margin-bottom:4px;animation:starPop .6s cubic-bezier(.2,1.5,.4,1);}
+.done-line{font-size:16px;font-weight:900;letter-spacing:-.5px;color:#3E2F21;line-height:1.35;}
+.done-sub{margin-top:5px;font-size:12px;font-weight:700;color:#8B7A66;line-height:1.55;letter-spacing:-.2px;}
+
+.game-foot{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px dashed #F0E2CD;}
+.foot-meta{font-size:10.5px;font-weight:800;color:#A6967F;letter-spacing:-.2px;line-height:1.4;}
+.foot-btns{margin-left:auto;display:flex;gap:6px;}
+.mini{
+  padding:6px 10px;border-radius:99px;cursor:pointer;
+  border:1px solid #EFE2CE;background:#FFFDF8;
+  font-size:11px;font-weight:800;color:#8B7A66;letter-spacing:-.2px;
+  transition:transform .12s ease;
+}
+.mini:active{transform:scale(.95);}
+
+/* ---------- 단어 목록 ---------- */
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.sec-head h3{font-size:14px;font-weight:800;letter-spacing:-.3px;color:var(--ink-strong);}
+.sec-head .cnt{
+  font-size:11px;font-weight:800;color:#B4622B;background:#FFF0CE;
+  border:1px solid #F6DCA4;border-radius:99px;padding:2px 8px;
+}
+.sec-head .right{margin-left:auto;font-size:10.5px;font-weight:700;color:#A6967F;}
+.wrow{
+  width:100%;display:flex;align-items:center;gap:9px;text-align:left;
+  padding:10px 11px;border-radius:14px;cursor:pointer;
+  border:1px solid var(--line-soft);background:#FFFEFB;
+  transition:transform .12s ease,background .15s ease;
+}
+.wrow + .wrow{margin-top:6px;}
+.wrow:active{transform:scale(.99);}
+.wrow.cur{background:linear-gradient(180deg,#FFF8E9,#FFF2DC);border-color:#F2DCAE;}
+.wrow.done{background:#F7FCF8;border-color:#D9EDE1;}
+.wrow-body{flex:1 1 auto;min-width:0;}
+.wrow-word{font-size:14.5px;font-weight:800;color:#3E2F21;letter-spacing:-.2px;word-break:break-word;line-height:1.25;}
+.wrow-mean{font-size:11px;font-weight:600;color:#9A8A76;letter-spacing:-.1px;margin-top:1px;line-height:1.4;word-break:break-word;}
+.wrow-w{flex:0 0 auto;font-size:14px;letter-spacing:1px;color:#E2D2B4;}
+.wrow-w .on{color:var(--gold);}
+.wtag{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:-.2px;
+  padding:3px 7px;border-radius:99px;border:1px solid #EFE2CE;background:#FFFCF5;color:#A6967F;
+  white-space:nowrap;
+}
+.wtag.done{background:#E7F7EE;border-color:#C7E8D5;color:#3E8B60;}
+.wtag.streak{background:#FFF3DA;border-color:#F3DCA8;color:#9A6C1C;}
+
+/* ---------- 졸업한 단어 ---------- */
+.grad{margin-top:12px;padding:0;overflow:hidden;}
+.grad > summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;
+  padding:13px 15px;font-size:13.5px;font-weight:800;color:#5A4734;letter-spacing:-.3px;
+}
+.grad > summary::-webkit-details-marker{display:none;}
+.grad > summary .cnt{
+  font-size:11px;font-weight:800;color:#3E8B60;background:#E7F7EE;border:1px solid #C7E8D5;
+  border-radius:99px;padding:2px 8px;
+}
+.grad > summary .chev{margin-left:auto;font-size:11px;color:#B4A186;transition:transform .2s ease;}
+.grad[open] > summary .chev{transform:rotate(180deg);}
+.grad-body{padding:0 15px 14px;}
+.grad-row{
+  display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:14px;
+  border:1px solid #E3F1E8;background:#F8FDF9;
+}
+.grad-row + .grad-row{margin-top:6px;}
+.grad-emoji{flex:0 0 auto;font-size:20px;line-height:1;}
+.grad-body .empty{padding:6px 2px 2px;font-size:11.5px;font-weight:600;color:#A6967F;line-height:1.5;}
+.again{
+  margin-left:auto;flex:0 0 auto;padding:6px 10px;border-radius:99px;cursor:pointer;
+  border:1px solid #D7E9DD;background:#fff;font-size:10.5px;font-weight:800;color:#4E8A68;
+}
+.again:active{transform:scale(.95);}
+
+/* ---------- 빈 상태 · 꼬리말 ---------- */
+.empty-card{text-align:center;padding:26px 18px;}
+.empty-card .ico{font-size:34px;line-height:1;}
+.empty-card p{margin-top:8px;font-size:12.5px;font-weight:700;color:#8B7A66;line-height:1.6;}
+.foot{margin:16px 4px 0;font-size:10.5px;font-weight:600;color:#B4A186;line-height:1.6;letter-spacing:-.1px;}
+
+/* ---------- 토스트 · 효과 ---------- */
+.toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;
+  display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 16px;}
+.toast{
+  max-width:88vw;padding:9px 14px;border-radius:99px;
+  background:rgba(61,47,33,.93);color:#FFF8EE;font-size:12px;font-weight:700;letter-spacing:-.2px;
+  box-shadow:0 6px 18px rgba(60,40,20,.22);animation:toastIn .25s ease;
+}
+@keyframes toastIn{from{transform:translateY(12px) scale(.94);opacity:0;}to{transform:none;opacity:1;}}
+
+.fx{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden;}
+.fx > span{position:absolute;top:-8vh;font-size:22px;line-height:1;animation:fxFall linear forwards;opacity:0;}
+@keyframes fxFall{
+  0%{opacity:0;transform:translateY(0) scale(.6) rotate(0deg);}
+  12%{opacity:1;}
+  100%{opacity:0;transform:translateY(118vh) scale(1.05) rotate(320deg);}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;}
+}
+@media (max-width:360px){
+  .g-word{font-size:36px;}
+  .g-word.long{font-size:29px;}
+  .tab{font-size:11px;letter-spacing:-.5px;}
+  .stat-main{min-width:80px;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> 예서 스터디</a>
+    <div class="brand">
+      <h1><span aria-hidden="true">⭐</span> 예서 별 모으기</h1>
+      <span class="sync-badge" id="sync-badge" data-state="connecting" title="가족 클라우드에 연결하는 중">🟡 연결 중…</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>단어 별을 하나씩 모아요</h2>
+    <p>소리 내어 읽고 뜻을 맞히면 별 1개! 하루 별 3개를 3일 연속 모으면 그 단어는 졸업해요. 🎓</p>
+  </section>
+
+  <nav class="tabs" aria-label="예서 스터디 메뉴">
+    <a class="tab" href="index.html"><span class="ico" aria-hidden="true">📖</span>단어 발음</a>
+    <a class="tab" href="index.html#phonics"><span class="ico" aria-hidden="true">🔤</span>파닉스</a>
+    <a class="tab on" href="stars.html" aria-current="page"><span class="ico" aria-hidden="true">⭐</span>별 모으기</a>
+  </nav>
+
+  <section class="summary card" aria-label="오늘 모은 별">
+    <div class="stat-main">
+      <div class="big"><span class="num" id="stat-today">0</span><span class="unit">개</span></div>
+      <div class="lb">오늘 모은 별</div>
+    </div>
+    <div class="stat-list">
+      <div class="stat-row"><span>오늘 다 모은 단어</span><b id="stat-done">0 / 0</b></div>
+      <div class="bar" aria-hidden="true"><i id="stat-bar"></i></div>
+      <div class="stat-row"><span>🎓 졸업한 단어</span><b id="stat-grad">0</b><span style="margin-left:auto" id="stat-streak"></span></div>
+    </div>
+  </section>
+
+  <!-- ============ 게임 ============ -->
+  <section class="game card" id="game-card" aria-label="단어 별 모으기">
+    <div class="game-head">
+      <span class="gstep" id="gstep">1 · 발음</span>
+      <span class="gcount" id="gcount"></span>
+    </div>
+
+    <div class="star-stage">
+      <div class="stars" id="star-row" aria-hidden="true">
+        <span class="slot">☆</span><span class="slot">☆</span><span class="slot">☆</span>
+      </div>
+    </div>
+
+    <div class="word-block">
+      <p class="g-word" id="g-word">—</p>
+      <p class="g-sub" id="g-sub"></p>
+    </div>
+
+    <div class="step" id="step-read">
+      <div class="listen-row">
+        <button class="btn soft" data-act="say" data-rate="1"><span class="ico" aria-hidden="true">🔊</span>발음 듣기</button>
+        <button class="btn soft" data-act="say" data-rate="0.7"><span class="ico" aria-hidden="true">🐢</span>천천히</button>
+      </div>
+      <button class="mic-big" id="btn-mic"><span class="ico" aria-hidden="true">🎤</span>소리 내어 읽기</button>
+      <p class="mic-fb" id="mic-fb" aria-live="polite"></p>
+      <button class="pass-link" id="btn-pass">엄마가 통과 ✓</button>
+    </div>
+
+    <div class="step" id="step-quiz" hidden>
+      <p class="quiz-q">이 단어의 뜻은 무엇일까요?</p>
+      <div class="opts" id="quiz-opts" role="group" aria-label="뜻 고르기"></div>
+      <p class="quiz-hint" id="quiz-hint" aria-live="polite"></p>
+    </div>
+
+    <div class="step step-done" id="step-done" hidden>
+      <div class="done-emoji" id="done-emoji">🎉</div>
+      <p class="done-line" id="done-line"></p>
+      <p class="done-sub" id="done-sub"></p>
+      <button class="btn primary wide" id="btn-next">다음 단어 →</button>
+      <button class="btn ghost wide" id="btn-again">한 번 더 ⭐</button>
+    </div>
+
+    <div class="game-foot">
+      <span class="foot-meta" id="g-meta"></span>
+      <div class="foot-btns">
+        <button class="mini" id="btn-sound" aria-pressed="true" title="효과음 켜기/끄기">🔊</button>
+        <button class="mini" id="btn-skip">다른 단어</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 오늘의 단어 ============ -->
+  <section class="card" id="list-card" style="margin-top:12px;" aria-label="오늘의 단어 목록">
+    <div class="sec-head">
+      <h3>오늘의 단어</h3>
+      <span class="cnt" id="deck-count">0</span>
+      <span class="right" id="deck-note">눌러서 연습할 수 있어요</span>
+    </div>
+    <div id="word-list"></div>
+  </section>
+
+  <!-- ============ 졸업한 단어 ============ -->
+  <details class="card grad" id="grad-box">
+    <summary>
+      <span aria-hidden="true">🎓</span> 졸업한 단어 <span class="cnt" id="grad-count">0</span>
+      <span class="chev" aria-hidden="true">▼</span>
+    </summary>
+    <div class="grad-body" id="grad-list"></div>
+  </details>
+
+  <p class="foot">우리 가족만 보는 페이지예요. 검색에는 나오지 않아요. · 별 기록은 이 기기에도 저장되고, 가족 폰과 실시간으로 함께 맞춰져요.</p>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script src="../cloud-sync.js"></script>
+<script>
+'use strict';
+/* =========================================================================
+   예서 별 모으기 — 단어 카드(발음 → 별 → 뜻) · 3일 연속 별 3개 졸업
+   - 단어 출처: family_state id="yeseo" (읽기 전용, 실시간)
+   - 별 기록:   family_state id="yeseo_stars" (읽기/쓰기, 실시간) + localStorage
+   - 소리: 사전 녹음 → MP3 발음 음성 → speechSynthesis
+   - 따라 읽기: SpeechRecognition (en-US), 초1 발음은 관대하게 판정
+   ========================================================================= */
+
+/* ------------------------- 0. 도우미 ------------------------- */
+function $(id){ return document.getElementById(id); }
+var ESC_MAP = { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' };
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/[&<>"']/g, function(c){ return ESC_MAP[c]; }); }
+function uid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+function toast(msg){
+  var host = $('toasts'); if(!host) return;
+  var el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  host.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 2600);
+}
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ------------------------- 1. 날짜 (한국 시간 기준) ------------------------- */
+var KST = null;
+try { KST = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit' }); } catch(e){ KST = null; }
+function todayStr(){
+  if(KST){
+    try { var s = KST.format(new Date()); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; } catch(e){}
+  }
+  var d = new Date(Date.now() + 9*3600*1000);
+  return d.toISOString().slice(0,10);
+}
+function addDays(dayStr, n){
+  var p = String(dayStr||'').split('-');
+  if(p.length !== 3) return dayStr;
+  var d = new Date(Date.UTC(Number(p[0]), Number(p[1])-1, Number(p[2])));
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0,10);
+}
+function yesterday(){ return addDays(todayStr(), -1); }
+function prettyDay(dayStr){
+  var p = String(dayStr||'').split('-');
+  if(p.length !== 3) return '';
+  return Number(p[1]) + '월 ' + Number(p[2]) + '일';
+}
+
+/* ------------------------- 2. 기본 뜻 사전 (초1 눈높이) ------------------------- */
+var BUILTIN = {
+  'miserable':    { m:'넘 슬프고 속상한',                  e:'😢', n:'아주 기분이 좋지 않을 때 써요.' },
+  'fierce':       { m:'사납고 무서운',                     e:'🦁', n:'사나운 동물을 떠올리면 쉬워요.' },
+  'nip':          { m:'꼬집거나 살짝 깨무는 것',           e:'🤏', n:'손가락으로 살짝 집는 것도 nip이에요.' },
+  'chrysalis':    { m:'나비가 되기 전 번데기',             e:'🐛', n:'애벌레가 나비가 되기 전 껍질을 chrysalis라고 해요.' },
+  'budge':        { m:'조금 움직이다',                     e:'🪨', n:'무거워서 꿈쩍도 안 할 때도 budge를 써요.' },
+  'pair':         { m:'두 개가 짝을 이룬 한 쌍',           e:'👟', n:'신발 한 켤레, 양말 한 켤레가 a pair예요.' },
+  'dream':        { m:'잠잘 때 꾸는 꿈',                   e:'🌙', n:'꿈을 꾸다는 동사로도 써요.' },
+  'couldnt':      { m:'할 수 없었다는 뜻',                 e:'🙅', n:'could not을 줄여서 couldn\u2019t라고 해요.' },
+  'nasty':        { m:'끔찍하고 심술궂은',                 e:'😖', n:'맛이 이상하거나 기분 나쁠 때도 써요.' },
+  'dolphin':      { m:'물에서 사는 돌고래',                e:'🐬', n:'물속에서 숨을 쉬는 똑똑한 동물이에요.' },
+  'nobody':       { m:'아무도 없다는 말',                  e:'🙈', n:'nobody는 사람이 하나도 없다는 뜻이에요.' },
+  'cornflakes':   { m:'옥수수로 만든 콘플레이크',          e:'🥣', n:'우유에 말아 먹는 시리얼이에요.' },
+  'baked beans':  { m:'구워서 익힌 콩 요리',               e:'🫘', n:'토마토 소스에 익힌 콩 요리예요.' },
+  'concrete':     { m:'건물 지을 때 쓰는 콘크리트',        e:'🧱', n:'딱딱하게 굳는 회색 건축 재료예요.' },
+  'bark':         { m:'개가 멍멍 하고 짖다',               e:'🐶', n:'나무 껍질이라는 뜻도 있어요.' },
+  'fire':         { m:'활활 타는 불',                      e:'🔥', n:'불을 피우다라는 뜻도 있어요.' },
+  'spade':        { m:'땅을 파는 삽',                      e:'🪏', n:'흙을 파서 옮길 때 쓰는 도구예요.' },
+  'children':     { m:'어린이들',                          e:'👧', n:'child의 복수형이에요.' },
+  'dinner':       { m:'저녁에 먹는 밥',                    e:'🍚', n:'하루 중 저녁 식사예요.' },
+  'poor':         { m:'가난하고 불쌍한',                   e:'🥺', n:'불쌍하다는 뜻도 있어요.' },
+  'pill':         { m:'먹는 알약',                         e:'💊', n:'작고 동그란 약이에요.' }
+};
+function builtinOf(key){ return BUILTIN[key] || null; }
+
+/* ------------------------- 3. 저장 ------------------------- */
+var STAR_KEY = 'yeseo-stars:v1';
+var WORDS_CACHE_KEY = 'yeseo-stars:words:v1';
+var SOUND_KEY = 'yeseo-stars:sound:v1';
+
+var starDb = { v:1, words:{}, _rev:'', _up:0 };
+var starHadLocal = false;
+var applyingRemote = false;
+var yeseoWords = [];          /* [{word, meaning, learned}] */
+var wordCacheHad = false;
+
+function keyOf(w){ return String(w||'').toLowerCase().replace(/[\u2019']/g,'').replace(/\s+/g,' ').trim(); }
+
+function normRec(r){
+  r = r && typeof r === 'object' ? r : {};
+  return {
+    word: String(r.word||''),
+    meaning: String(r.meaning||''),
+    stars: Math.max(0, Math.min(3, Number(r.stars)||0)),
+    day: typeof r.day === 'string' ? r.day : '',
+    lastDate: typeof r.lastDate === 'string' ? r.lastDate : '',
+    streak: Math.max(0, Number(r.streak)||0),
+    graduated: !!r.graduated,
+    graduatedAt: r.graduatedAt || null,
+    active: !!r.active,
+    _up: Number(r._up)||0
+  };
+}
+
+function loadStars(){
+  var raw = null;
+  try { raw = window.localStorage.getItem(STAR_KEY); } catch(e){}
+  starHadLocal = !!raw;
+  if(!raw) return;
+  var parsed = null;
+  try { parsed = JSON.parse(raw); } catch(e){ return; }
+  if(!parsed || typeof parsed !== 'object') return;
+  var words = {};
+  if(parsed.words && typeof parsed.words === 'object'){
+    Object.keys(parsed.words).forEach(function(k){
+      var r = parsed.words[k];
+      if(!r || typeof r !== 'object') return;
+      var key = keyOf(k);
+      if(!key) return;
+      words[key] = normRec(r);
+      if(!words[key].word) words[key].word = String(r.word||k);
+    });
+  }
+  starDb = { v:1, words:words, _rev: typeof parsed._rev === 'string' ? parsed._rev : '', _up: Number(parsed._up)||0 };
+}
+
+function saveStars(){
+  if(!applyingRemote){
+    starDb._rev = uid();
+    starDb._up = Date.now();
+  }
+  try { window.localStorage.setItem(STAR_KEY, JSON.stringify(starDb)); } catch(e){}
+  if(!applyingRemote && window.starSync) window.starSync.onLocalChange();
+}
+
+function loadWordCache(){
+  var raw = null;
+  try { raw = window.localStorage.getItem(WORDS_CACHE_KEY); } catch(e){}
+  wordCacheHad = !!raw;
+  if(!raw) return;
+  try {
+    var arr = JSON.parse(raw);
+    if(Object.prototype.toString.call(arr) === '[object Array]'){
+      yeseoWords = arr.filter(function(w){ return w && typeof w.word === 'string' && w.word.trim(); })
+        .map(function(w){ return { word:String(w.word).trim(), meaning:String(w.meaning||''), learned:!!w.learned }; });
+    }
+  } catch(e){}
+}
+function saveWordCache(){
+  try { window.localStorage.setItem(WORDS_CACHE_KEY, JSON.stringify(yeseoWords.slice(0,200))); } catch(e){}
+}
+
+/* ------------------------- 4. 단어 · 기록 ------------------------- */
+var today = todayStr();
+
+function wordEntries(){
+  var out = [], seen = {};
+  yeseoWords.forEach(function(w){
+    if(w.learned) return;
+    var key = keyOf(w.word);
+    if(!key || seen[key]) return;
+    seen[key] = 1;
+    out.push({ key:key, word:w.word, meaning: w.meaning || meaningFor(key) });
+  });
+  /* 졸업 후 다시 연습하기로 되살린 단어 */
+  Object.keys(starDb.words).forEach(function(key){
+    var r = starDb.words[key];
+    if(!r || !r.active || r.graduated || seen[key]) return;
+    seen[key] = 1;
+    out.push({ key:key, word: r.word || key, meaning: r.meaning || meaningFor(key) });
+  });
+  return out;
+}
+
+function meaningFor(key){
+  var b = builtinOf(key);
+  return b ? b.m : '뜻을 함께 알아보아요';
+}
+
+function deckKeys(){
+  return wordEntries().map(function(e){ return e.key; }).filter(function(k){
+    var r = starDb.words[k];
+    return !(r && r.graduated);
+  });
+}
+
+function graduatedKeys(){
+  return Object.keys(starDb.words).filter(function(k){ return starDb.words[k].graduated; })
+    .sort(function(a,b){
+      var A = starDb.words[a], B = starDb.words[b];
+      return String(B.graduatedAt||'').localeCompare(String(A.graduatedAt||''));
+    });
+}
+
+function recOf(key){
+  if(!key) return null;
+  var r = starDb.words[key];
+  if(!r){
+    var entry = null, list = wordEntries();
+    for(var i=0;i<list.length;i++){ if(list[i].key === key){ entry = list[i]; break; } }
+    r = normRec({ word: entry ? entry.word : key, meaning: entry ? entry.meaning : meaningFor(key) });
+    starDb.words[key] = r;
+  }
+  return r;
+}
+
+function todayStars(r){ return (r && r.day === todayStr()) ? Math.min(3, r.stars|0) : 0; }
+function liveStreak(r){
+  if(!r || !r.lastDate) return 0;
+  var t = todayStr();
+  if(r.lastDate === t || r.lastDate === addDays(t,-1)) return r.streak|0;
+  return 0;
+}
+
+/* yeseo 단어 목록과 별 기록을 맞춘다 (뜻 채우기 포함) */
+function ensureRecords(){
+  var changed = false;
+  var t = todayStr();
+  wordEntries().forEach(function(e){
+    var r = starDb.words[e.key];
+    if(!r){
+      r = normRec({ word:e.word, meaning:e.meaning, _up: 0 });
+      starDb.words[e.key] = r;
+      changed = true;
+      return;
+    }
+    if(!r.word){ r.word = e.word; changed = true; }
+    if(e.meaning && r.meaning !== e.meaning){ r.meaning = e.meaning; changed = true; }
+    else if(!r.meaning){ r.meaning = meaningFor(e.key); changed = true; }
+    /* 하루가 지나면 오늘 별은 0부터 (지난 날 별 개수는 남겨 두지 않음) */
+    if(r.day && r.day !== t && r.day < t){ r.stars = 0; r.day = ''; changed = true; }
+    if(r.streak > 0 && r.lastDate && r.lastDate < addDays(t,-1)){ r.streak = 0; changed = true; }
+  });
+  return changed;
+}
+
+/* ------------------------- 5. 소리 (듣기) ------------------------- */
+var DICT_API = 'https://api.dictionaryapi.dev/api/v2/entries/en/';
+var AUDIO_CACHE_KEY = 'yeseo-stars:audio:v1';
+var DICT_TIMEOUT = 4000;
+var audioUrls = {};
+try { audioUrls = JSON.parse(window.localStorage.getItem(AUDIO_CACHE_KEY) || '{}') || {}; } catch(e){ audioUrls = {}; }
+var dictPending = {};
+var audioRoute = {};
+try { audioRoute = JSON.parse(window.localStorage.getItem(AUDIO_CACHE_KEY + ':route') || '{}') || {}; } catch(e){ audioRoute = {}; }
+
+function writeJSON(key, obj){ try { window.localStorage.setItem(key, JSON.stringify(obj)); } catch(e){} }
+function normalizeWord(t){ return String(t||'').toLowerCase().replace(/^[^a-z]+/,'').replace(/[^a-z'\-]+$/,'').trim(); }
+function isSingleWord(w){ return /^[a-z][a-z'\-]*$/.test(w); }
+
+function pickPhoneticAudio(data){
+  if(Object.prototype.toString.call(data) !== '[object Array]') return '';
+  var all = [];
+  for(var e=0;e<data.length;e++){
+    var list = (data[e] && data[e].phonetics) || [];
+    for(var i=0;i<list.length;i++){
+      var a = list[i] && list[i].audio;
+      if(typeof a === 'string' && /^https?:\/\//i.test(a)) all.push(a);
+    }
+  }
+  if(!all.length) return '';
+  for(var j=0;j<all.length;j++){ if(/-us\.mp3(\?|$)/i.test(all[j])) return all[j]; }
+  return all[0];
+}
+
+function lookupAudio(word){
+  if(Object.prototype.hasOwnProperty.call(audioUrls, word)) return Promise.resolve(audioUrls[word] || '');
+  if(dictPending[word]) return dictPending[word];
+  var p = new Promise(function(resolve){
+    var done = false, ctrl = null, timer = null;
+    function finish(url, remember){
+      if(done) return;
+      done = true;
+      if(timer){ clearTimeout(timer); timer = null; }
+      if(remember){ audioUrls[word] = url || ''; writeJSON(AUDIO_CACHE_KEY, audioUrls); }
+      resolve(url || '');
+    }
+    if(typeof fetch !== 'function'){ finish('', false); return; }
+    var opts = { method:'GET', mode:'cors', credentials:'omit' };
+    try {
+      if(typeof AbortController === 'function'){
+        ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} finish('', false); }, DICT_TIMEOUT);
+      }
+    } catch(e){ ctrl = null; }
+    fetch(DICT_API + encodeURIComponent(word), opts).then(function(res){
+      if(res.status === 404){ finish('', true); return null; }
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(data){
+      if(data === null) return;
+      finish(pickPhoneticAudio(data), true);
+    }).catch(function(){ finish('', false); });
+  });
+  dictPending[word] = p;
+  p.then(function(){ delete dictPending[word]; }, function(){ delete dictPending[word]; });
+  return p;
+}
+
+var audioEl = null, audioUnlocked = false, audioToken = 0;
+function getAudio(){
+  if(audioEl) return audioEl;
+  try {
+    var el = document.createElement('audio');
+    el.preload = 'auto';
+    el.setAttribute('playsinline', '');
+    audioEl = el;
+  } catch(e){ audioEl = null; }
+  return audioEl;
+}
+var SILENT_WAV = 'data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+function unlockAudio(){
+  if(audioUnlocked) return;
+  var a = getAudio();
+  if(!a) return;
+  var at = audioToken;
+  try {
+    a.muted = true;
+    a.src = SILENT_WAV;
+    var pr = a.play();
+    var done = function(ok){
+      a.muted = false;
+      if(at !== audioToken) return;
+      try { a.pause(); } catch(e){}
+      try { a.currentTime = 0; } catch(e){}
+      if(ok) audioUnlocked = true;
+    };
+    if(pr && typeof pr.then === 'function'){ pr.then(function(){ done(true); }, function(){ done(false); }); }
+    else done(true);
+  } catch(e){ try { a.muted = false; } catch(e2){} }
+}
+document.addEventListener('touchstart', unlockAudio, { passive:true });
+document.addEventListener('mousedown', unlockAudio);
+
+function saveRoute(word, route){ audioRoute[word] = route; writeJSON(AUDIO_CACHE_KEY + ':route', audioRoute); }
+
+function audioCandidates(word, dictUrl){
+  var youdao = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=2';
+  var google = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + encodeURIComponent(word);
+  var best = audioRoute[word] || (dictUrl ? 'dict' : 'youdao');
+  var list = [];
+  var push = function(kind, url){ if(url) list.push({ kind:kind, url:url }); };
+  if(best === 'dict'){ push('dict', dictUrl); push('youdao', youdao); push('google', google); }
+  else if(best === 'google'){ push('google', google); push('youdao', youdao); push('dict', dictUrl); }
+  else { push('youdao', youdao); push('google', google); push('dict', dictUrl); }
+  return list;
+}
+
+var sayToken = 0;
+function playChain(list, idx, slow, word, token){
+  if(token !== sayToken) return;
+  if(idx >= list.length){ speakTTS(word, slow); return; }
+  var cand = list[idx];
+  var a = getAudio();
+  if(!a){ speakTTS(word, slow); return; }
+  var moved = false, wd = null;
+  var next = function(){
+    if(moved || token !== sayToken) return;
+    moved = true;
+    if(wd){ clearTimeout(wd); wd = null; }
+    playChain(list, idx + 1, slow, word, token);
+  };
+  try {
+    audioToken++;
+    try { if(window.speechSynthesis) { /* 같은 소리 겹치지 않게 */ } } catch(e){}
+    a.onerror = next;
+    a.onplaying = function(){ if(wd){ clearTimeout(wd); wd = null; } };
+    try { a.pause(); } catch(e){}
+    a.src = cand.url;
+    a.muted = false;
+    a.volume = 1;
+    a.playbackRate = slow ? 0.72 : 1;
+    try { a.defaultPlaybackRate = a.playbackRate; } catch(e){}
+    try { a.preservesPitch = true; a.webkitPreservesPitch = true; } catch(e){}
+    var pr = a.play();
+    wd = setTimeout(next, 3600);
+    if(pr && typeof pr.then === 'function'){
+      pr.then(function(){
+        if(token !== sayToken) return;
+        saveRoute(word, cand.kind);
+      }, function(){ next(); });
+    } else { saveRoute(word, cand.kind); }
+  } catch(e){ next(); }
+}
+
+var synthOk = (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function');
+var voices = [];
+var NOVELTY = ['fred','albert','whisper','zarvox','bubbles','bells','boing','cellos','deranged','good news','bad news','bahh','hysterical','jester','organ','ralph','trinoids','supernova','wobble','junior','grandma','grandpa','fluffy','shelley','rocko','sandy','reed','eddy','flo','kathy','princess','bongo','kissy','knob','ding','bot','pipe organ','yelda'];
+function isNovelty(v){
+  var n = String((v && v.name) || '').toLowerCase().replace(/\s+/g,' ').trim().replace(/\s*\(.*\)$/,'');
+  for(var i=0;i<NOVELTY.length;i++){ if(n === NOVELTY[i] || n.indexOf(NOVELTY[i] + ' ') === 0) return true; }
+  return false;
+}
+var VOICE_RANK = ['samantha','ava','allison','nicky','aaron','google us english','microsoft aria','microsoft jenny','alex','karen','daniel','moira','tessa','serena','zoe','catherine','microsoft zira','microsoft michelle','microsoft guy'];
+function voiceScore(v){
+  var n = String((v && v.name) || '').toLowerCase();
+  var lang = String((v && v.lang) || '').replace('_','-').toLowerCase();
+  var r = VOICE_RANK.length;
+  for(var i=0;i<VOICE_RANK.length;i++){ if(n === VOICE_RANK[i] || n.indexOf(VOICE_RANK[i] + ' ') === 0){ r = i; break; } }
+  var ls = /^en-us/.test(lang) ? 0 : (/^en-gb/.test(lang) ? 1 : (/^en-au/.test(lang) ? 2 : 3));
+  return r*10 + ls;
+}
+function englishVoices(){
+  var out = [];
+  for(var i=0;i<voices.length;i++){
+    var v = voices[i];
+    if(!v || !/^en/i.test(String(v.lang||'')) || isNovelty(v)) continue;
+    out.push(v);
+  }
+  out.sort(function(a,b){
+    var d = voiceScore(a) - voiceScore(b);
+    return d ? d : String(a.name).localeCompare(String(b.name));
+  });
+  return out;
+}
+function loadVoices(){
+  if(!synthOk) return;
+  try { voices = window.speechSynthesis.getVoices() || []; } catch(e){ voices = []; }
+}
+if(synthOk){
+  loadVoices();
+  if(typeof window.speechSynthesis.addEventListener === 'function'){
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  } else { window.speechSynthesis.onvoiceschanged = loadVoices; }
+  setTimeout(loadVoices, 400);
+  setTimeout(loadVoices, 1300);
+}
+function speakTTS(text, slow){
+  if(!synthOk){ toast('이 브라우저는 소리로 들려주기를 지원하지 않아요'); return; }
+  var say = function(){
+    var list = englishVoices();
+    var v = list[0] || null;
+    try { window.speechSynthesis.cancel(); } catch(e){}
+    var u = new SpeechSynthesisUtterance(String(text));
+    u.lang = v ? String(v.lang || 'en-US').replace('_','-') : 'en-US';
+    u.rate = slow ? 0.7 : 1;
+    u.pitch = 1;
+    u.volume = 1;
+    if(v) u.voice = v;
+    try { window.speechSynthesis.speak(u); } catch(e){ toast('소리를 재생하지 못했어요'); }
+  };
+  if(voices.length){ say(); return; }
+  var tries = 0;
+  var timer = setInterval(function(){
+    loadVoices(); tries++;
+    if(voices.length || tries >= 6){ clearInterval(timer); say(); }
+  }, 120);
+}
+function speak(text, rate){
+  var word = String(text||'').trim();
+  if(!word) return;
+  var slow = (rate === 0.7);
+  var token = ++sayToken;
+  try { if(synthOk) window.speechSynthesis.cancel(); } catch(e){}
+  var norm = normalizeWord(word);
+  if(!norm || !isSingleWord(norm)){ speakTTS(word, slow); return; }
+  if(Object.prototype.hasOwnProperty.call(audioUrls, norm)){
+    playChain(audioCandidates(norm, audioUrls[norm] || ''), 0, slow, word, token);
+    return;
+  }
+  lookupAudio(norm).then(function(url){
+    if(token !== sayToken) return;
+    playChain(audioCandidates(norm, url || ''), 0, slow, word, token);
+  });
+}
+
+/* ------------------------- 6. 따라 읽기 (음성 인식) ------------------------- */
+var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var mic = { obj:null, listening:false, applies:0 };
+
+function cleanSpeech(s){
+  return String(s||'').toLowerCase()
+    .replace(/[\u2019']/g,'')
+    .replace(/[^a-z ]+/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+function lev(a, b){
+  var m = a.length, n = b.length;
+  if(!m) return n;
+  if(!n) return m;
+  var prev = [], cur = [], i, j;
+  for(j=0;j<=n;j++) prev[j] = j;
+  for(i=1;i<=m;i++){
+    cur[0] = i;
+    for(j=1;j<=n;j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a.charAt(i-1) === b.charAt(j-1) ? 0 : 1));
+    }
+    for(j=0;j<=n;j++) prev[j] = cur[j];
+  }
+  return prev[n];
+}
+/* 초1 발음은 아주 관대하게 본다 */
+function speechMatches(heard, target){
+  var h = cleanSpeech(heard), t = cleanSpeech(target);
+  if(!h || !t) return false;
+  if(h === t) return true;
+
+  var hs = h.split(' '), ts = t.split(' ');
+  /* 들린 문장 안에 목표 단어가 통째로 들어 있으면 통과 */
+  for(var i=0;i<hs.length;i++){
+    if(hs.slice(i, i + ts.length).join(' ') === t) return true;
+  }
+  var hc = h.replace(/ /g,''), tc = t.replace(/ /g,'');
+  if(hc === tc) return true;
+  var maxLen = Math.max(hc.length, tc.length);
+  var allowed = maxLen <= 3 ? 1 : (maxLen <= 5 ? 1 : (maxLen <= 8 ? 2 : 3));
+  if(lev(hc, tc) <= allowed) return true;
+  /* 첫소리와 끝소리가 같고 길이가 비슷하면 (초1 발음) 통과 */
+  if(hc.length >= 3 && tc.length >= 3 && hc.charAt(0) === tc.charAt(0)){
+    if(lev(hc, tc) <= Math.ceil(maxLen * 0.4)) return true;
+  }
+  return false;
+}
+
+function micFeedback(kind, text){
+  var el = $('mic-fb'); if(!el) return;
+  el.className = 'mic-fb' + (kind ? ' ' + kind : '');
+  el.textContent = text;
+}
+function setListening(on){
+  var b = $('btn-mic'); if(!b) return;
+  mic.listening = !!on;
+  b.classList.toggle('listening', !!on);
+  b.innerHTML = on ? '<span class="ico" aria-hidden="true">🎤</span>듣고 있어요…' : '<span class="ico" aria-hidden="true">🎤</span>소리 내어 읽기';
+}
+function stopMic(silent){
+  if(mic.obj){ try { mic.obj.stop(); } catch(e){} mic.obj = null; }
+  setListening(false);
+  if(!silent) micFeedback('', '');
+}
+
+function startMic(){
+  if(view.phase !== 'read' || view.falling) return;
+  if(!SRClass){
+    micFeedback('', '이 브라우저에서는 마이크 확인을 쓸 수 없어요. 엄마가 통과 ✓ 를 눌러 주세요.');
+    hotPass(true);
+    return;
+  }
+  if(mic.listening){ stopMic(true); micFeedback('', '녹음을 멈췄어요. 다시 눌러 읽어 봐요 🎤'); return; }
+
+  var r;
+  try { r = new SRClass(); }
+  catch(e){ micFeedback('', '마이크를 시작하지 못했어요. 엄마가 통과 ✓ 를 눌러 주세요.'); return; }
+
+  r.lang = 'en-US';
+  r.interimResults = false;
+  r.maxAlternatives = 5;
+  r.continuous = false;
+  mic.obj = r;
+  setListening(true);
+  micFeedback('', '듣고 있어요… "' + viewWordText() + '" 하고 읽어 봐요');
+
+  r.onresult = function(ev){
+    var alts = [];
+    try {
+      var res = ev.results[ev.resultIndex] || ev.results[0];
+      for(var i=0;i<res.length;i++) alts.push(res[i].transcript || '');
+    } catch(e){}
+    var target = viewWordText();
+    var ok = false, heard = '';
+    for(var j=0;j<alts.length;j++){
+      if(speechMatches(alts[j], target)){ ok = true; heard = alts[j]; break; }
+    }
+    if(!heard) heard = alts.join(' / ');
+    if(ok){ micFeedback('ok', '정확해요! 참 잘했어요 👏'); passReading(); }
+    else {
+      mic.applies = (mic.applies||0) + 1;
+      micFeedback('no', '조금 다르게 들렸어요 (들린 말: ' + heard + '). 한 번 더 해 볼까요?');
+      if(mic.applies >= 2) hotPass(true);
+    }
+  };
+  r.onerror = function(ev){
+    var code = ev && ev.error ? ev.error : '';
+    if(code === 'not-allowed' || code === 'service-not-allowed'){
+      micFeedback('', '마이크를 허락해 주면 발음을 확인해 줄 수 있어요. 엄마가 통과 ✓ 를 눌러도 돼요.');
+      hotPass(true);
+    } else if(code === 'no-speech'){
+      micFeedback('', '잘 안 들렸어요. 조금 더 크게 다시 읽어 볼까요? 🎤');
+    } else if(code === 'audio-capture'){
+      micFeedback('', '마이크를 찾지 못했어요. 엄마가 통과 ✓ 를 눌러 주세요.');
+      hotPass(true);
+    } else if(code === 'network'){
+      micFeedback('', '인터넷 때문에 인식이 안 됐어요. 엄마가 통과 ✓ 를 눌러도 돼요.');
+      hotPass(true);
+    } else if(code !== 'aborted'){
+      micFeedback('', '잘 안 들렸어요. 다시 한 번 읽어 볼까요?');
+    }
+  };
+  r.onend = function(){
+    if(mic.obj === r) mic.obj = null;
+    setListening(false);
+  };
+  try { r.start(); }
+  catch(e){ setListening(false); micFeedback('', '음성 인식을 시작하지 못했어요. 엄마가 통과 ✓ 를 눌러 주세요.'); }
+}
+
+/* ------------------------- 7. 효과음 ------------------------- */
+var ac = null;
+var soundOn = true;
+try { soundOn = window.localStorage.getItem(SOUND_KEY) !== 'off'; } catch(e){}
+function ctx(){
+  if(ac) return ac;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  try { ac = new AC(); } catch(e){ ac = null; }
+  return ac;
+}
+function note(freq, start, dur, gain){
+  var a = ctx(); if(!a) return;
+  try {
+    if(a.state === 'suspended'){ a.resume(); }
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    var t0 = a.currentTime + start;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain || 0.06, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch(e){}
+}
+function playDing(){ if(!soundOn) return; note(1046, 0, .18, .05); note(1568, .05, .22, .035); }
+function playWin(){ if(!soundOn) return; note(784,0,.16,.05); note(1046,.1,.16,.05); note(1318,.2,.24,.045); note(1568,.3,.34,.04); }
+function playOuch(){ if(!soundOn) return; note(392,0,.14,.04); note(330,.1,.2,.035); }
+
+/* ------------------------- 8. 별 애니메이션 ------------------------- */
+function sparkleAt(x, y, host, count){
+  for(var i=0;i<(count||7);i++){
+    var s = document.createElement('span');
+    s.className = 'spark';
+    s.textContent = i % 3 === 0 ? '✦' : (i % 3 === 1 ? '✧' : '·');
+    var ang = Math.random() * Math.PI * 2;
+    var dist = 20 + Math.random() * 34;
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    s.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+    s.style.animationDelay = (Math.random() * 0.12) + 's';
+    host.appendChild(s);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1000); })(s);
+  }
+}
+function flyStar(slotIndex, done){
+  var card = $('game-card');
+  var slots = document.querySelectorAll('#star-row .slot');
+  var slot = slots[slotIndex];
+  if(!card || !slot){ done(); return; }
+  var cr = card.getBoundingClientRect(), sr = slot.getBoundingClientRect();
+  var x = sr.left - cr.left + sr.width / 2;
+  var y = sr.top - cr.top + sr.height / 2;
+  var el = document.createElement('span');
+  el.className = 'fly-star';
+  el.textContent = '★';
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.transform = 'translate(-50%,-150px) rotate(-32deg) scale(.55)';
+  el.style.opacity = '.25';
+  card.appendChild(el);
+  playDing();
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      el.style.opacity = '1';
+      el.style.transform = 'translate(-50%,-50%) rotate(8deg) scale(1.12)';
+    });
+  });
+  setTimeout(function(){
+    el.style.opacity = '0';
+    sparkleAt(x, y, card, 9);
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 260);
+    done();
+  }, 800);
+}
+function confetti(kind){
+  var host = $('fx'); if(!host) return;
+  var icons = kind === 'grad' ? ['🎓','⭐','✨','💫','🌟'] : ['⭐','✨','💫'];
+  for(var i=0;i<18;i++){
+    var s = document.createElement('span');
+    s.textContent = icons[Math.floor(Math.random()*icons.length)];
+    s.style.left = (Math.random()*100) + '%';
+    s.style.fontSize = (16 + Math.random()*16) + 'px';
+    s.style.animationDuration = (1.3 + Math.random()*1.2) + 's';
+    s.style.animationDelay = (Math.random()*0.35) + 's';
+    host.appendChild(s);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 2900); })(s);
+  }
+}
+
+/* ------------------------- 9. 화면 상태 ------------------------- */
+var view = { current:null, phase:'read', quiz:null, falling:false, award:null, streakNow:0, tries:0, heard:0 };
+
+function viewWordText(){
+  var r = view.current ? starDb.words[view.current] : null;
+  return r ? r.word : '';
+}
+
+function todayDoneCount(){
+  var keys = deckKeys(), n = 0;
+  keys.forEach(function(k){ if(todayStars(starDb.words[k]) >= 3) n++; });
+  return n;
+}
+
+function pickNextKey(fromKey){
+  var keys = deckKeys();
+  if(!keys.length) return null;
+  var start = fromKey ? keys.indexOf(fromKey) : -1;
+  for(var i=1;i<=keys.length;i++){
+    var k = keys[(start + i + keys.length*2) % keys.length];
+    var r = starDb.words[k];
+    if(r && todayStars(r) < 3) return k;
+  }
+  return null;
+}
+
+function ensureCurrent(){
+  var keys = deckKeys();
+  if(!keys.length){ view.current = null; return; }
+  if(view.current && keys.indexOf(view.current) >= 0) return;
+  view.current = pickNextKey(null) || keys[0];
+}
+
+function startRound(key){
+  if(!key) return;
+  view.current = key;
+  view.phase = 'read';
+  view.quiz = null;
+  view.award = null;
+  view.falling = false;
+  view.tries = 0;
+  view.heard = 0;
+  mic.applies = 0;
+  stopMic(true);
+  micFeedback('', '');
+  var r = starDb.words[key];
+  if(r && todayStars(r) >= 3){
+    view.phase = 'already';
+    view.award = 'already';
+  }
+  if($('btn-pass')) $('btn-pass').classList.remove('hot');
+  renderGame(); renderList();
+}
+
+/* ---------------- 뜻 4지선다 ---------------- */
+function buildQuiz(r){
+  var correct = r.meaning || meaningFor(view.current);
+  var pool = [];
+  Object.keys(starDb.words).forEach(function(k){
+    var rec = starDb.words[k];
+    if(!rec || !rec.meaning || rec.meaning === correct) return;
+    if(pool.indexOf(rec.meaning) < 0) pool.push(rec.meaning);
+  });
+  yeseoWords.forEach(function(w){
+    var m = w.meaning || meaningFor(keyOf(w.word));
+    if(m && m !== correct && pool.indexOf(m) < 0) pool.push(m);
+  });
+  shuffle(pool);
+  var opts = [correct].concat(pool.slice(0,3));
+  var filler = ['크고 작은', '아주 빨간색', '빨리 달리기', '노래 부르기'];
+  var fi = 0;
+  while(opts.length < 4 && fi < filler.length){
+    if(opts.indexOf(filler[fi]) < 0) opts.push(filler[fi]);
+    fi++;
+  }
+  shuffle(opts);
+  var b = builtinOf(view.current) || {};
+  view.quiz = {
+    options: opts,
+    answer: opts.indexOf(correct),
+    wrong: [],
+    tries: 0,
+    reveal: false,
+    locked: false,
+    emoji: b.e || '💡',
+    note: b.n || ''
+  };
+  view.phase = 'quiz';
+  if($('quiz-hint')){ $('quiz-hint').textContent = ''; $('quiz-hint').style.color = ''; }
+  renderGame();
+}
+
+/* ---------------- 별 주기 ---------------- */
+function awardStar(){
+  var key = view.current;
+  var r = starDb.words[key];
+  if(!r) return;
+  var t = todayStr();
+  if(r.day !== t){ r.day = t; r.stars = 0; }
+  var before = r.stars|0;
+  if(before >= 3){ view.phase = 'already'; view.award = 'already'; renderGame(); return; }
+
+  r.stars = Math.min(3, before + 1);
+  r._up = Date.now();
+  var graduatedNow = false;
+  if(r.stars === 3){
+    r.streak = (r.lastDate === addDays(t,-1)) ? (r.streak|0) + 1 : 1;
+    r.lastDate = t;
+    if(r.streak >= 3 && !r.graduated){
+      r.graduated = true;
+      r.graduatedAt = new Date().toISOString();
+      r.active = false;
+      graduatedNow = true;
+    }
+  }
+  view.streakNow = r.streak|0;
+  saveStars();
+
+  view.phase = 'done';
+  if(graduatedNow){
+    view.award = 'grad';
+    playWin();
+    confetti('grad');
+  } else if(r.stars === 3){
+    view.award = 'full';
+    playWin();
+    confetti('star');
+  } else {
+    view.award = 'star';
+    playDing();
+  }
+  renderGame(); renderSummary(); renderList(); renderGrad();
+}
+
+/* ---------------- 통과 ---------------- */
+function passReading(){
+  if(view.phase !== 'read' || view.falling) return;
+  var r = starDb.words[view.current];
+  if(!r) return;
+  stopMic(true);
+  view.falling = true;
+  var slotIndex = Math.min(2, todayStars(r));
+  micFeedback('ok', '잘 읽었어요! 별이 내려와요 ⭐');
+  if($('btn-pass')) $('btn-pass').classList.remove('hot');
+  flyStar(slotIndex, function(){
+    view.falling = false;
+    buildQuiz(r);
+    micFeedback('', '');
+  });
+}
+
+function hotPass(on){
+  var b = $('btn-pass'); if(!b) return;
+  b.classList.toggle('hot', !!on);
+}
+
+/* ------------------------- 10. 렌더 ------------------------- */
+function renderStars(count, animate){
+  var host = $('star-row');
+  if(!host) return;
+  var html = '';
+  for(var i=0;i<3;i++){
+    html += '<span class="slot' + (i < count ? ' on' : '') + '">' + (i < count ? '★' : '☆') + '</span>';
+  }
+  host.innerHTML = html;
+}
+
+function renderSummary(){
+  var keys = deckKeys();
+  /* 오늘 졸업한 단어도 오늘의 기록에 포함해 숫자가 줄지 않게 한다 */
+  var todayGrad = Object.keys(starDb.words).filter(function(k){
+    var r = starDb.words[k];
+    return r && r.graduated && r.lastDate === todayStr();
+  });
+  var all = keys.concat(todayGrad);
+  var total = 0, done = 0, streakMax = 0;
+  all.forEach(function(k){
+    var r = starDb.words[k];
+    var s = todayStars(r);
+    total += s;
+    if(s >= 3) done++;
+    streakMax = Math.max(streakMax, liveStreak(r));
+  });
+  if($('stat-today')) $('stat-today').textContent = String(total);
+  if($('stat-done')) $('stat-done').textContent = done + ' / ' + all.length;
+  if($('stat-grad')) $('stat-grad').textContent = String(graduatedKeys().length);
+  if($('stat-bar')) $('stat-bar').style.width = (all.length ? Math.round(done / all.length * 100) : 0) + '%';
+  if($('stat-streak')) $('stat-streak').textContent = streakMax > 0 ? ('연속 ' + streakMax + '일') : '';
+  if($('deck-count')) $('deck-count').textContent = String(keys.length);
+}
+
+function renderGame(){
+  var card = $('game-card');
+  var rec = view.current ? starDb.words[view.current] : null;
+  var keys = deckKeys();
+
+  if(!rec || !keys.length){
+    var grads = graduatedKeys().length;
+    $('g-word').classList.remove('long');
+    if(!keys.length && grads){
+      $('g-word').textContent = '🎓 모든 단어를 졸업했어요!';
+      $('g-sub').textContent = '졸업한 단어에서 다시 연습할 수 있어요';
+      $('gstep').textContent = '졸업';
+    } else if(!keys.length && !yeseoWords.length){
+      $('g-word').textContent = '단어를 불러오는 중…';
+      $('g-sub').textContent = '예서 스터디 단어장에서 단어를 가져오고 있어요';
+      $('gstep').textContent = '단어 준비 중';
+    } else {
+      $('g-word').textContent = '단어가 아직 없어요';
+      $('g-sub').textContent = '예서 스터디의 단어장에 단어를 담으면 여기에 나타나요';
+      $('gstep').textContent = '단어 없음';
+    }
+    $('gcount').textContent = '';
+    renderStars(0);
+    $('step-read').hidden = true;
+    $('step-quiz').hidden = true;
+    $('step-done').hidden = true;
+    $('g-meta').textContent = '';
+    return;
+  }
+
+  var stars = todayStars(rec);
+  var preview = stars;
+  if(view.phase === 'quiz' && !(view.quiz && view.quiz.locked)) preview = Math.min(3, stars + 1);
+  renderStars(preview);
+
+  $('g-word').textContent = rec.word;
+  $('g-word').classList.toggle('long', String(rec.word).length > 10);
+  var at = keys.indexOf(view.current);
+  $('gcount').textContent = at >= 0 ? ('단어 ' + (at + 1) + ' / ' + keys.length) : '🎓 졸업했어요';
+  $('gstep').textContent = view.phase === 'quiz' ? '2 · 뜻 맞히기' : (view.phase === 'read' ? '1 · 소리 내어 읽기' : '오늘의 별');
+  $('g-sub').textContent = view.phase === 'read'
+    ? '먼저 소리 내어 읽어 봐요'
+    : (view.phase === 'quiz' ? '이 단어의 뜻을 골라 봐요' : '');
+
+  var showRead = (view.phase === 'read');
+  var showQuiz = (view.phase === 'quiz');
+  var showDone = (view.phase === 'done' || view.phase === 'full' || view.phase === 'grad' || view.phase === 'already');
+  $('step-read').hidden = !showRead;
+  $('step-quiz').hidden = !showQuiz;
+  $('step-done').hidden = !showDone;
+
+  if(showQuiz && view.quiz) renderQuizOptions();
+
+  if(showDone){
+    var emoji = '🎉', line = '', sub = '', canAgain = true, nextLabel = '다음 단어 →';
+    if(view.award === 'grad'){
+      emoji = '🎓';
+      line = rec.word + ' 졸업!';
+      sub = '3일 연속 별 3개를 모았어요. 이제 졸업한 단어에 담겼어요!';
+      canAgain = false;
+      nextLabel = '다음 단어 →';
+    } else if(view.award === 'full'){
+      emoji = '🎉';
+      line = '오늘 별 3개를 다 모았어요!';
+      sub = '연속 ' + (rec.streak|0) + '일째예요 · 내일 또 모으면 한 걸음 더!';
+      canAgain = false;
+      nextLabel = '다음 단어 →';
+    } else if(view.award === 'already'){
+      emoji = '🌟';
+      line = '이 단어는 오늘 별을 다 모았어요';
+      sub = '다른 단어의 별을 모아 볼까요?';
+      canAgain = false;
+      nextLabel = '다음 단어 →';
+    } else if(view.award === 'alldone'){
+      emoji = '🌈';
+      line = '오늘 모든 단어의 별을 다 모았어요!';
+      sub = '정말 대단해요. 내일 또 별을 모아요!';
+      canAgain = false;
+      nextLabel = '다음 단어 →';
+      $('btn-next').hidden = true;
+    } else {
+      emoji = '⭐';
+      line = '별 1개를 모았어요!';
+      sub = '오늘 ' + (rec.stars|0) + '/3 · 연속 ' + liveStreak(rec) + '일째'
+        + (view.quiz && view.quiz.note ? ' · ' + view.quiz.note : '');
+      canAgain = ((rec.stars|0) < 3);
+    }
+    $('done-emoji').textContent = emoji;
+    $('done-line').textContent = line;
+    $('done-sub').textContent = sub;
+    $('btn-again').hidden = !canAgain;
+    $('btn-next').hidden = (view.award === 'alldone');
+    $('btn-next').textContent = nextLabel;
+  }
+
+  var st = liveStreak(rec);
+  $('g-meta').textContent = '이 단어 오늘 ' + stars + '/3'
+    + (st > 0 ? ' · 연속 ' + st + '일' : '')
+    + (rec.graduated ? ' · 졸업' : '');
+}
+
+function renderQuizOptions(){
+  var host = $('quiz-opts');
+  if(!host || !view.quiz) return;
+  var q = view.quiz;
+  var html = '';
+  for(var i=0;i<q.options.length;i++){
+    var cls = 'opt';
+    if(q.wrong.indexOf(i) >= 0) cls += ' wrong';
+    if(q.reveal && i === q.answer) cls += ' reveal';
+    html += '<button class="' + cls + '" data-act="opt" data-idx="' + i + '"' + (q.wrong.indexOf(i) >= 0 ? ' disabled' : '') + '>'
+      + '<span class="dot" aria-hidden="true"></span><span>' + esc(q.options[i]) + '</span></button>';
+  }
+  host.innerHTML = html;
+  var hint = $('quiz-hint');
+  if(hint){
+    if(q.reveal) hint.textContent = '이게 정답이에요! 눌러서 별을 받아요 ⭐';
+    else if(q.tries === 1) hint.textContent = '힌트: ' + q.emoji + " · '" + String(q.options[q.answer]).charAt(0) + "'로 시작해요";
+    else hint.textContent = '';
+  }
+}
+
+function renderList(){
+  var host = $('word-list');
+  if(!host) return;
+  var entries = wordEntries().filter(function(e){
+    var r = starDb.words[e.key];
+    return !(r && r.graduated);
+  });
+  if($('deck-count')) $('deck-count').textContent = String(entries.length);
+  if(!entries.length){
+    host.innerHTML = '<div class="empty-card" style="padding:16px 8px"><div class="ico" aria-hidden="true">📖</div>'
+      + '<p>연습할 단어가 아직 없어요.<br>예서 스터디 단어장에 단어를 담으면 자동으로 나타나요.</p></div>';
+    return;
+  }
+  var html = '';
+  entries.forEach(function(e){
+    var r = starDb.words[e.key] || recOf(e.key);
+    var s = todayStars(r);
+    var st = liveStreak(r);
+    var tag = '', tagCls = 'wtag';
+    if(s >= 3){ tag = '오늘 완료'; tagCls += ' done'; }
+    else if(st > 0){ tag = '연속 ' + st + '일'; tagCls += ' streak'; }
+    var starsHtml = '';
+    for(var i=0;i<3;i++) starsHtml += i < s ? '<span class="on">★</span>' : '☆';
+    html += '<button class="wrow' + (view.current === e.key ? ' cur' : '') + (s >= 3 ? ' done' : '') + '" data-act="row" data-key="' + esc(e.key) + '">'
+      + '<span class="wrow-body"><span class="wrow-word">' + esc(r.word || e.word) + '</span>'
+      + '<span class="wrow-mean">' + esc(r.meaning || e.meaning) + '</span></span>'
+      + (tag ? '<span class="' + tagCls + '">' + tag + '</span>' : '')
+      + '<span class="wrow-w" aria-hidden="true">' + starsHtml + '</span>'
+      + '</button>';
+  });
+  host.innerHTML = html;
+}
+
+function renderGrad(){
+  var host = $('grad-list');
+  var keys = graduatedKeys();
+  if($('grad-count')) $('grad-count').textContent = String(keys.length);
+  if(!host) return;
+  if(!keys.length){
+    host.innerHTML = '<p class="empty">아직 졸업한 단어가 없어요.<br>별 3개를 3일 연속 모으면 이곳에 담겨요! 🎓</p>';
+    return;
+  }
+  var html = '';
+  keys.forEach(function(k){
+    var r = starDb.words[k];
+    var b = builtinOf(k) || {};
+    html += '<div class="grad-row">'
+      + '<span class="grad-emoji" aria-hidden="true">' + (b.e || '⭐') + '</span>'
+      + '<span class="wrow-body"><span class="wrow-word">' + esc(r.word || k) + '</span>'
+      + '<span class="wrow-mean">' + esc(r.meaning || meaningFor(k))
+      + (r.graduatedAt ? ' · ' + prettyDay(String(r.graduatedAt).slice(0,10)) + ' 졸업' : '') + '</span></span>'
+      + '<button class="again" data-act="grad-again" data-key="' + esc(k) + '">다시 연습</button>'
+      + '</div>';
+  });
+  host.innerHTML = html;
+}
+
+function renderAll(){
+  ensureCurrent();
+  renderSummary();
+  renderGame();
+  renderList();
+  renderGrad();
+}
+
+/* ------------------------- 11. 동작 ------------------------- */
+function nextWord(){
+  var k = pickNextKey(view.current);
+  if(!k){
+    if(view.current && todayStars(starDb.words[view.current]) < 3 && deckKeys().length === 1){
+      /* 한 단어뿐이면 그대로 다시 */
+      startRound(view.current);
+      return;
+    }
+    view.phase = 'done';
+    view.award = 'alldone';
+    renderGame();
+    confetti('star');
+    return;
+  }
+  startRound(k);
+  scrollToGame();
+}
+
+function scrollToGame(){
+  var el = $('game-card');
+  if(el && el.scrollIntoView){
+    try { el.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){}
+  }
+}
+
+document.addEventListener('click', function(e){
+  var node = e.target;
+  while(node && node !== document.body && !(node.getAttribute && node.getAttribute('data-act'))) node = node.parentNode;
+  if(!node || node === document.body) return;
+  var act = node.getAttribute('data-act');
+
+  if(act === 'say'){
+    var word = viewWordText();
+    var rate = node.getAttribute('data-rate') === '0.7' ? 0.7 : 1;
+    if(word) speak(word, rate);
+    return;
+  }
+  if(act === 'opt'){
+    if(!view.quiz || view.quiz.locked) return;
+    var idx = Number(node.getAttribute('data-idx'));
+    answerQuiz(idx, node);
+    return;
+  }
+  if(act === 'row'){
+    var key = node.getAttribute('data-key');
+    if(key) startRound(key);
+    return;
+  }
+  if(act === 'grad-again'){
+    var gk = node.getAttribute('data-key');
+    var r = starDb.words[gk];
+    if(!r) return;
+    r.graduated = false;
+    r.graduatedAt = null;
+    r.active = true;
+    r.stars = 0;
+    r.day = '';
+    r.lastDate = '';
+    r.streak = 0;
+    r._up = Date.now();
+    saveStars();
+    renderAll();
+    startRound(gk);
+    scrollToGame();
+    toast((r.word || gk) + ' 다시 연습해요 ⭐');
+    return;
+  }
+});
+
+function answerQuiz(idx, btn){
+  var q = view.quiz;
+  if(!q) return;
+  if(idx === q.answer){
+    q.locked = true;
+    if(btn) btn.classList.add('right');
+    var opts = document.querySelectorAll('#quiz-opts .opt');
+    for(var i=0;i<opts.length;i++) opts[i].disabled = true;
+    if($('quiz-hint')){
+      $('quiz-hint').textContent = (q.emoji || '⭐') + ' 정답이에요!';
+      $('quiz-hint').style.color = '#3E8B60';
+    }
+    setTimeout(awardStar, 420);
+    return;
+  }
+  q.tries++;
+  q.wrong.push(idx);
+  playOuch();
+  renderQuizOptions();
+  if(q.tries === 2){
+    q.reveal = true;
+    renderQuizOptions();
+  }
+}
+
+/* 마이크 버튼 · 통과 버튼 */
+$('btn-mic').addEventListener('click', startMic);
+$('btn-pass').addEventListener('click', function(){
+  if(view.phase !== 'read' || view.falling) return;
+  stopMic(true);
+  passReading();
+});
+
+/* 다음 · 한 번 더 · 다른 단어 · 효과음 */
+$('btn-next').addEventListener('click', nextWord);
+$('btn-again').addEventListener('click', function(){
+  if(!view.current) return;
+  startRound(view.current);
+  scrollToGame();
+});
+$('btn-skip').addEventListener('click', function(){
+  if(view.falling) return;
+  nextWord();
+});
+$('btn-sound').addEventListener('click', function(){
+  soundOn = !soundOn;
+  try { window.localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch(e){}
+  $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+  $('btn-sound').setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  if(soundOn) playDing();
+});
+
+/* ------------------------- 12. 동기화 ------------------------- */
+var starSync = null, wordsSync = null;
+
+function updateSyncBadge(s){
+  var el = $('sync-badge');
+  if(!el) return;
+  var st = (s && s.status) || 'connecting';
+  var label, tip;
+  if(st === 'live'){ label = '🟢 실시간 동기화'; tip = '가족 폰과 실시간으로 맞춰지는 중이에요'; }
+  else if(st === 'offline'){ label = '⚪ 오프라인 · 이 기기에 저장'; tip = '인터넷이 없어도 이 기기에는 저장돼요'; }
+  else if(st === 'error'){ label = '🟠 동기화 지연 · 이 기기에 저장'; tip = '잠시 뒤 다시 연결하며 저장된 내용은 그대로예요'; }
+  else { label = '🟡 연결 중…'; tip = '가족 클라우드에 연결하는 중이에요'; }
+  if(el.textContent !== label) el.textContent = label;
+  el.setAttribute('data-state', st);
+  el.title = tip;
+}
+
+/* yeseo 단어장 (읽기 전용) */
+function applyYeseoData(data){
+  if(!data || typeof data !== 'object') return;
+  var arr = [];
+  if(Object.prototype.toString.call(data.words) === '[object Array]'){
+    data.words.forEach(function(w){
+      if(!w || typeof w.word !== 'string') return;
+      var word = w.word.trim();
+      if(!word) return;
+      arr.push({ word: word, meaning: typeof w.meaning === 'string' ? w.meaning.trim() : '', learned: !!w.learned });
+    });
+  }
+  if(!arr.length) return;                 /* 잠깐 비어 오면 이전 목록 유지 */
+  yeseoWords = arr;
+  saveWordCache();
+  if(ensureRecords()) saveStars();
+  renderAll();
+}
+
+/* 별 기록 — 단어별로 더 최신 기록을 고르는 안전한 합치기 */
+function recComparable(r){
+  var n = normRec(r);
+  return [n.word, n.meaning, n.stars, n.day, n.lastDate, n.streak, n.graduated ? 1 : 0, n.active ? 1 : 0].join('|');
+}
+function applyRemoteStars(data){
+  if(!data || typeof data !== 'object') return;
+  applyingRemote = true;
+  var incomingRaw = (data.words && typeof data.words === 'object') ? data.words : {};
+  var incoming = {};
+  Object.keys(incomingRaw).forEach(function(k){
+    var key = keyOf(k);
+    if(!key) return;
+    var r = normRec(incomingRaw[k]);
+    if(!r.word) r.word = String(incomingRaw[k].word || k);
+    incoming[key] = r;
+  });
+
+  var local = starDb.words || {};
+  var merged = {}, keys = {}, pushBack = false;
+  Object.keys(local).forEach(function(k){ keys[k] = 1; });
+  Object.keys(incoming).forEach(function(k){ keys[k] = 1; });
+
+  Object.keys(keys).forEach(function(k){
+    var a = local[k], b = incoming[k], pick;
+    if(a && b) pick = (Number(a._up)||0) > (Number(b._up)||0) ? a : b;
+    else pick = a || b;
+    merged[k] = normRec(pick);
+    if(!b || recComparable(merged[k]) !== recComparable(b)) pushBack = true;
+    if(a && b && recComparable(a) !== recComparable(b)) pushBack = true;
+  });
+
+  starDb.words = merged;
+  if(pushBack){
+    starDb._rev = uid();
+    starDb._up = Date.now();
+    try { window.localStorage.setItem(STAR_KEY, JSON.stringify(starDb)); } catch(e){}
+  } else {
+    try { window.localStorage.setItem(STAR_KEY, JSON.stringify(starDb)); } catch(e){}
+  }
+  applyingRemote = false;
+
+  if(ensureRecords()) { /* 새 단어 뜻 채움 */ }
+  renderAll();
+
+  if(pushBack && starSync){
+    setTimeout(function(){
+      if(starSync){ starSync.dirty = true; starSync.onLocalChange(); }
+    }, 60);
+  }
+}
+
+function startSync(){
+  if(typeof CloudSync === 'undefined'){ updateSyncBadge({ status:'offline' }); return; }
+
+  /* 단어장: 읽기만 한다 (이 기기에서 올리지 않음) */
+  var ro = { words: yeseoWords };
+  wordsSync = CloudSync.create({
+    row: 'yeseo',
+    hadLocal: false,
+    getState: function(){ return ro; },
+    applyState: function(data){ ro = data; applyYeseoData(data); },
+    onStatus: function(){ /* 별 기록 상태를 배지로 보여 준다 */ }
+  });
+  window.wordsSync = wordsSync;
+  wordsSync.init();
+
+  /* 별 기록: 읽기 + 쓰기 */
+  starSync = CloudSync.create({
+    row: 'yeseo_stars',
+    hadLocal: starHadLocal,
+    getState: function(){ return starDb; },
+    applyState: applyRemoteStars,
+    onStatus: updateSyncBadge
+  });
+  window.starSync = starSync;
+  starSync.init();
+}
+
+/* ------------------------- 13. 시작 ------------------------- */
+loadStars();
+loadWordCache();
+today = todayStr();
+if($('btn-sound')) $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+ensureRecords();
+ensureCurrent();
+renderAll();
+startSync();
+</script>
+</body>
+</html>
