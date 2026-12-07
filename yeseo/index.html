@@ -242,6 +242,8 @@ a{color:inherit;text-decoration:none;}
 }
 .sbtn .ico{font-size:14px;line-height:1;}
 .sbtn:active{transform:scale(.95);}
+.sbtn.playing,.tbtn.playing{animation:sayPulse .45s ease;}
+@keyframes sayPulse{0%,100%{filter:none;transform:scale(1);}35%{filter:brightness(1.1);transform:scale(.96);}}
 .sbtn.mic{background:linear-gradient(180deg,#F2F8FF,#E7F1FF);border-color:#D5E4FA;color:#4A6FA8;}
 .sbtn.mic.listening{
   background:linear-gradient(180deg,#FFD9E6,#FFBBD1);border-color:#F79CBB;color:#8E2549;
@@ -366,7 +368,7 @@ a{color:inherit;text-decoration:none;}
     <button class="tab" role="tab" id="tab-phonics" data-tab="phonics" aria-controls="panel-phonics" aria-selected="false">
       <span class="ico" aria-hidden="true">🔤</span> <span class="lb-long">파닉스 연습</span><span class="lb-short">파닉스</span>
     </button>
-    <a class="tab" href="stars.html?v=20261207-flash" aria-label="별 모으기로 이동">
+    <a class="tab" href="stars.html?v=20261208-bunny" aria-label="별 모으기로 이동">
       <span class="ico" aria-hidden="true">⭐</span> <span class="lb-long">별 모으기</span><span class="lb-short">별 모으기</span>
     </a>
   </nav>
@@ -698,57 +700,22 @@ function lookupAudio(word){
   return p;
 }
 
-/* --- 오디오 재생 --- */
-var audioEl = null;
-var audioUnlocked = false;
-var audioToken = 0;
-
-function getAudio(){
-  if(audioEl) return audioEl;
-  try{
-    var el = document.createElement('audio');
-    el.preload = 'auto';
-    el.setAttribute('playsinline', '');
-    audioEl = el;
-  }catch(e){ audioEl = null; }
-  return audioEl;
-}
-
-/* 아이폰 사파리: 첫 터치로 오디오 재생을 열어 둡니다 */
-var SILENT_WAV = 'data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
-function unlockAudio(){
-  if(audioUnlocked) return;
-  var a = getAudio();
-  if(!a) return;
-  var at = audioToken;
-  try{
-    a.muted = true;
-    a.src = SILENT_WAV;
-    var pr = a.play();
-    var done = function(ok){
-      a.muted = false;
-      if(at !== audioToken) return;      /* 그새 단어 소리가 시작됐으면 건드리지 않음 */
-      try{ a.pause(); }catch(e){}
-      try{ a.currentTime = 0; }catch(e){}
-      if(ok) audioUnlocked = true;
-    };
-    if(pr && typeof pr.then === 'function'){ pr.then(function(){ done(true); }, function(){ done(false); }); }
-    else done(true);
-  }catch(e){ try{ a.muted = false; }catch(e2){} }
-}
-document.addEventListener('touchstart', unlockAudio, { passive: true });
-document.addEventListener('mousedown', unlockAudio);
-
-/* --- 오디오 재생: 후보 주소를 차례로 시도 ---
-   1) 사전 녹음(dictionaryapi.dev)  2) MP3 발음 음성  3) speechSynthesis */
+/* --- 오디오 준비: 단어마다 <audio> 를 미리 데워 두고, 누른 그 순간 재생 ---
+   별 모으기(stars.html)와 같은 방식입니다.
+   예전에는 버튼을 누른 뒤에야 소리를 받으러 가서(사전 조회 최대 4초 + 후보별 3.5초 대기)
+   반응이 늦고 잘 안 들렸습니다. 이제는 화면에 있는 단어의 발음 파일을 미리 받아 두고
+   (readyState 2 이상) 클릭 즉시 재생하며, 아직 준비가 안 된 단어는 기기 목소리로 바로 읽습니다. */
 var audioRoute = readJSON(AUDIO_CACHE_KEY + ':route') || {};
 function saveRoute(word, route){
   audioRoute[word] = route;
   writeJSON(AUDIO_CACHE_KEY + ':route', audioRoute);
 }
+function youdaoUrl(word){
+  return 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=2';
+}
 /* 같은 단어를 다시 누를 때는 잘 되던 길부터 */
 function audioCandidates(word, dictUrl){
-  var youdao = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=2';
+  var youdao = youdaoUrl(word);
   var google = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + encodeURIComponent(word);
   var best = audioRoute[word] || (dictUrl ? 'dict' : 'youdao');
   var list = [];
@@ -759,47 +726,112 @@ function audioCandidates(word, dictUrl){
   return list;
 }
 
-function playChain(list, idx, slow, word, token){
-  if(token !== sayToken) return;
-  if(idx >= list.length){ speakTTS(word, slow); return; }
-  var cand = list[idx];
-  var a = getAudio();
-  if(!a){ speakTTS(word, slow); return; }
-  var moved = false;
-  var wd = null;
-  var next = function(reason){
-    if(moved || token !== sayToken) return;
-    moved = true;
-    if(wd){ clearTimeout(wd); wd = null; }
-    logSay({ at: Date.now(), word: word, slow: !!slow, source: cand.kind, url: cand.url, fail: reason || 'error' });
-    playChain(list, idx + 1, slow, word, token);
-  };
+/* 미리 받아 둔 오디오 (URL → <audio>) */
+var audioPool = {};
+var poolOrder = [];
+var badAudio = {};
+var PRIME_MAX = 100;
+
+function primeAudio(url){
+  if(!url || audioPool[url] || badAudio[url]) return;
   try{
-    audioToken++;
-    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
-    a.onerror = function(){ next('media-error'); };
-    a.onplaying = function(){ if(wd){ clearTimeout(wd); wd = null; } };
-    try{ a.pause(); }catch(e){}
-    a.src = cand.url;
-    a.muted = false;
-    a.volume = 1.0;
-    a.playbackRate = slow ? 0.72 : 1.0;
-    try{ a.defaultPlaybackRate = a.playbackRate; }catch(e){}
-    try{ a.preservesPitch = true; a.webkitPreservesPitch = true; }catch(e){}
-    var pr = a.play();
-    wd = setTimeout(function(){ next('timeout'); }, 3500);
-    if(pr && typeof pr.then === 'function'){
-      pr.then(function(){
-        if(token !== sayToken) return;
-        saveRoute(word, cand.kind);
-        logSay({ at: Date.now(), word: word, slow: !!slow, rate: a.playbackRate, source: cand.kind, url: cand.url });
-      }, function(err){ next((err && err.name) || 'blocked'); });
-    } else {
-      saveRoute(word, cand.kind);
-      logSay({ at: Date.now(), word: word, slow: !!slow, rate: a.playbackRate, source: cand.kind, url: cand.url });
+    var a = document.createElement('audio');
+    a.preload = 'auto';
+    a.setAttribute('playsinline', '');
+    a.addEventListener('error', function(){ badAudio[url] = 1; });
+    a.src = url;
+    try{ a.load(); }catch(e){}
+    audioPool[url] = a;
+    poolOrder.push(url);
+    while(poolOrder.length > PRIME_MAX){
+      var old = poolOrder.shift();
+      var el = old ? audioPool[old] : null;
+      if(el){ try{ el.pause(); }catch(e){} try{ el.removeAttribute('src'); }catch(e2){} }
+      try{ delete audioPool[old]; }catch(e){ audioPool[old] = null; }
     }
-  }catch(e){ next('exception'); }
+  }catch(e){}
 }
+
+/* 단어 하나의 발음 파일을 미리 받아 둔다 (사전 조회 없이 받을 수 있는 소리부터) */
+function primeWord(text){
+  var norm = normalizeWord(text);
+  if(!norm || !isSingleWord(norm)) return;
+  if(Object.prototype.hasOwnProperty.call(audioUrls, norm) && audioUrls[norm]) primeAudio(audioUrls[norm]);
+  primeAudio(youdaoUrl(norm));
+}
+
+/* 화면에 있는 단어들을 조금씩 미리 받아 둔다 (네트워크가 몰리지 않게 줄을 세워서) */
+var primeQueue = [];
+var primeQueued = {};
+var primeRunning = false;
+function primeMany(words){
+  (words || []).forEach(function(w){
+    var norm = normalizeWord(w);
+    if(!norm || !isSingleWord(norm) || primeQueued[norm]) return;
+    primeQueued[norm] = 1;
+    primeQueue.push(norm);
+  });
+  pumpPrime();
+}
+function pumpPrime(){
+  if(primeRunning || !primeQueue.length) return;
+  primeRunning = true;
+  var step = function(){
+    if(!primeQueue.length){ primeRunning = false; return; }
+    var norm = primeQueue.shift();
+    var before = Object.keys(audioPool).length;
+    primeWord(norm);
+    /* 이미 충분히 받아 두었으면 줄을 비운다 */
+    if(before >= PRIME_MAX){ primeQueue.length = 0; primeRunning = false; return; }
+    setTimeout(step, 90);
+  };
+  step();
+}
+
+/* 이미 재생 준비가 끝난(readyState 2 이상) 소리 찾기 */
+function readyAudio(norm){
+  var list = audioCandidates(norm, audioUrls[norm] || '');
+  for(var i=0;i<list.length;i++){
+    var a = audioPool[list[i].url];
+    if(!a || badAudio[list[i].url]) continue;
+    try{ if(a.error){ badAudio[list[i].url] = 1; continue; } }catch(e){}
+    if(a.readyState >= 2) return { el: a, kind: list[i].kind, url: list[i].url };
+  }
+  return null;
+}
+
+/* 사전 원어민 녹음 주소는 그 단어를 실제로 누를 때만 조회한다 (한 번 조회하면 계속 기억) */
+var dictAsked = {};
+function ensureDict(norm){
+  if(!norm || !isSingleWord(norm)) return;
+  if(Object.prototype.hasOwnProperty.call(audioUrls, norm)) return;
+  if(dictAsked[norm]) return;
+  dictAsked[norm] = 1;
+  lookupAudio(norm).then(function(url){
+    if(url) primeAudio(url);      /* 다음에 누를 때는 사전 녹음으로 바로 */
+  }, function(){});
+}
+
+/* 아이폰 사파리: 첫 터치에 조용한 소리를 한 번 재생해 오디오 재생을 열어 둡니다
+   (단어 소리와 섞이지 않도록 전용 요소를 씁니다) */
+var SILENT_WAV = 'data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+var audioWarmed = false;
+function warmAudioOnce(){
+  if(audioWarmed) return;
+  audioWarmed = true;
+  try{
+    var a = document.createElement('audio');
+    a.muted = true;
+    a.setAttribute('playsinline', '');
+    a.src = SILENT_WAV;
+    var pr = a.play();
+    var stop = function(){ try{ a.pause(); }catch(e){} try{ a.removeAttribute('src'); }catch(e2){} };
+    if(pr && typeof pr.then === 'function'){ pr.then(stop, stop); } else stop();
+  }catch(e){}
+}
+document.addEventListener('touchstart', warmAudioOnce, { passive: true });
+document.addEventListener('mousedown', warmAudioOnce);
+document.addEventListener('click', warmAudioOnce);
 
 /* --- 2순위: speechSynthesis --- */
 var synthOk = (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function');
@@ -899,47 +931,66 @@ function speakTTS(text, slow){
     toast('이 브라우저는 소리로 들려주기를 지원하지 않아요');
     return;
   }
-  var say = function(){
-    var v = pickVoice();
-    try{ window.speechSynthesis.cancel(); }catch(e){}
-    var u = new SpeechSynthesisUtterance(String(text));
-    u.lang = v ? String(v.lang || 'en-US').replace('_', '-') : 'en-US';
-    u.rate = slow ? 0.7 : 1.0;
-    u.pitch = 1;
-    u.volume = 1;
-    if(v) u.voice = v;
-    try{ window.speechSynthesis.speak(u); }catch(e){ toast('소리를 재생하지 못했어요'); }
-    logSay({ at: Date.now(), word: text, slow: !!slow, source: 'tts', voice: v ? (v.name + ' / ' + v.lang) : '(기본 음성)' });
-  };
-  if(voices.length){ say(); return; }
-  /* 사파리는 음성 목록을 늦게 불러옵니다 — 잠깐 기다렸다 읽어요 */
-  var tries = 0;
-  var timer = setInterval(function(){
-    loadVoices();
-    tries++;
-    if(voices.length || tries >= 6){ clearInterval(timer); say(); }
-  }, 120);
+  if(!voices.length) loadVoices();
+  var v = pickVoice();
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text));
+  u.lang = v ? String(v.lang || 'en-US').replace('_', '-') : 'en-US';
+  u.rate = slow ? 0.7 : 1.0;
+  u.pitch = 1;
+  u.volume = 1;
+  if(v) u.voice = v;
+  try{ window.speechSynthesis.speak(u); }catch(e){ toast('소리를 재생하지 못했어요'); }
+  logSay({ at: Date.now(), word: text, slow: !!slow, source: 'tts', voice: v ? (v.name + ' / ' + v.lang) : '(기본 음성)' });
 }
 
-/* 버튼이 부르는 듣기: 사전 녹음 → 없으면 고품질 성우 */
+/* 버튼이 부르는 듣기: 준비된 녹음은 누른 즉시, 아니면 기기 목소리로 즉시 읽고 파일은 뒤에서 받아 둠 */
 var sayToken = 0;
 function speak(text, rate){
   var word = String(text || '').trim();
   if(!word) return;
   var slow = (rate === 0.7);
   var token = ++sayToken;
-  try{ if(synthOk) window.speechSynthesis.cancel(); }catch(e){}
 
   var norm = normalizeWord(word);
   if(!norm || !isSingleWord(norm)){ speakTTS(word, slow); return; }
-  if(Object.prototype.hasOwnProperty.call(audioUrls, norm)){
-    playChain(audioCandidates(norm, audioUrls[norm] || ''), 0, slow, word, token);
-    return;
+
+  var hit = readyAudio(norm);
+  if(hit){
+    try{
+      var a = hit.el;
+      try{ if(synthOk) window.speechSynthesis.cancel(); }catch(e){}   /* 기기 목소리와 겹치지 않게 */
+      try{ a.pause(); }catch(e){}
+      try{ a.currentTime = 0; }catch(e){}
+      a.muted = false;
+      a.volume = 1;
+      a.playbackRate = slow ? 0.72 : 1.0;
+      try{ a.defaultPlaybackRate = a.playbackRate; }catch(e){}
+      try{ a.preservesPitch = true; a.webkitPreservesPitch = true; }catch(e){}
+      var pr = a.play();
+      if(pr && typeof pr.then === 'function'){
+        pr.then(function(){
+          if(token !== sayToken) return;
+          saveRoute(norm, hit.kind);
+          logSay({ at: Date.now(), word: word, slow: slow, rate: a.playbackRate, source: hit.kind, url: hit.url });
+        }, function(){
+          badAudio[hit.url] = 1;
+          if(token === sayToken) speakTTS(word, slow);   /* 준비된 소리가 막히면 그 자리에서 목소리로 */
+        });
+      } else {
+        saveRoute(norm, hit.kind);
+        logSay({ at: Date.now(), word: word, slow: slow, rate: a.playbackRate, source: hit.kind, url: hit.url });
+      }
+      primeWord(norm);
+      ensureDict(norm);
+      return;
+    }catch(e){ /* 아래 즉시 재생으로 넘어간다 */ }
   }
-  lookupAudio(norm).then(function(url){
-    if(token !== sayToken) return;
-    playChain(audioCandidates(norm, url || ''), 0, slow, word, token);
-  });
+
+  /* 아직 파일이 준비되지 않았어도, 누른 그 순간 바로 읽어 준다 */
+  speakTTS(word, slow);
+  primeWord(norm);
+  ensureDict(norm);
 }
 
 /* ------------------------- 4. 따라 읽기 (음성 인식) ------------------------- */
@@ -1215,6 +1266,9 @@ function renderWordList(){
   });
   html += '</div>';
   host.innerHTML = html;
+
+  /* 화면에 보이는 단어의 발음 파일을 미리 받아 둡니다 (보이는 순서대로) */
+  primeMany(list.map(function(w){ return w.word; }));
 }
 
 function renderQuickChips(){
@@ -1277,6 +1331,9 @@ function renderSetArea(){
     '</article>';
 
   host.innerHTML = html;
+
+  /* 이 세트의 단어 발음도 미리 받아 둡니다 */
+  primeMany(words);
 }
 
 function renderAll(){
@@ -1375,6 +1432,15 @@ function findActTarget(el){
   return null;
 }
 
+/* 듣기 버튼을 누른 즉시 버튼이 반짝여서 "들었어요"가 바로 보이게 */
+function flashSay(btn){
+  if(!btn || !btn.classList || !btn.classList.add) return;
+  btn.classList.remove('playing');
+  void btn.offsetWidth;
+  btn.classList.add('playing');
+  setTimeout(function(){ if(btn.classList) btn.classList.remove('playing'); }, 460);
+}
+
 document.addEventListener('click', function(e){
   var tabBtn = e.target.closest ? e.target.closest('[data-tab]') : null;
   if(tabBtn){
@@ -1393,6 +1459,7 @@ document.addEventListener('click', function(e){
   if(act === 'say'){
     var word = t.getAttribute('data-word') || '';
     var rate = t.getAttribute('data-rate') === '0.7' ? 0.7 : 1.0;
+    flashSay(t);
     speak(word, rate);
     return;
   }
