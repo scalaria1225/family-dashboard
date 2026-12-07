@@ -831,7 +831,6 @@ function warmAudioOnce(){
 }
 document.addEventListener('touchstart', warmAudioOnce, { passive: true });
 document.addEventListener('mousedown', warmAudioOnce);
-document.addEventListener('click', warmAudioOnce);
 
 /* --- 2순위: speechSynthesis --- */
 var synthOk = (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function');
