@@ -1306,7 +1306,7 @@ function setCard(key, opts){
   var token = ++cardToken;
   var paint = function(){
     if(token !== cardToken) return;
-    renderCard(); renderProgress(); renderList();
+    renderCard(); renderProgress(); renderList(); renderSummary(); renderGrad();
     primeCardAudio();
   };
   if(wasFlipped) setTimeout(paint, 250); else paint();
@@ -1586,6 +1586,8 @@ function setTab(name){
     var p = $('panel-' + n);
     if(p) p.hidden = (n !== name);
   });
+  if(name === 'grad') renderGrad();
+  else if(name === 'record'){ renderSummary(); renderList(); }
 }
 
 /* ------------------------- 13. 동작 ------------------------- */
