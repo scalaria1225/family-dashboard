@@ -263,9 +263,9 @@ button{font-family:inherit;}
   cursor:pointer;transition:background .15s ease,border-color .15s ease;
 }
 .pick-box:active{background:#FFF6E4;}
-.pick-box .pk-ico{font-size:23px;line-height:1;}
-.pick-box .pk-main{margin-top:6px;font-size:13.5px;font-weight:800;color:#8A6A44;}
-.pick-box .pk-sub{margin-top:2px;font-size:11.5px;font-weight:600;color:#A89273;}
+.pick-box .pk-ico{display:block;font-size:23px;line-height:1;}
+.pick-box .pk-main{display:block;margin-top:7px;font-size:13.5px;font-weight:800;color:#8A6A44;}
+.pick-box .pk-sub{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#A89273;}
 .picked-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
 .picked-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;}
 .picked-row .nm{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:#6B5947;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -929,7 +929,7 @@ let saving = false;
 
 function renderSubjectChips(){
   $("subjChips").innerHTML = SUBJECTS.filter(s => s.key !== "all").map(s =>
-    '<button class="subj-chip' + (pickedSubject === s.key ? " on" : "") + '" type="button" data-subj="' + s.key + '">' +
+    '<button class="subj-chip' + (pickedSubject === s.key ? " on" : "") + '" type="button" data-subj="' + s.key + '" aria-pressed="' + (pickedSubject === s.key) + '">' +
       '<span aria-hidden="true">' + s.emoji + '</span> ' + s.name + '</button>'
   ).join("");
 }
