@@ -330,6 +330,14 @@ a{color:inherit;text-decoration:none;}
 .empty-card .ico{font-size:34px;line-height:1;}
 .empty-card p{margin-top:8px;font-size:12.5px;font-weight:700;color:#8B7A66;line-height:1.6;}
 .foot{margin:16px 4px 0;font-size:10.5px;font-weight:600;color:#B4A186;line-height:1.6;letter-spacing:-.1px;}
+.reset-area{margin:14px 0 2px;text-align:center;}
+.reset-btn{
+  display:inline-block;padding:5px 11px;border-radius:99px;cursor:pointer;
+  border:1px dashed #EADCC6;background:transparent;
+  font-size:10px;font-weight:700;color:#C2B199;letter-spacing:-.1px;
+  opacity:.8;transition:opacity .15s ease,background .15s ease;
+}
+.reset-btn:active{opacity:1;background:#FFFAF2;}
 
 /* ---------- 토스트 · 효과 ---------- */
 .toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;
@@ -465,6 +473,10 @@ a{color:inherit;text-decoration:none;}
   </details>
 
   <p class="foot">우리 가족만 보는 페이지예요. 검색에는 나오지 않아요. · 별 기록은 이 기기에도 저장되고, 가족 폰과 실시간으로 함께 맞춰져요.</p>
+
+  <div class="reset-area">
+    <button class="reset-btn" id="btn-reset" type="button">🔄 별 기록 초기화</button>
+  </div>
 </main>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -609,7 +621,7 @@ function loadStars(){
       if(!words[key].word) words[key].word = String(r.word||k);
     });
   }
-  starDb = { v:1, words:words, _rev: typeof parsed._rev === 'string' ? parsed._rev : '', _up: Number(parsed._up)||0 };
+  starDb = { v:1, words:words, _rev: typeof parsed._rev === 'string' ? parsed._rev : '', _up: Number(parsed._up)||0, _resetAt: Number(parsed._resetAt)||0 };
 }
 
 function saveStars(){
@@ -1699,6 +1711,49 @@ $('btn-sound').addEventListener('click', function(){
   if(soundOn) playDing();
 });
 
+/* 별 기록 초기화 (페이지 맨 아래, 확인 창을 거쳐 실행) */
+function resetAllStars(){
+  stopMic(true);
+  micFeedback('', '');
+  var now = Date.now();
+  Object.keys(starDb.words || {}).forEach(function(k){
+    var r = starDb.words[k];
+    if(!r) return;
+    r.stars = 0;
+    r.day = '';
+    r.lastDate = '';
+    r.streak = 0;
+    r.graduated = false;
+    r.graduatedAt = '';
+    r.active = false;
+    r._up = now;              /* 다른 기기에서도 초기화가 이기도록 최신 시각으로 */
+  });
+  starDb._resetAt = now;      /* 이 시각보다 오래된 기록은 다시 살아나지 않게 */
+  view.current = null;
+  view.phase = 'read';
+  view.quiz = null;
+  view.award = null;
+  view.falling = false;
+  view.tries = 0;
+  view.heard = 0;
+  view.streakNow = 0;
+  mic.applies = 0;
+  if($('btn-pass')) $('btn-pass').classList.remove('hot');
+  saveStars();
+  if(ensureRecords()) saveStars();
+  ensureCurrent();
+  renderAll();
+  if(window.starSync){
+    try { starSync.dirty = true; starSync.pushNow(); } catch(e){}
+  }
+  toast('별 기록을 초기화했어요');
+}
+
+if($('btn-reset')) $('btn-reset').addEventListener('click', function(){
+  if(!window.confirm('지금까지 모은 별과 연속 기록을 모두 0으로 초기화할까요?')) return;
+  resetAllStars();
+});
+
 /* ------------------------- 12. 동기화 ------------------------- */
 var starSync = null, wordsSync = null;
 
@@ -1753,6 +1808,10 @@ function applyRemoteStars(data){
     incoming[key] = r;
   });
 
+  /* 다른 기기에서 초기화한 시각도 함께 받아 둔다 */
+  if(Number(data._resetAt) > Number(starDb._resetAt || 0)) starDb._resetAt = Number(data._resetAt);
+  var resetAt = Number(starDb._resetAt || 0);
+
   var local = starDb.words || {};
   var merged = {}, keys = {}, pushBack = false;
   Object.keys(local).forEach(function(k){ keys[k] = 1; });
@@ -1763,6 +1822,17 @@ function applyRemoteStars(data){
     if(a && b) pick = (Number(a._up)||0) > (Number(b._up)||0) ? a : b;
     else pick = a || b;
     merged[k] = normRec(pick);
+    /* 초기화보다 오래된 기록은 0으로 되돌린다 */
+    if(resetAt && (Number(merged[k]._up)||0) < resetAt){
+      merged[k].stars = 0;
+      merged[k].day = '';
+      merged[k].lastDate = '';
+      merged[k].streak = 0;
+      merged[k].graduated = false;
+      merged[k].graduatedAt = null;
+      merged[k].active = false;
+      merged[k]._up = resetAt;
+    }
     if(!b || recComparable(merged[k]) !== recComparable(b)) pushBack = true;
     if(a && b && recComparable(a) !== recComparable(b)) pushBack = true;
   });
