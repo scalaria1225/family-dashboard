@@ -1822,8 +1822,8 @@ function applyRemoteStars(data){
     if(a && b) pick = (Number(a._up)||0) > (Number(b._up)||0) ? a : b;
     else pick = a || b;
     merged[k] = normRec(pick);
-    /* 초기화보다 오래된 기록은 0으로 되돌린다 */
-    if(resetAt && (Number(merged[k]._up)||0) < resetAt){
+    /* 이 기기에 없던 예전 기록이 되살아나지 않게 (초기화 시각보다 오래된 것만) */
+    if(!a && resetAt && (Number(merged[k]._up)||0) < resetAt){
       merged[k].stars = 0;
       merged[k].day = '';
       merged[k].lastDate = '';
