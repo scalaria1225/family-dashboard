@@ -672,7 +672,7 @@ function syncQuizBanner(){
 function renderGrid(){
   syncQuizBanner();
   const grid = $("grid");
-  const match = key => key === "all" || key === current;
+  const match = subject => current === "all" || subject === current;
 
   const mine = custom.items
     .filter(it => match(it.subject))
