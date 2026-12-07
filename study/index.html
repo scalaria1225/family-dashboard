@@ -59,6 +59,14 @@ button{font-family:inherit;}
 .back:active{transform:scale(.96);}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;}
 .brand h1{font-size:17px;font-weight:800;letter-spacing:-.4px;color:var(--ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.back-s{display:none;}
+@media (max-width:430px){
+  .back{padding:8px 10px;font-size:12.5px;}
+  .back-l{display:none;}
+  .back-s{display:inline;}
+  .brand h1{font-size:15px;}
+  .sync-badge{font-size:9.5px;padding:2px 6px;}
+}
 
 .sync-badge{
   display:inline-block;padding:2px 8px;border-radius:999px;
@@ -322,7 +330,7 @@ button{font-family:inherit;}
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="back" href="../"><span aria-hidden="true">←</span> 메인 대시보드</a>
+    <a class="back" href="../"><span aria-hidden="true">←</span> <span class="back-l">메인 대시보드</span><span class="back-s">메인</span></a>
     <div class="brand">
       <h1><span aria-hidden="true">📚</span> 예현 스터디</h1>
       <span class="sync-badge" id="sync-badge" data-state="connecting" title="가족 클라우드에 연결하는 중">🟡 연결 중…</span>
