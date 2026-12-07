@@ -100,17 +100,16 @@ a{color:inherit;}
   padding:calc(12px + env(safe-area-inset-top)) 14px 8px;
 }
 .topbar-inner{
-  max-width:900px;margin:0 auto;
-  /* 왼쪽 여백칸·가운데 제목·오른쪽 버튼칸 — 제목이 화면 정중앙에 오도록 3칸 */
-  display:grid;grid-template-columns:40px minmax(0,1fr) 40px;
-  align-items:start;gap:10px;
+  max-width:900px;margin:0 auto;position:relative;
+  text-align:center;
 }
-.topbar-side{display:block;width:40px;height:1px;}
-.brand{min-width:0;text-align:center;}
+/* 설정 버튼은 오른쪽 위에 띄워 두고, 문구·아래 줄은 화면 폭 전체에서 가운데 정렬 */
+.topbar-actions{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px;}
+.brand{min-width:0;}
 /* 상단 문구: Keep going! We are growing */
 .brand .motto{
   font-family:"Fredoka","Nunito","Quicksand",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  font-size:clamp(17px,3.4vw,23px);
+  font-size:clamp(14.5px,4.4vw,23px);
   font-weight:600;
   line-height:1.24;
   letter-spacing:.15px;
@@ -141,7 +140,7 @@ a{color:inherit;}
 .sync-badge[data-state="connecting"]{color:#8A7440;background:#FDF6E3;border-color:#F2E4BE;}
 .sync-badge[data-state="offline"],
 .sync-badge[data-state="error"]{color:#94663F;background:#FBF1E2;border-color:#F0DCC0;}
-.topbar-actions{flex:0 0 auto;display:flex;align-items:center;gap:8px;}
+.topbar-actions{flex:0 0 auto;display:flex;align-items:center;gap:8px;position:absolute;right:0;top:0;}
 .icon-btn{
   flex:0 0 auto;
   width:40px;height:40px;border-radius:14px;padding:0;
@@ -786,7 +785,6 @@ a{color:inherit;}
 <canvas id="snow" aria-hidden="true"></canvas>
 <header class="topbar">
   <div class="topbar-inner">
-    <span class="topbar-side" aria-hidden="true"></span>
     <div class="brand">
       <h1 class="motto"><span class="motto-a">Keep going!</span> <span class="motto-b">We are growing</span></h1>
       <p class="dateline"><span id="dateline">오늘</span><span class="sync-badge" id="sync-badge" data-state="connecting" title="가족 클라우드에 연결하는 중">🟡 연결 중…</span></p>
