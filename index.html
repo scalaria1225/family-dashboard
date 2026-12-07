@@ -14,6 +14,10 @@
 <title>🏡 우리 가족 학습관리</title>
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261203">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261203">
+<!-- 상단 문구용 둥글고 도톰한 영문 폰트 (오프라인일 때는 ui-rounded·시스템 둥근 산세리프로 대체) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
 /* =========================================================
    우리 가족 학습관리 대시보드 — 예현·예서 먼저
@@ -95,15 +99,35 @@ a{color:inherit;}
 }
 .topbar-inner{
   max-width:900px;margin:0 auto;
-  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  /* 왼쪽 여백칸·가운데 제목·오른쪽 버튼칸 — 제목이 화면 정중앙에 오도록 3칸 */
+  display:grid;grid-template-columns:40px minmax(0,1fr) 40px;
+  align-items:start;gap:10px;
 }
-.brand h1{
-  font-size:19px;font-weight:800;letter-spacing:-.4px;color:var(--ink-strong);word-break:keep-all;
+.topbar-side{display:block;width:40px;height:1px;}
+.brand{min-width:0;text-align:center;}
+/* 상단 문구: Keep going! We are growing */
+.brand .motto{
+  font-family:"Fredoka","Nunito","Quicksand",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:clamp(17px,3.4vw,23px);
+  font-weight:600;
+  line-height:1.24;
+  letter-spacing:.15px;
+  color:var(--ink-strong);
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .42em;
+  text-wrap:balance;
+  word-break:keep-all;
 }
-.brand h1 span{margin-right:4px;}
+.brand .motto .motto-a{
+  font-weight:700;color:#2C4650;
+  text-shadow:0 1px 0 rgba(255,255,255,.95), 0 3px 12px rgba(255,255,255,.55);
+}
+.brand .motto .motto-b{
+  font-weight:600;color:#5A7A88;
+  text-shadow:0 1px 0 rgba(255,255,255,.9), 0 3px 12px rgba(255,255,255,.5);
+}
 .dateline{
-  margin-top:2px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:-.1px;
-  display:flex;align-items:center;flex-wrap:wrap;gap:5px;
+  margin-top:3px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:-.1px;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;
 }
 /* 가족 실시간 동기화 상태 */
 .sync-badge{
@@ -127,7 +151,7 @@ a{color:inherit;}
   cursor:pointer;transition:transform .12s ease;
 }
 .icon-btn:active{transform:scale(.94);}
-@media (max-width:470px){ .brand h1{font-size:17px;} }
+@media (max-width:470px){ .brand .motto{letter-spacing:0;} }
 
 /* ---------- 레이아웃 ---------- */
 .wrap{max-width:900px;margin:0 auto;padding:6px 14px 30px;}
@@ -746,7 +770,6 @@ a{color:inherit;}
 
 @media (min-width:760px){
   body{font-size:15.5px;}
-  .brand h1{font-size:21px;}
   .wrap{padding:8px 20px 40px;}
   .task-text{font-size:14px;}
 }
@@ -761,8 +784,9 @@ a{color:inherit;}
 <canvas id="snow" aria-hidden="true"></canvas>
 <header class="topbar">
   <div class="topbar-inner">
+    <span class="topbar-side" aria-hidden="true"></span>
     <div class="brand">
-      <h1><span aria-hidden="true">🏡</span> 우리 가족 학습관리</h1>
+      <h1 class="motto"><span class="motto-a">Keep going!</span> <span class="motto-b">We are growing</span></h1>
       <p class="dateline"><span id="dateline">오늘</span><span class="sync-badge" id="sync-badge" data-state="connecting" title="가족 클라우드에 연결하는 중">🟡 연결 중…</span></p>
     </div>
     <div class="topbar-actions">
