@@ -2239,7 +2239,7 @@ document.addEventListener('keydown', function (e) {
 
 /* ------------------------- 눈 내리는 효과 (바탕) ------------------------- */
 /* 함박눈이라기보다 잔 눈이 촘촘히 쏟아지듯, 작은 눈송이가 천천히 좌우로 흩날리며 내립니다.
-   - 지름 1.5~6.8px(CSS px) · 투명도 0.28~0.80 · 초당 9~36px — 멀리 있는 작은 눈과 가까이 있는 큰 눈을 섞어 깊이를 줍니다
+   - 지름 1.7~6.8px(CSS px) · 투명도 0.30~0.86 · 초당 9~36px — 멀리 있는 작은 눈과 가까이 있는 큰 눈을 섞어 깊이를 줍니다
    - 눈송이 수는 화면 폭 기준 모바일 235 · 태블릿 330 · 데스크톱 450개 (예전 95·135·180의 약 2.5배)
    - 캔버스는 카드 뒤(z-index:-1)에 있고 pointer-events:none 이라 터치를 가로막지 않습니다.
    - 눈송이는 32px 스프라이트 한 장을 복사만 해서, 개수가 늘어도 프레임 비용이 작습니다(모바일 배터리 고려).
@@ -2280,12 +2280,12 @@ document.addEventListener('keydown', function (e) {
   function makeFlake(anywhere) {
     /* 다섯 개 중 하나꼴로 '가까이 있는' 큰 눈송이 — 작은 눈과 섞여 깊이가 생깁니다 */
     var near = Math.random() < 0.2;
-    var size = near ? (4.0 + Math.random() * 2.8) : (1.5 + Math.random() * 2.2);
+    var size = near ? (4.0 + Math.random() * 2.8) : (1.7 + Math.random() * 2.2);
     return {
       x: Math.random() * (W || window.innerWidth),
       y: anywhere ? Math.random() * (H || window.innerHeight) : -4 - Math.random() * 12,
       r: size / 2,                                     /* 그리기용 반지름 */
-      a: (near ? 0.26 : 0.34) + Math.random() * 0.44,  /* 은은하지만 촘촘히 보이는 투명도 */
+      a: (near ? 0.30 : 0.40) + Math.random() * 0.46,  /* 은은하지만 촘촘히 보이는 투명도 */
       vy: (near ? 15 : 9) + Math.random() * (near ? 21 : 15),  /* 큰 눈은 조금 더 빠르게 */
       sway: 4 + Math.random() * 15,                    /* 좌우로 흩날리는 폭 */
       phase: Math.random() * Math.PI * 2,
