@@ -72,10 +72,19 @@
     /* ---------- 원격 상태 반영 ---------- */
     function applyRemote(data) {
       if (!data || typeof data !== 'object') return;
+      var remoteRev = revOf(data);
       sync.applying = true;
       try { applyState(data); } catch (e) { sync.lastError = String(e && e.message || e); }
       sync.applying = false;
       sync.lastSyncAt = new Date();
+      /* 받아들인 뒤 이 기기에서 상태가 한 번 더 바뀌었으면(예: 날짜가 바뀌어 오늘 할 일 체크를 새로 시작)
+         그 결과를 서버에도 올립니다. 그러지 않으면 서버에는 어제 날짜가 남아, 화면을 열 때마다
+         원격 상태를 다시 받아 체크가 풀리는 일이 반복됩니다. */
+      var localRev = revOf(getState());
+      if (localRev && localRev !== remoteRev && !sync.pushing) {
+        sync.dirty = true;
+        schedulePush();
+      }
       if (sync.status === 'connecting') setStatus(sync.wsJoined ? 'live' : 'connecting');
     }
 
