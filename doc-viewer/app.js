@@ -48,6 +48,7 @@ const state = {
   dragDepth: 0,
   lastFile: null,
   restoring: false,
+  loadToken: 0,
 };
 
 /* ── 글자 크기 ─────────────────────────────── */
@@ -125,9 +126,42 @@ function openPicker() {
   els.picker.click();
 }
 
+/* ── 첫 페이지로 돌아가기 ─────────────────── */
+function goHome() {
+  // 진행 중인 열기 작업이 있으면 그 결과는 버린다
+  state.loadToken += 1;
+  state.busy = false;
+  state.restoring = false;
+
+  resetStage();
+  state.hasDoc = false;
+  state.lastFile = null;
+  state.wideTable = false;
+  state.baseMeta = '';
+
+  els.docMeta.textContent = '';
+  els.fileName.textContent = '문서';
+  els.barFile.hidden = true;
+  els.errorCard.hidden = true;
+  els.viewer.hidden = true;
+  els.landing.hidden = false;
+  els.toolsScale.hidden = true;
+  els.sheetTabs.hidden = true;
+  els.pdfBar.hidden = true;
+  els.dropHint.hidden = true;
+  els.loading.hidden = true;
+  document.title = '문서 뷰어 — HWP · 엑셀 · PDF';
+
+  document.body.classList.remove('viewing', 'failed', 'loading', 'dragging', 'fmt-hwp', 'fmt-sheet', 'fmt-pdf');
+  document.body.classList.add('home');
+  window.scrollTo(0, 0);
+  syncBarHeight();
+}
+
 function wireInput() {
   $('btnOpen').addEventListener('click', openPicker);
   $('btnNew').addEventListener('click', openPicker);
+  $('btnHome').addEventListener('click', goHome);
   $('btnRetry').addEventListener('click', openPicker);
   $('fsDown').addEventListener('click', () => stepScale(-1));
   $('fsUp').addEventListener('click', () => stepScale(1));
@@ -267,6 +301,7 @@ async function handleFile(file) {
   const ext = (name.split('.').pop() || '').toLowerCase();
   state.busy = true;
   const keepDoc = state.hasDoc;
+  const token = ++state.loadToken;
 
   try {
     if (KNOWN_UNSUPPORTED.indexOf(ext) !== -1) {
@@ -284,6 +319,7 @@ async function handleFile(file) {
     await nextPaint();
 
     const bytes = new Uint8Array(await file.arrayBuffer());
+    if (token !== state.loadToken) return;   // 그새 첫 페이지로 돌아갔으면 그만둔다
     const sig = sniff(bytes);
     const order = orderFor(sig, ext);
 
@@ -300,25 +336,31 @@ async function handleFile(file) {
       if (kind === 'hwp') els.paper.hidden = false;
       else if (kind === 'sheet') els.sheet.hidden = false;
       else els.pdf.hidden = false;
+      const report = (text) => { if (token === state.loadToken) setLoading(text); };
       try {
         let view;
         if (kind === 'hwp') {
           view = await mountHwp({
-            bytes, file, paper: els.paper, scale: state.scale, report: setLoading,
+            bytes, file, paper: els.paper, scale: state.scale, report,
           });
         } else if (kind === 'sheet') {
           view = await mountSheet({
             bytes, file, body: els.sheetBody, tabs: els.sheetTabs,
-            scroll: els.sheetScroll, scale: state.scale, report: setLoading,
+            scroll: els.sheetScroll, scale: state.scale, report,
           });
         } else {
           view = await mountPdf({
             bytes: bytes.slice(), pagesEl: els.pdfPages, scrollEl: els.pdfScroll,
-            report: setLoading,
+            report,
             onPages: () => syncPdfBar(),
           });
         }
         if (!view) throw new Error('문서를 열지 못했어요.');
+        if (token !== state.loadToken) {
+          try { if (view.destroy) view.destroy(); } catch (e) { /* 무시 */ }
+          resetStage();
+          return;
+        }
 
         state.view = view;
         state.hasDoc = true;
@@ -342,12 +384,14 @@ async function handleFile(file) {
         return;
       } catch (e) {
         lastErr = e;
+        if (token !== state.loadToken) return;
         resetStage();
         await nextPaint();
       }
     }
     throw lastErr || new Error('문서를 열지 못했어요.');
   } catch (err) {
+    if (token !== state.loadToken) return;
     const msg = friendlyError(err, name);
     hideLoading();
     if (keepDoc && state.lastFile && !state.restoring) {
@@ -360,8 +404,10 @@ async function handleFile(file) {
     }
     showError(msg);
   } finally {
-    hideLoading();
-    state.busy = false;
+    if (token === state.loadToken) {
+      hideLoading();
+      state.busy = false;
+    }
   }
 }
 
