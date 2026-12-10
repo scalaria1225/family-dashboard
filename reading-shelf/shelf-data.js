@@ -394,7 +394,7 @@
        ② 가족 공용 캐시에 있는 ISBN                          → 즉시
        ③ 처음 보는 ISBN  → 알라딘 상품 페이지(HTML 모드)·Open Library·Google Books 를
           동시에 던지고, 쓸 만한 결과가 도착하는 즉시 반환. 1.6초가 지나도
-          확정 결과가 없으면 allorigins 경로를 하나 더 붙입니다.
+          확정 결과가 없으면 알라딘 모바일 주소와 allorigins 경로를 더 붙입니다.
      */
   var LOOKUP_BUDGET = 5200;           /* 전체 최대 대기 (ms) */
   var ESCALATE_AT = 1600;             /* 1차 경로가 늦을 때 보조 경로를 붙이는 시점 */
