@@ -175,7 +175,13 @@ export async function mount({ bytes, pagesEl, scrollEl, report, onPages }) {
     });
   }
 
+  let navLock = 0;
+  function lockNav(ms) {
+    navLock = Date.now() + (ms || 800);
+  }
+
   function updateCurrent() {
+    if (Date.now() < navLock) return;
     // 지금 화면 맨 위에 걸쳐 있는 쪽을 '보고 있는 쪽'으로 센다
     const top = 72;
     let best = state.current;
@@ -197,9 +203,11 @@ export async function mount({ bytes, pagesEl, scrollEl, report, onPages }) {
     const el = pageEls[idx];
     if (!el) return;
     const y = el.getBoundingClientRect().top + window.scrollY - 66;
+    lockNav(850);
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     state.current = idx + 1;
     onPages(state.current, total);
+    setTimeout(() => { updateCurrent(); }, 900);
   }
 
   const onScroll = () => scheduleRender();
@@ -268,6 +276,7 @@ export async function mount({ bytes, pagesEl, scrollEl, report, onPages }) {
     if (Math.abs(next - state.zoom) < 0.001) return;
     state.zoom = next;
     const keep = state.current;
+    lockNav(750);
     layout();
     const el = pageEls[keep - 1];
     if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 66));
