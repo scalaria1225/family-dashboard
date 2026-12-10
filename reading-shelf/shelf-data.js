@@ -396,7 +396,7 @@
           동시에 던지고, 쓸 만한 결과가 도착하는 즉시 반환. 1.6초가 지나도
           확정 결과가 없으면 allorigins 경로를 하나 더 붙입니다.
      */
-  var LOOKUP_BUDGET = 4200;           /* 전체 최대 대기 (ms) */
+  var LOOKUP_BUDGET = 5200;           /* 전체 최대 대기 (ms) */
   var ESCALATE_AT = 1600;             /* 1차 경로가 늦을 때 보조 경로를 붙이는 시점 */
   var GRACE_MS = 700;                 /* 필드는 찼지만 책 분류가 어긋날 때의 여유 */
   var PARTIAL_GRACE_MS = 600;         /* 제목·지은이만 있고 쪽수가 비었을 때의 여유 */
@@ -533,7 +533,20 @@
      6~8배 빠릅니다 (렌더링을 건너뛰고 원문만 받아옴). */
   function lookupAladinProduct(isbn) {
     var target = 'https://www.aladin.co.kr/shop/wproduct.aspx?ISBN=' + encodeURIComponent(isbn);
-    return fetchWithTimeout('https://r.jina.ai/' + target, 3200, {
+    return fetchWithTimeout('https://r.jina.ai/' + target, 5000, {
+      headers: { 'x-respond-with': 'html' }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (html) {
+      return bookFromAladinHtml(html, isbn);
+    });
+  }
+
+  /* 같은 알라딘 상품을 모바일 주소로 한 번 더 (1차가 늦을 때의 보조 경로) */
+  function lookupAladinAlt(isbn) {
+    var target = 'https://www.aladin.co.kr/m/mproduct.aspx?ISBN=' + encodeURIComponent(isbn);
+    return fetchWithTimeout('https://r.jina.ai/' + target, 3600, {
       headers: { 'x-respond-with': 'html' }
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -546,7 +559,7 @@
   /* allorigins 가 살아 있을 때의 보조 경로 (알라딘 원문 HTML 그대로) */
   function lookupAladinRaw(isbn) {
     var target = 'https://www.aladin.co.kr/shop/wproduct.aspx?ISBN=' + encodeURIComponent(isbn);
-    return fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(target), 2200)
+    return fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(target), 3000)
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.text();
@@ -757,7 +770,8 @@
 
       timers.push(setTimeout(function () {
         if (done || isComplete(best, korean)) return;
-        run(lookupAladinRaw);       /* 보조 프록시 */
+        run(lookupAladinAlt);       /* 늦을 때: 모바일 주소로 한 번 더 */
+        run(lookupAladinRaw);       /* 늦을 때: 다른 프록시 경로 */
       }, ESCALATE_AT));
 
       timers.push(setTimeout(function () { settle(best); }, LOOKUP_BUDGET));
