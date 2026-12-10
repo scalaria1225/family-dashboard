@@ -515,7 +515,8 @@
       author: author,
       publisher: publisher,
       pages: pages,
-      cover: cover
+      cover: cover,
+      src: 'aladin'
     };
   }
 
@@ -563,7 +564,8 @@
           author: (v.authors || []).join(', '),
           publisher: v.publisher || '',
           pages: Number(v.pageCount) || null,
-          cover: cover
+          cover: cover,
+          src: 'google'
         };
       });
   }
@@ -583,7 +585,8 @@
           language: looksKorean(d.title) ? 'ko' : 'en',
           author: author, publisher: publisher,
           pages: d.number_of_pages || null,
-          cover: cover
+          cover: cover,
+          src: 'openlibrary'
         };
       });
   }
@@ -700,6 +703,9 @@
         if (done || !book || !book.title) return;
         if (scoreBook(book, korean) > scoreBook(best, korean)) best = book;
         if (!best) return;
+        /* 구글 북스는 국내서 서지가 엉망일 때가 있어(제목이 영문으로 나옴)
+           먼저 왔다고 바로 쓰지 않고, 알라딘·Open Library 결과를 기다립니다. */
+        if (book.src === 'google' && !(korean && looksKorean(book.title))) return;
         if (isComplete(best, korean)) { settle(best); return; }
         /* 필드는 다 찼는데 제목이 한글이 아닌 경우: 잠깐만 더 기다렸다가 씁니다 */
         if (!graceTimer && best.pages && (best.author || best.publisher)) {
@@ -738,10 +744,20 @@
 
     var cached = bookCache[isbn];
     if (cached && cached.title) {
-      /* 쪽수가 비어 있는 옛 캐시는 조용히 한 번 더 확인 (화면은 기다리지 않음) */
-      if (!cached.pages && !(Date.now() - Number(cached.tryAt || 0) < RETRY_AFTER)) {
+      var stale = !cached.pages || (isKoreanIsbn(isbn) && !looksKorean(cached.title));
+      if (stale && !(Date.now() - Number(cached.tryAt || 0) < RETRY_AFTER)) {
         cached.tryAt = Date.now();
-        networkLookup(isbn);
+        saveLocal();
+        if (!cached.pages) {
+          /* 쪽수가 비어 있는 옛 캐시는 조용히 한 번 더 확인 (화면은 기다리지 않음) */
+          networkLookup(isbn);
+          return Promise.resolve(cached);
+        }
+        /* 한글책인데 영문 서지로 캐시된 경우(구글 북스 등)는 새 결과를 기다렸다가 씁니다 */
+        return networkLookup(isbn).then(function (found) {
+          if (!found) return cached;
+          return rememberBook(isbn, found) || found;
+        });
       }
       return Promise.resolve(cached);
     }
