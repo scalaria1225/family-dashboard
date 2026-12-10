@@ -399,6 +399,7 @@
   var LOOKUP_BUDGET = 4200;           /* 전체 최대 대기 (ms) */
   var ESCALATE_AT = 1600;             /* 1차 경로가 늦을 때 보조 경로를 붙이는 시점 */
   var GRACE_MS = 700;                 /* 필드는 찼지만 책 분류가 어긋날 때의 여유 */
+  var PARTIAL_GRACE_MS = 600;         /* 제목·지은이만 있고 쪽수가 비었을 때의 여유 */
   var RETRY_AFTER = 6 * 3600 * 1000;  /* 쪽수 없이 캐시된 책을 다시 확인하는 간격 */
   var LANG_RETRY_AFTER = 10 * 60 * 1000;  /* 한글책인데 영문으로 캐시된 책 재확인 간격 */
 
@@ -468,6 +469,8 @@
       if (m) title = decodeEntities(m[1]).split('|')[0].replace(/\s*:\s*알라딘$/, '').trim();
     }
     if (!title) return null;
+    title = title.replace(/^\s*\[(?:e-?book|전자책|오디오북)\]\s*/i, '').trim();
+    if (!title) return null;
 
     var info = '';
     m = html.match(/conts_info_list1[\s\S]{0,2000}?<\/ul>/);
@@ -497,6 +500,11 @@
       var t = stripTags(lis[i]);
       var pm = t.match(/([0-9][0-9,]{0,5})\s*쪽/);
       if (pm) { pages = Number(pm[1].replace(/,/g, '')) || null; break; }
+    }
+    if (!pages) {
+      /* 전자책 페이지: "종이책 페이지수 : 216쪽" */
+      m = html.match(/종이책\s*페이지수\s*:\s*([0-9][0-9,]{0,5})\s*쪽/);
+      if (m) pages = Number(m[1].replace(/,/g, '')) || null;
     }
 
     var cover = '';
@@ -716,10 +724,14 @@
            (예: 1984 → "World Literature Collection 77"), 알라딘이 이미
            실패한 경우에만 대신 씁니다. */
         if (korean && !aladinDead && book.src !== 'aladin') return;
+        if (book !== best) return;
         if (isComplete(best, korean)) { settle(best); return; }
-        /* 필드는 다 찼지만 제목이 한글이 아닐 때: 잠깐만 더 기다렸다가 씁니다 */
-        if (!graceTimer && best.pages && (best.author || best.publisher) && best === book) {
-          graceTimer = setTimeout(function () { settle(best); }, GRACE_MS);
+        /* 지은이·출판사도 없으면 아직 쓸 게 없습니다 */
+        if (!best.pages && !(best.author || best.publisher)) return;
+        /* 필드는 다 찼는데 제목/쪽수가 모자랄 때: 잠깐만 더 기다렸다가 씁니다.
+           (알라딘이 이미 답한 한글책은 다른 경로가 이길 수 없으므로 더 짧게) */
+        if (!graceTimer) {
+          graceTimer = setTimeout(function () { settle(best); }, best.pages ? GRACE_MS : PARTIAL_GRACE_MS);
         }
       }
 
