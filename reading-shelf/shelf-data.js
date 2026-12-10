@@ -418,7 +418,19 @@
     return s;
   }
 
-  function looksKorean(title) { return /[\uAC00-\uD7A3]/.test(title || ''); }
+  /* 제목에 한글이 섞여 있는지 ("Charlotte's Web (미국판)" 같은 제목은 영어책으로 봅니다) */
+  function looksKorean(title) {
+    var s = String(title || '');
+    var hangul = (s.match(/[\uAC00-\uD7A3]/g) || []).length;
+    if (!hangul) return false;
+    var letters = (s.match(/[0-9A-Za-z\uAC00-\uD7A3]/g) || []).length || 1;
+    return hangul / letters >= 0.4;
+  }
+
+  function guessLanguage(isbn, title) {
+    if (isKoreanIsbn(isbn)) return 'ko';
+    return looksKorean(title) ? 'ko' : 'en';
+  }
 
   /* 오래된 아이폰 사파리에서도 중단(abort)되는 타임아웃 fetch */
   function fetchWithTimeout(url, ms, init) {
@@ -520,7 +532,7 @@
     return {
       isbn: isbn,
       title: title,
-      language: (isKoreanIsbn(isbn) || looksKorean(title)) ? 'ko' : 'en',
+      language: guessLanguage(isbn, title),
       author: author,
       publisher: publisher,
       pages: pages,
@@ -582,7 +594,7 @@
         return {
           isbn: isbn,
           title: decodeEntities(v.title + (v.subtitle ? ' ' + v.subtitle : '')),
-          language: looksKorean(v.title) ? 'ko' : 'en',
+          language: guessLanguage(isbn, v.title),
           author: (v.authors || []).join(', '),
           publisher: v.publisher || '',
           pages: Number(v.pageCount) || null,
@@ -604,7 +616,7 @@
         var cover = (d.cover && (d.cover.large || d.cover.medium || d.cover.small)) || '';
         return {
           isbn: isbn, title: d.title,
-          language: looksKorean(d.title) ? 'ko' : 'en',
+          language: guessLanguage(isbn, d.title),
           author: author, publisher: publisher,
           pages: d.number_of_pages || null,
           cover: cover,
@@ -683,7 +695,7 @@
     var merged = {
       isbn: isbn,
       title: book.title || prev.title || '',
-      language: book.language || prev.language || (looksKorean(book.title) ? 'ko' : 'en'),
+      language: book.language || prev.language || guessLanguage(isbn, book.title),
       author: book.author || prev.author || '',
       publisher: book.publisher || prev.publisher || '',
       pages: book.pages || prev.pages || null,
@@ -790,7 +802,7 @@
     var cached = bookCache[isbn];
     if (cached && cached.title) {
       var missingPages = !cached.pages;
-      var wrongLang = isKoreanIsbn(isbn) && cached.language !== 'ko' && !looksKorean(cached.title);
+      var wrongLang = !!cached.language && cached.language !== guessLanguage(isbn, cached.title);
       var waited = Date.now() - Number(cached.tryAt || 0);
       if ((missingPages && waited > RETRY_AFTER) || (wrongLang && waited > LANG_RETRY_AFTER)) {
         cached.tryAt = Date.now();
