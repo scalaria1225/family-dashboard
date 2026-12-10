@@ -38,6 +38,39 @@
 
   var originalFetch = window.fetch ? window.fetch.bind(window) : null;
 
+  /* ---------- 오래된 아이폰 사파리 보완 ----------
+     client.js 가 쓰는 최신 API 가 없는 브라우저에서도 저장·조회가 되도록. */
+  (function () {
+    try {
+      if (window.crypto && !window.crypto.randomUUID) {
+        window.crypto.randomUUID = function () {
+          var b = new Uint8Array(16);
+          window.crypto.getRandomValues(b);
+          b[6] = (b[6] & 0x0f) | 0x40;
+          b[8] = (b[8] & 0x3f) | 0x80;
+          var h = [].map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+          return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+        };
+      }
+    } catch (e) {}
+    try {
+      if (!Array.prototype.at) {
+        Array.prototype.at = function (n) {
+          n = Math.trunc(n) || 0;
+          if (n < 0) n += this.length;
+          return this[n];
+        };
+      }
+    } catch (e) {}
+    try {
+      if (!String.prototype.replaceAll) {
+        String.prototype.replaceAll = function (search, rep) {
+          return this.split(search).join(rep);
+        };
+      }
+    } catch (e) {}
+  })();
+
   var records = {};        /* id -> record */
   var bookCache = {};      /* isbn -> book info */
   var booted = false;
