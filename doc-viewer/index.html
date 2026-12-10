@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261211-docfix1">
 </head>
 <body class="home">
 
@@ -26,10 +26,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 11.4 12 4.3l8.4 7.1"/><path d="M6.1 9.6V19a1.2 1.2 0 0 0 1.2 1.2h9.4A1.2 1.2 0 0 0 17.9 19V9.6"/><path d="M9.9 20.2v-5h4.2v5"/></svg>
       <span class="btn-home-label">처음</span>
     </button>
-    <button class="btn-new" id="btnNew" type="button">
+    <label class="btn-new" id="btnNew" for="picker" role="button" tabindex="0">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h4.4l1.8 2.2h7.8A1.5 1.5 0 0 1 21 7.7v10.8a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 4 18.5z"/><path d="M12 10.5v6M9 13.5h6"/></svg>
       <span>새 파일</span>
-    </button>
+    </label>
     <div class="spacer"></div>
     <div class="tools" id="toolsScale">
       <button class="icon-btn" id="fsDown" type="button" aria-label="글자 작게" title="글자 작게"><span class="fs-a">가</span><span class="fs-mini">−</span></button>
@@ -54,10 +54,10 @@
     </div>
     <h1>문서 열기</h1>
     <p class="lead">받아 둔 <b>한글 · 엑셀 · PDF</b> 파일을 골라 주세요.<br>표와 사진, 글자까지 그대로 보여 드려요.</p>
-    <button class="btn-primary" id="btnOpen" type="button">
+    <label class="btn-primary" id="btnOpen" for="picker" role="button" tabindex="0">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
       파일 열기
-    </button>
+    </label>
     <div class="formats">
       <span class="chip">한글 <b>.hwp</b> <b>.hwpx</b></span>
       <span class="chip">엑셀 <b>.xlsx</b> <b>.xls</b> <b>.csv</b></span>
@@ -88,7 +88,7 @@
     <div class="error-emoji" aria-hidden="true">😥</div>
     <h2 id="errorTitle">문서를 열지 못했어요</h2>
     <p id="errorText"></p>
-    <button class="btn-primary small" id="btnRetry" type="button">다른 파일 열기</button>
+    <label class="btn-primary small" id="btnRetry" for="picker" role="button" tabindex="0">다른 파일 열기</label>
   </section>
 </main>
 
@@ -110,10 +110,24 @@
 <div class="drop-hint" id="dropHint" hidden><span>여기에 놓으면 열려요</span></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<input id="picker" type="file" hidden>
+<input id="picker" type="file" class="picker" tabindex="-1" aria-hidden="true">
 
 <noscript><p style="padding:24px;text-align:center">이 화면은 자바스크립트를 켜야 문서를 열 수 있어요.</p></noscript>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=20261211-docfix1"></script>
+<script>
+/* app.js가 어떤 이유로 실행되지 못하면(오래된 사파리 문법 오류 등) 빈 화면 대신 안내를 보여 준다 */
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    if (window.__docViewerReady) return;
+    var landing = document.getElementById('landing');
+    if (!landing || landing.hidden) return;
+    var tip = document.createElement('p');
+    tip.className = 'boot-error';
+    tip.textContent = '화면을 준비하지 못했어요. 새로고침한 뒤 다시 시도해 주세요. 그래도 안 되면 이 화면을 캡처해서 알려 주세요.';
+    landing.appendChild(tip);
+  }, 6000);
+});
+</script>
 </body>
 </html>

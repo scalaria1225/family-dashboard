@@ -1,8 +1,92 @@
 /* 문서 뷰어 — 한글(.hwp·.hwpx) · 엑셀(.xlsx·.xls·.csv) · PDF를 브라우저 안에서만 열어 봅니다.
-   파일은 어디로도 전송되지 않습니다. */
-import { mount as mountHwp, hasWideTable } from './view-hwp.js';
-import { mount as mountSheet } from './view-sheet.js';
-import { mount as mountPdf } from './view-pdf.js';
+   파일은 어디로도 전송되지 않습니다.
+
+   주의: 무거운 라이브러리(pdf.js 4.x, hwp-convert, SheetJS)는 위에서 한꺼번에 불러오지 않고
+   파일을 실제로 열 때 그 형식에 맞는 것만 동적으로 불러옵니다. 예전에는 pdf.js를 처음부터
+   불러왔는데, 아이폰 사파리 16.4 미만에서는 pdf.js의 문법(클래스 정적 블록)을 읽지 못해
+   app.js 전체가 실행되지 않아 '파일 열기' 버튼까지 모두 죽었습니다. */
+
+/* 오래된 아이폰 사파리에서도 동작하도록 라이브러리가 쓰는 최신 API를 미리 채워 둡니다. */
+(function installShims() {
+  if (!Promise.withResolvers) {
+    Promise.withResolvers = function withResolvers() {
+      let resolve;
+      let reject;
+      const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+      return { promise, resolve, reject };
+    };
+  }
+  if (!Object.hasOwn) {
+    Object.hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  }
+  if (!Array.prototype.at) {
+    Object.defineProperty(Array.prototype, 'at', {
+      configurable: true, writable: true,
+      value: function at(n) {
+        const len = this.length >>> 0;
+        let i = Math.trunc(Number(n)) || 0;
+        if (i < 0) i += len;
+        return (i < 0 || i >= len) ? undefined : this[i];
+      },
+    });
+  }
+  if (!Array.prototype.findLast) {
+    Object.defineProperty(Array.prototype, 'findLast', {
+      configurable: true, writable: true,
+      value: function findLast(fn) {
+        for (let i = this.length - 1; i >= 0; i -= 1) {
+          if (fn(this[i], i, this)) return this[i];
+        }
+        return undefined;
+      },
+    });
+  }
+  if (!String.prototype.replaceAll) {
+    Object.defineProperty(String.prototype, 'replaceAll', {
+      configurable: true, writable: true,
+      value: function replaceAll(search, replacement) {
+        const target = String(this);
+        if (search instanceof RegExp) return target.replace(search, replacement);
+        return target.split(String(search)).join(String(replacement));
+      },
+    });
+  }
+  if (!globalThis.structuredClone) {
+    globalThis.structuredClone = function structuredCloneLite(value) {
+      const seen = new Map();
+      const copy = (v) => {
+        if (v === null || typeof v !== 'object') return v;
+        if (seen.has(v)) return seen.get(v);
+        if (v instanceof Date) return new Date(v.getTime());
+        if (v instanceof ArrayBuffer) return v.slice(0);
+        if (ArrayBuffer.isView(v)) return v.slice ? v.slice() : new v.constructor(v);
+        if (Array.isArray(v)) {
+          const arr = [];
+          seen.set(v, arr);
+          v.forEach((item) => arr.push(copy(item)));
+          return arr;
+        }
+        if (v instanceof Map) {
+          const map = new Map();
+          seen.set(v, map);
+          v.forEach((val, key) => map.set(key, copy(val)));
+          return map;
+        }
+        if (v instanceof Set) {
+          const set = new Set();
+          seen.set(v, set);
+          v.forEach((val) => set.add(copy(val)));
+          return set;
+        }
+        const out = {};
+        seen.set(v, out);
+        Object.keys(v).forEach((key) => { out[key] = copy(v[key]); });
+        return out;
+      };
+      return copy(value);
+    };
+  }
+})();
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,6 +126,7 @@ const SCALE_STEP = 0.1;
 const state = {
   scale: readScale(),
   busy: false,
+  busyAt: 0,
   hasDoc: false,
   view: null,
   baseMeta: '',
@@ -91,13 +176,27 @@ function toast(msg, ms = 2200) {
   }, ms);
 }
 
+let loadingTimer = 0;
 function setLoading(text) {
   els.loadingText.textContent = text;
   els.loading.hidden = false;
   document.body.classList.add('loading');
+  // 어떤 이유로든 읽기가 끝나지 않아도 화면이 로딩에 갇히지 않게 한다
+  clearTimeout(loadingTimer);
+  loadingTimer = setTimeout(() => {
+    if (els.loading.hidden) return;
+    hideLoading();
+    if (!state.hasDoc) {
+      showError('문서를 읽는 데 시간이 너무 오래 걸려요.\n파일이 아주 크거나, 잠시 뒤 다시 시도해 주세요.');
+    } else {
+      toast('문서를 읽지 못했어요. 다시 시도해 주세요.', 4000);
+    }
+    state.busy = false;
+  }, 45000);
 }
 
 function hideLoading() {
+  clearTimeout(loadingTimer);
   els.loading.hidden = true;
   document.body.classList.remove('loading');
 }
@@ -122,8 +221,42 @@ function syncBarHeight() {
 
 /* ── 파일 고르기 ───────────────────────────── */
 function openPicker() {
-  els.picker.value = '';
-  els.picker.click();
+  try { els.picker.click(); } catch (e) { /* 무시 */ }
+}
+
+/* File 객체를 읽는 세 가지 길 (iOS에서 첫 방법이 막히는 경우가 있어 차례로 시도) */
+function readFileBytes(file) {
+  const first = (typeof file.arrayBuffer === 'function')
+    ? file.arrayBuffer()
+    : Promise.reject(new Error('arrayBuffer를 쓸 수 없어요'));
+  return first
+    .catch(() => new Response(file).arrayBuffer())
+    .catch(() => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error || new Error('파일을 읽지 못했어요.'));
+      reader.readAsArrayBuffer(file);
+    }));
+}
+
+/* 고른 파일을 바로 처리한다 — 아이폰은 고른 직후에 읽어야 파일 접근이 확실하다 */
+function startFile(file) {
+  if (!file) return;
+  const bytesPromise = readFileBytes(file);
+  bytesPromise.catch(() => { /* handleFile이 안내한다 */ });
+  // File 객체를 이미 잡아 두었으니 입력값을 비워도 된다 (다음에 같은 파일도 다시 고를 수 있게)
+  setTimeout(() => { try { els.picker.value = ''; } catch (e) { /* 무시 */ } }, 1500);
+  handleFile(file, bytesPromise);
+}
+
+/* 넓은 표에 '옆으로 넘겨 보세요' 안내를 붙일지 (한글 문서용) */
+function hasWideTable(paper) {
+  let wide = false;
+  paper.querySelectorAll('.tbl-scroll').forEach((wrap) => {
+    const t = wrap.firstElementChild;
+    if (t && t.scrollWidth - wrap.clientWidth > 4) wide = true;
+  });
+  return wide;
 }
 
 /* ── 첫 페이지로 돌아가기 ─────────────────── */
@@ -159,10 +292,16 @@ function goHome() {
 }
 
 function wireInput() {
-  $('btnOpen').addEventListener('click', openPicker);
-  $('btnNew').addEventListener('click', openPicker);
+  // '파일 열기 · 새 파일 · 다른 파일 열기'는 <label for="picker">라서 누르면
+  // 사파리가 파일 고르기를 직접 연다. (스크립트로 input.click()을 부르지 않아 iOS에서도 확실하다)
+  ['btnOpen', 'btnNew', 'btnRetry'].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); }
+    });
+  });
   $('btnHome').addEventListener('click', goHome);
-  $('btnRetry').addEventListener('click', openPicker);
   $('fsDown').addEventListener('click', () => stepScale(-1));
   $('fsUp').addEventListener('click', () => stepScale(1));
   $('copy').addEventListener('click', copyBody);
@@ -173,9 +312,14 @@ function wireInput() {
   $('pdfZoomIn').addEventListener('click', () => { if (isPdf()) { state.view.zoomIn(); syncPdfBar(); } });
   $('pdfZoomOut').addEventListener('click', () => { if (isPdf()) { state.view.zoomOut(); syncPdfBar(); } });
 
-  els.picker.addEventListener('change', () => {
+  const onChange = () => {
     const file = els.picker.files && els.picker.files[0];
-    if (file) handleFile(file);
+    startFile(file);
+  };
+  els.picker.addEventListener('change', onChange);
+  // iOS 15 이하에서는 change 대신 input만 오는 경우가 있다
+  els.picker.addEventListener('input', () => {
+    if (els.picker.files && els.picker.files[0]) onChange();
   });
 }
 
@@ -260,6 +404,10 @@ function orderFor(sig, ext) {
 function friendlyError(err, name) {
   const raw = (err && err.message) || String(err || '알 수 없는 오류');
   if (err && err.own) return raw;
+  if (/기능을 불러오지 못했어요/.test(raw)) return raw;
+  if (/dynamically imported module|Importing a module script failed|Failed to fetch/i.test(raw)) {
+    return '화면 조각을 불러오지 못했어요.\n인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요.';
+  }
   if (err && (err.name === 'HwpEncryptedError' || /암호/i.test(raw))) {
     return '암호가 걸린 문서라 열 수 없어요.\n한글에서 암호를 풀고 다시 저장한 파일로 열어 주세요.';
   }
@@ -295,11 +443,12 @@ function resetStage() {
   document.body.classList.remove('fmt-hwp', 'fmt-sheet', 'fmt-pdf');
 }
 
-async function handleFile(file) {
-  if (state.busy) return;
+async function handleFile(file, bytesPromise) {
+  if (state.busy && Date.now() - state.busyAt < 20000) return;
   const name = file.name || '문서';
   const ext = (name.split('.').pop() || '').toLowerCase();
   state.busy = true;
+  state.busyAt = Date.now();
   const keepDoc = state.hasDoc;
   const token = ++state.loadToken;
 
@@ -316,14 +465,22 @@ async function handleFile(file) {
     // 폭을 재려면 화면에 자리가 잡혀 있어야 해서 미리 보이게 한다 (로딩 화면이 덮고 있음)
     els.viewer.hidden = false;
     document.body.classList.add('viewing');
-    await nextPaint();
 
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    // 고른 직후부터 읽기 시작한 바이트를 그대로 쓴다 (iOS는 잠시 뒤 파일 접근이 막힐 수 있음)
+    const bytes = new Uint8Array(await (bytesPromise || readFileBytes(file)));
+    await nextPaint();
     if (token !== state.loadToken) return;   // 그새 첫 페이지로 돌아갔으면 그만둔다
+    if (!bytes.length) {
+      const own = new Error('파일이 비어 있어요. 다시 받은 파일로 시도해 주세요.');
+      own.own = true;
+      throw own;
+    }
     const sig = sniff(bytes);
     const order = orderFor(sig, ext);
 
-    if (sig === 'other' && ext !== 'csv' && ext !== 'txt' && ext !== 'hwp' && ext !== 'hwpx') {
+    // 시그니처가 없는 엑셀(예: 공공기관에서 내려받은 HTML 형식 .xls)도 표로 열어 본다
+    if (sig === 'other' && SHEET_EXT.indexOf(ext) === -1
+        && ext !== 'txt' && ext !== 'hwp' && ext !== 'hwpx') {
       const own = new Error('한글 · 엑셀 · PDF 문서가 아닌 것 같아요.\n파일을 다시 확인해 주세요.');
       own.own = true;
       throw own;
@@ -340,15 +497,18 @@ async function handleFile(file) {
       try {
         let view;
         if (kind === 'hwp') {
+          const { mount: mountHwp } = await import('./view-hwp.js');
           view = await mountHwp({
             bytes, file, paper: els.paper, scale: state.scale, report,
           });
         } else if (kind === 'sheet') {
+          const { mount: mountSheet } = await import('./view-sheet.js');
           view = await mountSheet({
             bytes, file, body: els.sheetBody, tabs: els.sheetTabs,
             scroll: els.sheetScroll, scale: state.scale, report,
           });
         } else {
+          const { mount: mountPdf } = await import('./view-pdf.js');
           view = await mountPdf({
             bytes: bytes.slice(), pagesEl: els.pdfPages, scrollEl: els.pdfScroll,
             report,
@@ -386,6 +546,8 @@ async function handleFile(file) {
         lastErr = e;
         if (token !== state.loadToken) return;
         resetStage();
+        // 라이브러리를 못 불러온 경우에는 다른 형식으로 시도해도 결과가 같다
+        if (/불러오지 못했어요|화면 조각/.test(String((e && e.message) || ''))) throw e;
         await nextPaint();
       }
     }
@@ -521,8 +683,20 @@ async function wireShareTarget() {
   }
 }
 
+/* ── 예상치 못한 오류도 화면에 보이게 ────── */
+window.addEventListener('unhandledrejection', (e) => {
+  const err = e && e.reason;
+  console.error('[doc-viewer]', err);
+  if (state.busy) return;                    // 열기 중 오류는 handleFile이 직접 안내한다
+  if (document.body.classList.contains('loading')) return;
+  const msg = friendlyError(err, '');
+  if (state.hasDoc) toast(msg.split('\n')[0], 4000);
+  else showError(msg);
+});
+
 /* ── 시작 ──────────────────────────────────── */
 wireInput();
 wireDragAndDrop();
 syncBarHeight();
 wireShareTarget();
+window.__docViewerReady = true;
