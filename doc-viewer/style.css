@@ -306,7 +306,12 @@ body.fmt-pdf .toast, body.fmt-sheet .toast{bottom:calc(96px + env(safe-area-inse
   .bar{padding-left:10px; padding-right:10px}
   .bar-row{gap:6px}
   .tools{gap:5px}
-  .btn-new{padding:0 12px 0 10px; gap:5px}
+  .btn-new{padding:0 11px 0 9px; gap:5px; font-size:14.5px}
+  .btn-new svg{width:17px; height:17px}
+  .btn-home{padding:0 11px 0 8px; gap:4px; font-size:13.5px}
+  .btn-home svg{width:16px; height:16px}
+}
+@media (max-width:366px){
   .btn-home{width:40px; height:40px; gap:0; padding:0; justify-content:center; border-radius:12px}
   .btn-home-label{display:none}
   .btn-home svg{width:20px; height:20px}
