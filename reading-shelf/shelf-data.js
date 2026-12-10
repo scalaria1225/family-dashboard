@@ -400,7 +400,7 @@
   var ESCALATE_AT = 1600;             /* 1차 경로가 늦을 때 보조 경로를 붙이는 시점 */
   var GRACE_MS = 700;                 /* 필드는 찼지만 책 분류가 어긋날 때의 여유 */
   var PARTIAL_GRACE_MS = 600;         /* 제목·지은이만 있고 쪽수가 비었을 때의 여유 */
-  var RETRY_AFTER = 6 * 3600 * 1000;  /* 쪽수 없이 캐시된 책을 다시 확인하는 간격 */
+  var RETRY_AFTER = 30 * 60 * 1000;   /* 쪽수 없이 캐시된 책을 다시 확인하는 간격 */
   var LANG_RETRY_AFTER = 10 * 60 * 1000;  /* 한글책인데 영문으로 캐시된 책 재확인 간격 */
 
   function isKoreanIsbn(isbn) { return /^(97889|97911)/.test(isbn); }
@@ -520,7 +520,7 @@
     return {
       isbn: isbn,
       title: title,
-      language: looksKorean(title) ? 'ko' : 'en',
+      language: (isKoreanIsbn(isbn) || looksKorean(title)) ? 'ko' : 'en',
       author: author,
       publisher: publisher,
       pages: pages,
@@ -539,12 +539,7 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.text();
     }).then(function (html) {
-      var book = bookFromAladinHtml(html, isbn);
-      traceNote({ src: 'aladin', len: String(html || '').length, head: String(html || '').slice(0, 40), marker: String(html || '').indexOf('Ere_bo_title') > -1, ok: !!book, title: (book && book.title) || '' });
-      return book;
-    }, function (e) {
-      traceNote({ src: 'aladin', error: String((e && e.message) || e) });
-      throw e;
+      return bookFromAladinHtml(html, isbn);
     });
   }
 
@@ -664,13 +659,11 @@
 
   function isComplete(b, korean) {
     if (!b || !b.title || !b.pages) return false;
-    if (korean && !looksKorean(b.title)) return false;
+    if (korean && b.src !== 'aladin' && !looksKorean(b.title)) return false;
     return !!(b.author || b.publisher);
   }
 
   var inflight = {};
-  var lookupTrace = [];
-  function traceNote(o) { lookupTrace.push(o); if (lookupTrace.length > 12) lookupTrace.shift(); }
 
   function rememberBook(isbn, book) {
     var prev = bookCache[isbn] || {};
@@ -718,6 +711,7 @@
 
       function better(a, b) {
         if (!b) return true;
+        if (korean && (a.src === 'aladin') !== (b.src === 'aladin')) return a.src === 'aladin';
         if (korean && looksKorean(a.title) !== looksKorean(b.title)) return looksKorean(a.title);
         return scoreBook(a, korean) > scoreBook(b, korean);
       }
@@ -782,7 +776,7 @@
     var cached = bookCache[isbn];
     if (cached && cached.title) {
       var missingPages = !cached.pages;
-      var wrongLang = isKoreanIsbn(isbn) && !looksKorean(cached.title);
+      var wrongLang = isKoreanIsbn(isbn) && cached.language !== 'ko' && !looksKorean(cached.title);
       var waited = Date.now() - Number(cached.tryAt || 0);
       if ((missingPages && waited > RETRY_AFTER) || (wrongLang && waited > LANG_RETRY_AFTER)) {
         cached.tryAt = Date.now();
@@ -967,7 +961,6 @@
     poll: function () { return pollNow(); },
     pull: function () { return pull(true).then(function (r) { if (r && r.changed) { saveLocal(); notifyApply(); } return r; }); },
     lookup: function (isbn) { return lookupBook(normIsbn(isbn)); },
-    trace: function () { return lookupTrace.slice(); },
     cached: function (isbn) { var c = bookCache[normIsbn(isbn)]; return c ? { title: c.title, author: c.author, publisher: c.publisher, pages: c.pages, cover: c.cover } : null; },
     shelf: function (isbn) { var b = shelfBook(normIsbn(isbn)); return b ? { title: b.title, author: b.author, publisher: b.publisher, pages: b.pages, cover: b.cover, language: b.language } : null; }
   };
