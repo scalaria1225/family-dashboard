@@ -176,13 +176,14 @@ export async function mount({ bytes, pagesEl, scrollEl, report, onPages }) {
   }
 
   function updateCurrent() {
-    const mid = window.innerHeight / 2;
+    // 지금 화면 맨 위에 걸쳐 있는 쪽을 '보고 있는 쪽'으로 센다
+    const top = 72;
     let best = state.current;
     let bestD = Infinity;
     pageEls.forEach((el, i) => {
       const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
-      const d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (r.bottom < top) return;
+      const d = Math.abs(r.top - top);
       if (d < bestD) { bestD = d; best = i + 1; }
     });
     if (best !== state.current) {
