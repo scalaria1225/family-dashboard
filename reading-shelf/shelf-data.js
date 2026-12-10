@@ -400,7 +400,7 @@
   var ESCALATE_AT = 1600;             /* 1차 경로가 늦을 때 보조 경로를 붙이는 시점 */
   var GRACE_MS = 700;                 /* 필드는 찼지만 책 분류가 어긋날 때의 여유 */
   var PARTIAL_GRACE_MS = 600;         /* 제목·지은이만 있고 쪽수가 비었을 때의 여유 */
-  var RETRY_AFTER = 30 * 60 * 1000;   /* 쪽수 없이 캐시된 책을 다시 확인하는 간격 */
+  var RETRY_AFTER = 10 * 60 * 1000;   /* 쪽수 없이 캐시된 책을 다시 확인하는 간격 */
   var LANG_RETRY_AFTER = 10 * 60 * 1000;  /* 한글책인데 영문으로 캐시된 책 재확인 간격 */
 
   function isKoreanIsbn(isbn) { return /^(97889|97911)/.test(isbn); }
