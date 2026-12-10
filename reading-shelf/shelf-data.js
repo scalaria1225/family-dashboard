@@ -539,7 +539,12 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.text();
     }).then(function (html) {
-      return bookFromAladinHtml(html, isbn);
+      var book = bookFromAladinHtml(html, isbn);
+      traceNote({ src: 'aladin', len: String(html || '').length, head: String(html || '').slice(0, 40), marker: String(html || '').indexOf('Ere_bo_title') > -1, ok: !!book, title: (book && book.title) || '' });
+      return book;
+    }, function (e) {
+      traceNote({ src: 'aladin', error: String((e && e.message) || e) });
+      throw e;
     });
   }
 
@@ -664,6 +669,8 @@
   }
 
   var inflight = {};
+  var lookupTrace = [];
+  function traceNote(o) { lookupTrace.push(o); if (lookupTrace.length > 12) lookupTrace.shift(); }
 
   function rememberBook(isbn, book) {
     var prev = bookCache[isbn] || {};
@@ -960,6 +967,7 @@
     poll: function () { return pollNow(); },
     pull: function () { return pull(true).then(function (r) { if (r && r.changed) { saveLocal(); notifyApply(); } return r; }); },
     lookup: function (isbn) { return lookupBook(normIsbn(isbn)); },
+    trace: function () { return lookupTrace.slice(); },
     cached: function (isbn) { var c = bookCache[normIsbn(isbn)]; return c ? { title: c.title, author: c.author, publisher: c.publisher, pages: c.pages, cover: c.cover } : null; },
     shelf: function (isbn) { var b = shelfBook(normIsbn(isbn)); return b ? { title: b.title, author: b.author, publisher: b.publisher, pages: b.pages, cover: b.cover, language: b.language } : null; }
   };
