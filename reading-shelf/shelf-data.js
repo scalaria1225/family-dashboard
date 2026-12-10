@@ -400,6 +400,7 @@
   var ESCALATE_AT = 1600;             /* 1차 경로가 늦을 때 보조 경로를 붙이는 시점 */
   var GRACE_MS = 700;                 /* 필드는 찼지만 책 분류가 어긋날 때의 여유 */
   var RETRY_AFTER = 6 * 3600 * 1000;  /* 쪽수 없이 캐시된 책을 다시 확인하는 간격 */
+  var LANG_RETRY_AFTER = 10 * 60 * 1000;  /* 한글책인데 영문으로 캐시된 책 재확인 간격 */
 
   function isKoreanIsbn(isbn) { return /^(97889|97911)/.test(isbn); }
 
@@ -682,6 +683,7 @@
     var korean = isKoreanIsbn(isbn);
     var promise = new Promise(function (resolve) {
       var best = null;
+      var aladinDead = false;
       var done = false;
       var graceTimer = null;
       var timers = [];
@@ -699,30 +701,46 @@
         resolve(book && book.title ? book : null);
       }
 
+      function better(a, b) {
+        if (!b) return true;
+        if (korean && looksKorean(a.title) !== looksKorean(b.title)) return looksKorean(a.title);
+        return scoreBook(a, korean) > scoreBook(b, korean);
+      }
+
       function take(book) {
         if (done || !book || !book.title) return;
-        if (scoreBook(book, korean) > scoreBook(best, korean)) best = book;
+        if (better(book, best)) best = book;
         if (!best) return;
-        /* 구글 북스는 국내서 서지가 엉망일 때가 있어(제목이 영문으로 나옴)
-           먼저 왔다고 바로 쓰지 않고, 알라딘·Open Library 결과를 기다립니다. */
-        if (book.src === 'google' && !(korean && looksKorean(book.title))) return;
+        /* 한글책 ISBN 에서는 알라딘 국내서 결과만 먼저 채택합니다.
+           Open Library·구글 북스는 국내서를 영문 음차로 돌려줄 때가 있어
+           (예: 1984 → "World Literature Collection 77"), 알라딘이 이미
+           실패한 경우에만 대신 씁니다. */
+        if (korean && !aladinDead && book.src !== 'aladin') return;
         if (isComplete(best, korean)) { settle(best); return; }
-        /* 필드는 다 찼는데 제목이 한글이 아닌 경우: 잠깐만 더 기다렸다가 씁니다 */
-        if (!graceTimer && best.pages && (best.author || best.publisher)) {
+        /* 필드는 다 찼지만 제목이 한글이 아닐 때: 잠깐만 더 기다렸다가 씁니다 */
+        if (!graceTimer && best.pages && (best.author || best.publisher) && best === book) {
           graceTimer = setTimeout(function () { settle(best); }, GRACE_MS);
         }
       }
 
-      function run(fn) {
+      function run(fn, isAladin) {
         if (done) return;
         Promise.resolve()
           .then(function () { return fn(isbn); })
-          .then(take, function () { /* 실패한 경로는 버림 */ });
+          .then(function (book) {
+            if (isAladin && !book) aladinDead = true;
+            take(book);
+            if (!done && aladinDead && best && isComplete(best, korean)) settle(best);
+          }, function () {
+            /* 실패한 경로는 버림 (알라딘이 실패하면 다른 경로가 이어받음) */
+            if (isAladin) aladinDead = true;
+            if (!done && aladinDead && best && isComplete(best, korean)) settle(best);
+          });
       }
 
-      run(lookupAladinProduct);   /* 한글책 주 경로 */
-      run(lookupOpenLibrary);     /* 영어책에 강함 */
-      run(lookupGoogleBooks);     /* 빠를 때 이김 */
+      run(lookupAladinProduct, true);   /* 한글책 주 경로 */
+      run(lookupOpenLibrary);           /* 영어책에 강함 */
+      run(lookupGoogleBooks);           /* 빠를 때 이김 */
 
       timers.push(setTimeout(function () {
         if (done || isComplete(best, korean)) return;
@@ -744,8 +762,10 @@
 
     var cached = bookCache[isbn];
     if (cached && cached.title) {
-      var stale = !cached.pages || (isKoreanIsbn(isbn) && !looksKorean(cached.title));
-      if (stale && !(Date.now() - Number(cached.tryAt || 0) < RETRY_AFTER)) {
+      var missingPages = !cached.pages;
+      var wrongLang = isKoreanIsbn(isbn) && !looksKorean(cached.title);
+      var waited = Date.now() - Number(cached.tryAt || 0);
+      if ((missingPages && waited > RETRY_AFTER) || (wrongLang && waited > LANG_RETRY_AFTER)) {
         cached.tryAt = Date.now();
         saveLocal();
         if (!cached.pages) {
