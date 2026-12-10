@@ -797,7 +797,9 @@
         saveLocal();
         if (!cached.pages) {
           /* 쪽수가 비어 있는 옛 캐시는 조용히 한 번 더 확인 (화면은 기다리지 않음) */
-          networkLookup(isbn);
+          networkLookup(isbn).then(function (found) {
+            if (found) rememberBook(isbn, found);
+          });
           return Promise.resolve(cached);
         }
         /* 한글책인데 영문 서지로 캐시된 경우(구글 북스 등)는 새 결과를 기다렸다가 씁니다 */
