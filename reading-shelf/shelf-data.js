@@ -43,6 +43,9 @@
   var booted = false;
   var syncing = false;
   var pending = false;
+  var dirty = false;          /* 이 기기의 변경을 아직 서버에 못 올림 */
+  var changeSeq = 0;          /* 이 기기에서 바뀐 횟수 (전송 중 또 바뀌었는지 판단용) */
+  var lastUpdatedAt = null;   /* 마지막으로 받아온 서버 행 버전 */
   var pushTimer = null;
   var online = true;
   var lastSyncAt = null;
@@ -186,9 +189,9 @@
     });
   }
 
-  function pull() {
+  function pull(full) {
     if (!originalFetch) return Promise.reject(new Error('no fetch'));
-    var url = SB_URL + '/rest/v1/' + TABLE + '?id=eq.' + encodeURIComponent(ROW) + '&select=data,updated_at';
+    var url = SB_URL + '/rest/v1/' + TABLE + '?id=eq.' + encodeURIComponent(ROW) + '&select=' + (full ? 'data,updated_at' : 'updated_at');
     return withTimeout(originalFetch(url, { headers: sbHeaders(), cache: 'no-store' }), 8000)
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -196,7 +199,16 @@
       })
       .then(function (rows) {
         var row = rows && rows[0];
-        if (!row || !row.data || typeof row.data !== 'object') return { empty: true };
+        if (!row) return { empty: true };
+        if (!full) {
+          /* 버전만 확인: 바뀌지 않았으면 본문을 받지 않는다 */
+          if (!lastUpdatedAt || row.updated_at === lastUpdatedAt) {
+            return { unchanged: true };
+          }
+          return pull(true);
+        }
+        lastUpdatedAt = row.updated_at || lastUpdatedAt;
+        if (!row.data || typeof row.data !== 'object') return { empty: true };
         var data = row.data;
         var changed = false;
         if (data.records) {
@@ -220,6 +232,7 @@
 
   function push() {
     if (!originalFetch) return Promise.reject(new Error('no fetch'));
+    var sentSeq = changeSeq;
     var payload = {
       _rev: nowIso(),
       app: 'reading-shelf',
@@ -238,6 +251,7 @@
     }), 12000).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       online = true;
+      if (changeSeq === sentSeq) dirty = false;   /* 보내는 사이 또 바뀌었으면 다시 올린다 */
       lastSyncAt = new Date();
       return true;
     }).catch(function (e) {
@@ -251,18 +265,20 @@
   function syncNow() {
     if (syncing) { pending = true; return Promise.resolve(false); }
     syncing = true;
-    return pull().then(function (res) {
+    return pull(true).then(function (res) {
       if (res && res.error) { online = false; return false; }
       if (res && res.changed) { saveLocal(); notifyApply(); }
       if (res && res.empty && !Object.keys(records).length) return true;
+      if (!dirty && !(res && res.empty)) return true;   /* 올릴 변경이 없으면 쓰지 않는다 */
       return push();
     }).then(function (ok) {
       syncing = false;
-      if (pending) { pending = false; schedulePush(200); }
+      if (pending || dirty) { pending = false; schedulePush(300); }
       return ok;
     }, function (e) {
       syncing = false;
       lastError = String(e && e.message || e);
+      if (pending || dirty) { pending = false; schedulePush(300); }
       return false;
     });
   }
@@ -270,6 +286,16 @@
   function schedulePush(delay) {
     clearTimeout(pushTimer);
     pushTimer = setTimeout(function () { syncNow(); }, typeof delay === 'number' ? delay : PUSH_DEBOUNCE);
+  }
+
+  function pollNow() {
+    if (syncing) return Promise.resolve(false);
+    return pull(false).then(function (res) {
+      if (res && res.error) { online = false; return false; }
+      if (res && res.changed) { saveLocal(); notifyApply(); }
+      if (dirty) { syncing = true; return push().then(function (ok) { syncing = false; return ok; }, function () { syncing = false; return false; }); }
+      return true;
+    }).catch(function () { return false; });
   }
 
   function notifyApply() {
@@ -301,7 +327,7 @@
     loadLocal();
     return withTimeout(loadSeed(), BOOT_TIMEOUT)
       .catch(function () {})
-      .then(function () { return withTimeout(pull(), BOOT_TIMEOUT).catch(function () { return { error: true }; }); })
+      .then(function () { return withTimeout(pull(true), BOOT_TIMEOUT).catch(function () { return { error: true }; }); })
       .then(function (res) {
         saveLocal();
         booted = true;
@@ -315,16 +341,14 @@
   function startLoops() {
     setInterval(function () {
       if (window.document && window.document.visibilityState === 'hidden') return;
-      syncNow();
+      pollNow();
     }, PULL_EVERY);
-    window.addEventListener('focus', function () { pull().then(function (r) { if (r && r.changed) { saveLocal(); notifyApply(); } }); });
-    window.addEventListener('online', function () { syncNow(); });
+    window.addEventListener('focus', function () { pollNow(); });
+    window.addEventListener('online', function () { pollNow(); });
     window.addEventListener('offline', function () { online = false; });
     if (window.document) {
       window.document.addEventListener('visibilitychange', function () {
-        if (window.document.visibilityState === 'visible') {
-          pull().then(function (r) { if (r && r.changed) { saveLocal(); notifyApply(); } });
-        }
+        if (window.document.visibilityState === 'visible') pollNow();
       });
     }
   }
@@ -474,6 +498,8 @@
       found.at = Date.now();
       bookCache[isbn] = found;
       trimBookCache();
+      changeSeq++;
+      dirty = true;
       saveLocal();
       schedulePush(1200);
       return found;
@@ -538,6 +564,8 @@
       deleted: false
     };
     records[saved.id] = saved;
+    changeSeq++;
+    dirty = true;
     saveLocal();
     notifyApply();
     schedulePush();
@@ -560,6 +588,8 @@
       atDestination++;
     });
     if (moved) {
+      changeSeq++;
+      dirty = true;
       saveLocal();
       notifyApply();
       schedulePush();
@@ -627,9 +657,10 @@
   window.__shelf = {
     count: function (child, language) { return listFor(child, language).length; },
     total: function () { return Object.keys(records).length; },
-    state: function () { return { records: Object.keys(records).length, books: Object.keys(bookCache).length, online: online, lastSyncAt: lastSyncAt, lastError: lastError, booted: booted }; },
+    state: function () { return { records: Object.keys(records).length, books: Object.keys(bookCache).length, online: online, dirty: dirty, lastSyncAt: lastSyncAt, lastError: lastError, booted: booted }; },
     sync: function () { return syncNow(); },
-    pull: function () { return pull().then(function (r) { if (r && r.changed) { saveLocal(); notifyApply(); } return r; }); }
+    poll: function () { return pollNow(); },
+    pull: function () { return pull(true).then(function (r) { if (r && r.changed) { saveLocal(); notifyApply(); } return r; }); }
   };
 
   log('데이터 계층 준비 완료');
