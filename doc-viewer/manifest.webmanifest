@@ -1,0 +1,43 @@
+{
+  "name": "문서 뷰어 — HWP · 엑셀 · PDF",
+  "short_name": "문서 뷰어",
+  "description": "휴대폰에서 한글(.hwp·.hwpx), 엑셀(.xlsx·.xls·.csv), PDF 파일을 바로 열어 보는 도구",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2ed",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "documents",
+          "accept": [
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-excel",
+            "text/csv",
+            "application/haansofthwp",
+            "application/haansofthwpx",
+            "application/x-hwp",
+            "application/x-hwpx",
+            "application/octet-stream"
+          ]
+        }
+      ]
+    }
+  }
+}

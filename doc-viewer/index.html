@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<title>문서 뷰어 — HWP · 엑셀 · PDF</title>
+<meta name="description" content="휴대폰에서 한글(.hwp·.hwpx), 엑셀(.xlsx·.xls·.csv), PDF 파일을 바로 열어 보는 도구">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="문서 뷰어">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f4f2ed">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+
+<header class="bar" id="bar">
+  <div class="bar-row">
+    <button class="btn-new" id="btnNew" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h4.4l1.8 2.2h7.8A1.5 1.5 0 0 1 21 7.7v10.8a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 4 18.5z"/><path d="M12 10.5v6M9 13.5h6"/></svg>
+      <span>새 파일</span>
+    </button>
+    <div class="spacer"></div>
+    <div class="tools" id="toolsScale">
+      <button class="icon-btn" id="fsDown" type="button" aria-label="글자 작게" title="글자 작게"><span class="fs-a">가</span><span class="fs-mini">−</span></button>
+      <button class="icon-btn" id="fsUp" type="button" aria-label="글자 크게" title="글자 크게"><span class="fs-a big">가</span><span class="fs-mini">＋</span></button>
+    </div>
+    <div class="tools" id="toolsCommon">
+      <button class="icon-btn" id="copy" type="button" aria-label="본문 텍스트 복사" title="본문 텍스트 복사">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H6a2 2 0 0 0-2 2v7.5A1.5 1.5 0 0 0 5.5 15"/></svg>
+      </button>
+      <button class="icon-btn" id="print" type="button" aria-label="인쇄 또는 PDF 저장" title="인쇄 · PDF 저장">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="bar-file" id="barFile" hidden><span id="fileName">문서</span></div>
+</header>
+
+<main>
+  <section class="landing" id="landing">
+    <div class="doc-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M16 6h22l10 10v42H16z" fill="#fff"/><path d="M38 6l10 10H38z" fill="#d9e8e4"/><text x="32" y="42" text-anchor="middle" font-size="17" font-weight="800" fill="#0f766e" font-family="-apple-system,Apple SD Gothic Neo,Noto Sans KR,sans-serif">문서</text></svg>
+    </div>
+    <h1>문서 열기</h1>
+    <p class="lead">받아 둔 <b>한글 · 엑셀 · PDF</b> 파일을 골라 주세요.<br>표와 사진, 글자까지 그대로 보여 드려요.</p>
+    <button class="btn-primary" id="btnOpen" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+      파일 열기
+    </button>
+    <div class="formats">
+      <span class="chip">한글 <b>.hwp</b> <b>.hwpx</b></span>
+      <span class="chip">엑셀 <b>.xlsx</b> <b>.xls</b> <b>.csv</b></span>
+      <span class="chip">PDF <b>.pdf</b></span>
+    </div>
+    <p class="drop-note">컴퓨터에서는 파일을 이 화면으로 끌어다 놓아도 열립니다.</p>
+    <ul class="facts">
+      <li><b>안전해요</b> — 파일은 이 기기 안에서만 열리고, 어디로도 보내지 않아요</li>
+      <li><b>표가 많은 문서도</b> — 표는 옆으로 넘겨서 끝까지 볼 수 있어요</li>
+      <li><b>아이폰 파일 앱</b>에서 받은 문서는 위의 <b>파일 열기</b>로 고르면 바로 열려요</li>
+      <li><b>홈 화면에 추가</b> — 사파리 공유 → 홈 화면에 추가를 하면 앱처럼 열려요</li>
+    </ul>
+  </section>
+
+  <section class="viewer" id="viewer" hidden>
+    <p class="doc-meta" id="docMeta"></p>
+    <article class="paper" id="paper" hidden></article>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-scroll" id="sheetScroll"><div class="sheet-body" id="sheetBody"></div></div>
+      <nav class="sheet-tabs" id="sheetTabs" aria-label="시트 선택"></nav>
+    </div>
+    <div class="pdf" id="pdf" hidden>
+      <div class="pdf-scroll" id="pdfScroll"><div class="pdf-pages" id="pdfPages"></div></div>
+    </div>
+  </section>
+
+  <section class="error-card" id="errorCard" hidden>
+    <div class="error-emoji" aria-hidden="true">😥</div>
+    <h2 id="errorTitle">문서를 열지 못했어요</h2>
+    <p id="errorText"></p>
+    <button class="btn-primary small" id="btnRetry" type="button">다른 파일 열기</button>
+  </section>
+</main>
+
+<div class="pdf-bar" id="pdfBar" hidden>
+  <button class="pill-btn" id="pdfPrev" type="button" aria-label="이전 페이지">‹</button>
+  <span class="pdf-info" id="pdfPageInfo">1 / 1</span>
+  <button class="pill-btn" id="pdfNext" type="button" aria-label="다음 페이지">›</button>
+  <span class="pdf-sep"></span>
+  <button class="pill-btn" id="pdfZoomOut" type="button" aria-label="작게 보기">−</button>
+  <span class="pdf-info" id="pdfZoomInfo">100%</span>
+  <button class="pill-btn" id="pdfZoomIn" type="button" aria-label="크게 보기">＋</button>
+</div>
+
+<div class="loading" id="loading" hidden>
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="loadingText">문서를 읽는 중…</p>
+</div>
+
+<div class="drop-hint" id="dropHint" hidden><span>여기에 놓으면 열려요</span></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<input id="picker" type="file" hidden>
+
+<noscript><p style="padding:24px;text-align:center">이 화면은 자바스크립트를 켜야 문서를 열 수 있어요.</p></noscript>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+/* 문서 뷰어 — 휴대폰에서 한글 · 엑셀 · PDF 읽기 */
+:root{
+  --ink:#1b1b1d;
+  --sub:#6c6c72;
+  --line:#e3e0da;
+  --bg:#f4f2ed;
+  --paper:#ffffff;
+  --accent:#0f766e;
+  --shadow:0 1px 2px rgba(24,24,27,.06), 0 8px 24px rgba(24,24,27,.07);
+  --bar-h:56px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100svh;
+}
+
+/* ── 상단 고정 툴바 ───────────────────────────── */
+.bar{
+  position:sticky; top:0; z-index:30;
+  display:none;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:rgba(244,242,237,.92);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+body.viewing .bar, body.loading .bar, body.failed .bar{display:block}
+.bar-row{display:flex; align-items:center; gap:8px}
+.spacer{flex:1}
+.btn-new{
+  display:inline-flex; align-items:center; gap:6px; flex:0 0 auto;
+  height:40px; padding:0 14px 0 11px;
+  border:1px solid var(--line); border-radius:999px;
+  background:#fff; color:var(--ink);
+  font:600 15px/1 inherit; font-family:inherit;
+  box-shadow:0 1px 1px rgba(0,0,0,.03);
+  cursor:pointer;
+}
+.btn-new:active{transform:scale(.97)}
+.btn-new svg{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex; align-items:center; gap:6px}
+.icon-btn{
+  width:40px; height:40px; flex:0 0 auto;
+  display:inline-flex; align-items:center; justify-content:center; gap:1px;
+  border:1px solid var(--line); border-radius:12px;
+  background:#fff; color:var(--ink); cursor:pointer;
+  padding:0;
+}
+.icon-btn:active{background:#f0efea}
+.icon-btn:disabled{opacity:.35}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fs-a{font-size:13px; font-weight:700; letter-spacing:-.5px}
+.fs-a.big{font-size:18px}
+.fs-mini{font-size:10px; font-weight:700; margin-left:1px; color:var(--accent)}
+.bar-file{
+  margin:6px 2px 0; font-size:12.5px; color:var(--sub);
+  display:flex; align-items:center; gap:6px; min-width:0;
+  overflow:hidden;
+}
+.bar-file span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+#barFile::before{content:""; width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+
+/* ── 첫 화면 ─────────────────────────────────── */
+.landing{
+  min-height:100svh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; padding:32px 22px calc(28px + env(safe-area-inset-bottom));
+  text-align:center;
+}
+body.viewing .landing, body.dragging .landing{display:none}
+.doc-icon svg{width:78px;height:78px;filter:drop-shadow(0 6px 14px rgba(15,118,110,.18))}
+.landing h1{font-size:23px; line-height:1.3; margin:10px 0 0; letter-spacing:-.4px}
+.lead{margin:0; color:var(--sub); font-size:15px; line-height:1.65}
+.lead b{color:var(--ink); font-weight:700}
+.btn-primary{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:14px; min-height:54px; padding:0 30px;
+  border:0; border-radius:16px;
+  background:var(--accent); color:#fff;
+  font:800 17px/1 inherit; font-family:inherit;
+  box-shadow:0 6px 18px rgba(15,118,110,.28);
+  cursor:pointer;
+}
+.btn-primary.small{min-height:48px; padding:0 22px; font-size:15.5px; margin-top:18px}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.formats{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:14px; max-width:420px}
+.chip{
+  display:inline-flex; align-items:center; gap:4px;
+  padding:6px 11px; border-radius:999px;
+  background:#fff; border:1px solid var(--line);
+  font-size:12.5px; color:var(--sub);
+}
+.chip b{color:var(--ink); font-weight:700}
+.drop-note{margin:4px 0 0; font-size:12.5px; color:#9a978f}
+.facts{
+  list-style:none; margin:18px 0 0; padding:16px 18px; max-width:420px;
+  text-align:left; background:#fbfaf7; border:1px solid var(--line); border-radius:14px;
+  font-size:13px; line-height:1.6; color:var(--sub); display:grid; gap:9px;
+}
+.facts b{color:var(--ink); font-weight:700}
+
+/* ── 문서 보기 ───────────────────────────────── */
+.viewer{display:none}
+body.viewing .viewer{display:block}
+body.fmt-sheet .viewer, body.fmt-pdf .viewer{padding-bottom:76px}
+.doc-meta{
+  max-width:820px; margin:12px auto 0; padding:0 18px;
+  font-size:12px; color:var(--sub); letter-spacing:.2px;
+}
+
+/* 한글 · 공통 종이 */
+.paper{
+  max-width:820px; margin:10px auto 0;
+  padding:20px 16px calc(56px + env(safe-area-inset-bottom));
+  background:var(--paper);
+  font-size:15px; line-height:1.55;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.paper p{margin:0}
+.paper em{font-style:normal}
+.paper strong{font-weight:700}
+.paper img{max-width:100%; height:auto; vertical-align:middle}
+.paper a{color:var(--accent); text-decoration:underline; text-underline-offset:2px; word-break:break-all}
+.paper hr{border:0; border-top:1px solid var(--line); margin:10px 0}
+
+/* 표 — 칸이 둘 이상인 표는 내용에 맞춰 넓어지고, 좁은 화면에서는 옆으로 넘겨 본다 */
+.paper table{border-collapse:collapse}
+.paper table.grid{width:100%; min-width:100%; max-width:none; margin:6px 0}
+.paper table.grid td, .paper table.grid th{
+  border:1px solid #cfcbc2; padding:5px 7px; vertical-align:middle;
+  min-width:4.2em; white-space:pre-line;
+  word-break:keep-all; overflow-wrap:break-word;
+}
+.paper table:not(.grid) td, .paper table:not(.grid) th{
+  border:0; padding:0; vertical-align:top; white-space:pre-line;
+}
+.tbl-scroll{
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+  max-width:100%; margin:2px 0;
+}
+.tbl-scroll table.grid{margin:4px 0}
+
+/* ── 엑셀 ───────────────────────────────────── */
+.sheet{background:#fff; min-height:calc(100svh - 150px)}
+body.fmt-sheet{background:#fff}
+.sheet-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+.sheet-body{font-size:15px; min-width:100%}
+.sheet-body table{border-collapse:collapse; width:100%; min-width:100%; max-width:none}
+.sheet-body th, .sheet-body td{
+  border:1px solid #d9d5cc; padding:5px 8px; vertical-align:top;
+  white-space:pre-wrap; word-break:keep-all; overflow-wrap:break-word;
+  min-width:4em; max-width:280px; background:#fff;
+}
+.sheet-body td.hd, .sheet-body th{background:#f2f0e9; font-weight:700}
+.sheet-body td.num, .sheet-body th.num{text-align:right}
+.sheet-body tr:nth-child(even) td{background:#fcfcfa}
+.sheet-note{padding:10px 16px; font-size:12.5px; color:var(--sub); background:#fbfaf7; border-top:1px solid var(--line)}
+.sheet-tabs{
+  position:fixed; left:0; right:0; bottom:0; z-index:25;
+  display:flex; align-items:center; gap:6px;
+  height:calc(52px + env(safe-area-inset-bottom));
+  padding:0 12px env(safe-area-inset-bottom);
+  background:rgba(244,242,237,.96);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border-top:1px solid rgba(0,0,0,.07);
+  overflow-x:auto; white-space:nowrap;
+}
+.sheet-tab{
+  flex:0 0 auto; height:36px; padding:0 14px;
+  border:1px solid var(--line); border-radius:999px;
+  background:#fff; color:var(--sub);
+  font:600 13.5px/1 inherit; font-family:inherit;
+  cursor:pointer; max-width:52vw; overflow:hidden; text-overflow:ellipsis;
+}
+.sheet-tab.active{background:var(--accent); border-color:var(--accent); color:#fff}
+
+/* ── PDF ────────────────────────────────────── */
+.pdf-pages{
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:10px 0 96px;
+}
+.pdf-page{
+  position:relative; background:#fff; overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.12), 0 6px 18px rgba(0,0,0,.08);
+}
+.pdf-page canvas{display:block; width:100%; height:auto}
+.pdf-page .page-loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#b9b5ac; font-size:12px}
+.pdf-bar{
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom)); z-index:26;
+  display:flex; align-items:center; gap:8px;
+  padding:8px 12px; border-radius:999px;
+  background:rgba(27,27,29,.9); color:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.22);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.pill-btn{
+  width:34px;height:34px; border-radius:50%; border:0;
+  background:rgba(255,255,255,.16); color:#fff;
+  font-size:18px; line-height:1; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.pill-btn:active{background:rgba(255,255,255,.3)}
+.pill-btn:disabled{opacity:.35}
+.pdf-info{font-size:13px; font-variant-numeric:tabular-nums; min-width:44px; text-align:center}
+.pdf-sep{width:1px; height:20px; background:rgba(255,255,255,.25); margin:0 2px}
+
+/* PDF 텍스트 레이어 (선택·복사) */
+.textLayer{
+  position:absolute; inset:0; overflow:hidden;
+  line-height:1; text-size-adjust:none; forced-color-adjust:none;
+  transform-origin:0 0; caret-color:CanvasText;
+}
+.textLayer span, .textLayer br{
+  color:transparent; position:absolute; white-space:pre;
+  cursor:text; transform-origin:0% 0%;
+}
+.textLayer ::selection{background:rgba(15,118,110,.28)}
+.pdf-page.selecting .textLayer{user-select:text}
+
+/* ── 오류 안내 ───────────────────────────────── */
+.error-card{
+  max-width:520px; margin:14vh auto 0; padding:26px 22px 30px;
+  background:#fff; border:1px solid var(--line); border-radius:18px;
+  box-shadow:var(--shadow); text-align:center;
+}
+.error-emoji{font-size:34px; line-height:1}
+.error-card h2{font-size:18px; margin:12px 0 8px}
+.error-card p{margin:0; color:var(--sub); font-size:14px; line-height:1.65; white-space:pre-line}
+
+/* ── 로딩 ────────────────────────────────────── */
+.loading{
+  position:fixed; inset:0; z-index:60;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  background:rgba(244,242,237,.9);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+.loading p{margin:0; font-size:14.5px; color:var(--sub)}
+.spinner{
+  width:34px;height:34px;border-radius:50%;
+  border:3px solid rgba(15,118,110,.2); border-top-color:var(--accent);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── 끌어다 놓기 ─────────────────────────────── */
+.drop-hint{
+  position:fixed; inset:0; z-index:70;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(15,118,110,.08);
+  border:3px dashed var(--accent); border-radius:14px; margin:10px;
+}
+.drop-hint span{
+  background:#fff; color:var(--accent); font-weight:800; font-size:16px;
+  padding:16px 26px; border-radius:14px; box-shadow:var(--shadow);
+}
+
+/* ── 알림 ────────────────────────────────────── */
+.toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(8px);
+  z-index:80; max-width:min(88vw,420px);
+  padding:12px 18px; border-radius:14px;
+  background:rgba(27,27,29,.94); color:#fff;
+  font-size:14px; line-height:1.45; text-align:center;
+  opacity:0; transition:opacity .18s ease, transform .18s ease;
+  pointer-events:none;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+body.fmt-pdf .toast, body.fmt-sheet .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* ── 넓은 화면 ───────────────────────────────── */
+@media (min-width:760px){
+  .bar{padding-left:20px; padding-right:20px}
+  .paper{
+    margin:16px auto 40px; padding:44px 52px;
+    border-radius:10px; box-shadow:var(--shadow); border:1px solid rgba(0,0,0,.05);
+    font-size:15.5px;
+  }
+  .doc-meta{padding:0 4px}
+  .landing h1{font-size:26px}
+  .sheet-body th, .sheet-body td{max-width:420px}
+}
+
+/* ── 인쇄 / PDF ──────────────────────────────── */
+@media print{
+  @page{margin:12mm 10mm}
+  html,body{background:#fff}
+  .bar,.landing,.doc-meta,.loading,.drop-hint,.toast,.error-card,.sheet-tabs,.pdf-bar,.sheet-note{display:none !important}
+  .viewer{display:block !important}
+  body.fmt-sheet .viewer, body.fmt-pdf .viewer{padding-bottom:0}
+  .paper{
+    max-width:none; margin:0; padding:0; border:0; box-shadow:none; border-radius:0;
+    font-size:11pt;
+  }
+  .tbl-scroll{overflow:visible !important}
+  .paper table.grid{width:100% !important; min-width:0 !important}
+  .paper table.grid td, .paper table.grid th{min-width:0 !important; word-break:break-all}
+  table, tr, img{break-inside:avoid; page-break-inside:avoid}
+  a{color:#000 !important; text-decoration:none !important}
+
+  .sheet-scroll{overflow:visible !important}
+  .sheet-body table{width:100% !important; font-size:8.5pt; table-layout:auto !important}
+  .sheet-body col{width:auto !important}
+  .sheet-body th, .sheet-body td{min-width:0; max-width:none; border:1px solid #999; padding:2px 3px}
+  .sheet-body thead th{position:static; background:#eee !important}
+
+  .pdf-pages{display:block; padding:0}
+  .pdf-page{box-shadow:none; margin:0 0 4mm; break-inside:avoid; page-break-inside:avoid}
+  .pdf-page canvas{width:100% !important}
+  .pdf-bar{display:none}
+}
