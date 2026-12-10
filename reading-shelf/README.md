@@ -1,0 +1,46 @@
+# 우리 집 책장 (`reading-shelf/`)
+
+가족 독서 기록 웹앱. 원래 ChatGPT Sites에 있던 앱(`our-reading-shelf-tcddp6.vision2388.chatgpt.site`)의
+화면·코드·책 데이터를 그대로 옮겨 GitHub Pages에서 돌아가게 한 것입니다.
+
+- 주소: `https://scalaria1225.github.io/family-dashboard/reading-shelf/#family=<가족키>`
+- 가족키(원본과 동일): `d1dac21adb385994ca103e30dd4e4d05bcbcbab46deef536`
+  - 키가 없거나 다르면 "가족용 링크를 확인해 주세요"로 열리지 않습니다.
+- `noindex, nofollow, noarchive` + `robots.txt`로 검색 노출은 막혀 있습니다.
+
+## 파일
+
+| 파일 | 설명 |
+|---|---|
+| `index.html` | 화면 구조 (원본과 동일, 경로만 상대경로로 변경) |
+| `style.css` | 원본 스타일 그대로 |
+| `client.js` | 원본 앱 번들 그대로 (화면·바코드 스캔·상태 관리). 손대지 않음 |
+| `shelf-data.js` | 데이터 계층. 원본의 `/api/*` 호출을 가로채 로컬 저장 + Supabase 동기화로 처리 |
+| `seed.json` | 2026-12-10 원본에서 뽑은 책 440권(예현 35 · 예서 405) 초기 데이터 |
+
+## 저장·동기화 방식
+
+- `client.js`는 데이터를 `/api/access`, `/api/records`, `/api/records/move`, `/api/books?isbn=`로만
+  주고받습니다. `shelf-data.js`가 `window.fetch`를 감싸 이 경로들을 직접 처리합니다(앱 코드 수정 없음).
+- 저장: 기기 `localStorage`(`reading-shelf:v1`) + 가족 공용 Supabase
+  `family_state` 테이블의 **`reading_shelf` 행**(기존 `main`·`yeseo`·`gallery` 행과 분리된 네임스페이스).
+- 병합: 레코드 id별로 `updatedAt`이 최신인 쪽이 이깁니다. 저장할 때 서버 상태를 먼저 받아 합친 뒤
+  올리므로 두 기기에서 동시에 기록해도 서로의 기록이 지워지지 않습니다.
+- 동기화 시점: 앱을 열 때, 저장/이동 직후, 20초 주기(화면이 보일 때), 탭 포커스·복귀 시.
+- 처음 여는 기기도 `seed.json` + 서버 행으로 440권을 그대로 받습니다.
+
+## 책 정보(ISBN) 조회
+
+서버가 없으므로 브라우저에서 조회합니다.
+
+1. 가족 공용 캐시(Supabase `bookCache`, 한 번 조회한 책은 다시 조회하지 않음)
+2. 국내 ISBN(97889·97911) → 알라딘 상품 페이지를 `r.jina.ai` 경유로 읽어 제목·지은이·출판사·쪽수·표지 추출
+   → 실패 시 알라딘 검색 페이지(`api.allorigins.win` 경유) → Open Library
+3. 그 외 ISBN → Open Library → 알라딘 순
+
+셋 다 실패하면 앱이 원래 하던 대로 "책 정보를 직접 입력" 폼을 ISBN과 함께 열어 줍니다.
+표지는 알라딘/예스24/교보 이미지 주소를 그대로 쓰고(`referrerpolicy=no-referrer`), 깨지면 "표지 없음"으로 표시됩니다.
+
+## 원본과 다른 점
+
+- 없음(화면·동작 동일). 데이터 저장 위치만 ChatGPT 서버 → Supabase 가족 공용 행으로 바뀌었습니다.

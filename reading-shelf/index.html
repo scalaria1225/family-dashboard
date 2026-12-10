@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#faedb1">
+  <meta name="description" content="책 바코드로 남기는 우리 집 독서 기록">
+  <title>우리 집 책장</title>
+  <link rel="stylesheet" href="./style.css?v=20261210-1">
+  <script src="./shelf-data.js?v=20261210-1"></script>
+  <script type="module" src="./client.js?v=20261210-1"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div class="masthead-title">
+        <h1>우리 집 책장</h1>
+        <button type="button" id="switch-child" class="quiet" hidden>책장 선택</button>
+      </div>
+      <h2 id="child-title" hidden></h2>
+      <nav aria-label="독서 기록" id="tabs" hidden>
+        <button type="button" id="new-tab" aria-current="page">책 기록</button>
+        <button type="button" id="ko-tab">한글책</button>
+        <button type="button" id="en-tab">영어책</button>
+      </nav>
+    </header>
+    <p id="access-status" class="status access-status" role="status">책장을 여는 중이에요…</p>
+    <section class="child-picker" id="child-picker" aria-label="책장 선택" hidden>
+      <button type="button" id="yehyun" class="child-option">이예현</button>
+      <button type="button" id="yeseo" class="child-option">이예서</button>
+    </section>
+    <section id="new-panel" aria-labelledby="new-tab" hidden>
+      <div class="scanner">
+        <h2>오늘 어떤 책을 읽었나요?</h2>
+        <p>책 뒤표지의 ISBN 바코드를 찍어 주세요.</p>
+        <button type="button" id="scan" class="primary">바코드 스캔</button>
+        <div id="camera" hidden>
+          <div class="viewfinder"><video id="video" playsinline muted></video></div>
+          <button type="button" id="stop" class="quiet">카메라 닫기</button>
+        </div>
+        <form id="lookup" class="lookup">
+          <label for="isbn">ISBN으로 찾기</label>
+          <div class="inline"><input id="isbn" inputmode="numeric" maxlength="24" placeholder="뒤표지의 ISBN 번호"><button>찾기</button></div>
+        </form>
+        <button type="button" id="manual" class="quiet">책 정보 직접 입력</button>
+      </div>
+      <p id="lookup-status" class="status" role="status" hidden></p>
+      <form id="details" class="details" hidden>
+        <h2 id="details-heading">책 정보</h2>
+        <div class="book-form">
+          <div class="cover large" id="preview-cover"></div>
+          <div class="fields">
+            <label>제목<input name="title" maxlength="400" required></label>
+            <label>지은이<input name="author" maxlength="300"></label>
+            <label>출판사<input name="publisher" maxlength="300"></label>
+          </div>
+        </div>
+        <div class="inline data-fields">
+          <label>읽은 날짜<input name="date" type="date" required></label>
+          <label>쪽수<input name="pages" type="number" min="1" max="99999" inputmode="numeric" placeholder="쪽수 입력"></label>
+        </div>
+        <label class="language-field">책 분류
+          <select name="language" required>
+            <option value="">책 분류 선택</option>
+            <option value="ko">한글책</option>
+            <option value="en">영어책</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>어땠나요?</legend>
+          <div class="ratings">
+            <label><input type="radio" name="rating" value="1" required><span><b aria-hidden="true">★</b>재미없음</span></label>
+            <label><input type="radio" name="rating" value="2"><span><b aria-hidden="true">★★</b>보통</span></label>
+            <label><input type="radio" name="rating" value="3"><span><b aria-hidden="true">★★★</b>재밌음</span></label>
+          </div>
+        </fieldset>
+        <button class="primary" id="save">저장</button>
+        <p id="save-status" class="status" role="status" hidden></p>
+      </form>
+    </section>
+    <section id="list-panel" aria-labelledby="ko-tab" hidden>
+      <div class="summary">
+        <div><span>총 권수</span><strong id="total-books">–</strong></div>
+        <div><span>총 쪽수</span><strong id="total-pages">–</strong></div>
+      </div>
+      <div id="list-actions" class="list-actions" hidden>
+        <button id="toggle-selection" type="button">선택</button>
+        <button id="move-selection" type="button" hidden></button>
+      </div>
+      <p id="move-status" class="status" role="status" hidden></p>
+      <p id="missing" class="subtle" hidden></p>
+      <p id="list-status" class="status" role="status"></p>
+      <ul id="records"></ul>
+    </section>
+    <dialog id="book-dialog" aria-labelledby="book-dialog-title">
+      <div class="book-dialog-header">
+        <h2 id="book-dialog-title"></h2>
+        <button id="close-book" type="button">닫기</button>
+      </div>
+      <div id="book-dialog-cover" class="cover large"></div>
+      <dl id="book-dialog-info"></dl>
+    </dialog>
+  </main>
+</body>
+</html>
