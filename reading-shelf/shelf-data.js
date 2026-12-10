@@ -370,11 +370,23 @@
   function bookFromAladinMarkdown(text, isbn) {
     if (!text || text.indexOf('aladin') === -1) return null;
     var title = '';
-    var m = text.match(/^\s*Title:\s*(.+)$/m);
-    if (m) {
-      title = m[1].trim();
-      var cut = title.lastIndexOf(' | ');
-      if (cut > 0) title = title.slice(0, cut).trim();
+    /* 상품 페이지 상단의 책 제목 줄: "*   <제목>[![Image..검색](...SearchWord=<isbn>)" (시리즈명이 붙지 않은 깨끗한 제목) */
+    var lines = text.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (ln.indexOf('SearchWord=') > -1 && ln.indexOf('[![Image') > -1) {
+        title = ln.replace(/^\s*\*\s+/, '').split('[![Image')[0].trim();
+        if (title) break;
+      }
+    }
+    var m;
+    if (!title) {
+      m = text.match(/^\s*Title:\s*(.+)$/m);
+      if (m) {
+        title = m[1].trim();
+        var cut = title.indexOf(' | ');
+        if (cut > 0) title = title.slice(0, cut).trim();
+      }
     }
     if (!title) {
       m = text.match(/^\s*\*\s+\[([^\]]+)\]\([^)]*SearchWord=[^)]*\)/m);
