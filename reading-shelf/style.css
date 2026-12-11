@@ -102,12 +102,12 @@ legend{margin-bottom:8px}
 .viewfinder video{width:100%;max-height:290px;display:block;object-fit:contain}
 .viewfinder::after{content:"";position:absolute;inset:25% 9%;border:3px solid var(--amber);border-radius:16px;pointer-events:none}
 
-/* ── 목록 요약 ── */
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 14px 12px;background:none;border:0}
-.summary div{padding:14px 16px;background:var(--peach);border-radius:20px}
+/* ── 목록 요약 (총 권수·총 쪽수 — 라벨·숫자 한 줄 슬림 카드) ── */
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 10px;background:none;border:0}
+.summary div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:9px 13px;background:var(--peach);border-radius:14px}
 .summary div+div{border-left:0;background:var(--lav)}
-.summary span{display:block;color:#6E6759;font-size:.82rem;font-weight:650;margin-bottom:2px}
-.summary strong{font-size:1.42rem;font-weight:800;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.summary span{color:#6E6759;font-size:.79rem;font-weight:650;white-space:nowrap}
+.summary strong{font-size:1.12rem;font-weight:800;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 
 .list-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:0 14px 6px;border-bottom:0}
 .list-actions button{background:var(--sand);border-color:transparent;min-height:40px;font-size:.9rem;padding:8px 16px}
@@ -183,8 +183,8 @@ legend{margin-bottom:8px}
   .book-search{padding:14px}
   .read-date{grid-template-columns:auto minmax(0,1fr)}
   .hit-actions button{font-size:.8rem}
-  .summary{padding-inline:10px;gap:8px}
-  .summary div{padding:12px 13px;border-radius:18px}
-  .summary strong{font-size:1.24rem}
+  .summary{padding-inline:10px;gap:7px}
+  .summary div{padding:8px 10px;border-radius:12px;gap:4px}
+  .summary strong{font-size:1.02rem}
   #records{padding-inline:8px}
 }
