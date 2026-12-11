@@ -7,9 +7,10 @@
   <meta name="theme-color" content="#faedb1">
   <meta name="description" content="책 바코드로 남기는 우리 집 독서 기록">
   <title>우리 집 책장</title>
-  <link rel="stylesheet" href="./style.css?v=20261210-1">
-  <script src="./shelf-data.js?v=20261211-fast10"></script>
-  <script type="module" src="./client.js?v=20261211-fast10"></script>
+  <link rel="stylesheet" href="./style.css?v=20261211-search2">
+  <script src="./shelf-data.js?v=20261211-search2"></script>
+  <script type="module" src="./client.js?v=20261211-search2"></script>
+  <script src="./search.js?v=20261211-search2" defer></script>
 </head>
 <body>
   <main>
@@ -46,6 +47,23 @@
         <button type="button" id="manual" class="quiet">책 정보 직접 입력</button>
       </div>
       <p id="lookup-status" class="status" role="status" hidden></p>
+      <section class="book-search" id="book-search" aria-labelledby="book-search-title">
+        <h2 id="book-search-title">도서명 직접 검색</h2>
+        <p class="hint">ISBN이 없어도 괜찮아요. 제목으로 찾아 바로 책장에 담아요.</p>
+        <form id="title-search" class="lookup">
+          <label for="search-q">도서명</label>
+          <div class="inline">
+            <input id="search-q" type="search" maxlength="120" placeholder="예: 아몬드, Pete the Cat" autocomplete="off" enterkeyhint="search">
+            <button type="submit">검색</button>
+          </div>
+        </form>
+        <div class="read-date">
+          <label for="search-date">읽은 날짜</label>
+          <input id="search-date" type="date">
+        </div>
+        <p id="search-status" class="status" role="status" hidden></p>
+        <ul id="search-results"></ul>
+      </section>
       <form id="details" class="details" hidden>
         <h2 id="details-heading">책 정보</h2>
         <div class="book-form">
@@ -102,5 +120,6 @@
       <dl id="book-dialog-info"></dl>
     </dialog>
   </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

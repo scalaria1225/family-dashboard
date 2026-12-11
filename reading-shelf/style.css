@@ -64,6 +64,7 @@ fieldset{border:0;padding:0;margin:13px 0}
 [hidden]{display:none!important}
 @media(max-width:365px){#new-panel{padding:12px} .record-open{padding-inline:10px;gap:8px}.book-form{grid-template-columns:58px minmax(0,1fr)}.cover.large{width:58px;height:82px}.record-meta{font-size:.8rem}}
 
+
 .access-status{padding:18px 22px}
 
 .masthead-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -81,6 +82,29 @@ fieldset{border:0;padding:0;margin:13px 0}
 #book-dialog{width:min(calc(100% - 32px),440px);max-height:85vh;padding:20px;border:1px solid var(--rule);border-radius:14px;color:var(--ink);overflow:auto}
 #book-dialog::backdrop{background:#20251f80}
 .book-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+
+/* 도서명 직접 검색 */
+.book-search{margin-top:14px;border:1px solid var(--rule);border-radius:15px;padding:18px;background:#fcfcf7}
+.book-search h2{font-size:1.1rem}
+.book-search .hint{color:var(--muted);font-size:.86rem;margin:3px 0 0}
+.book-search .lookup{margin:13px 0 0}
+.read-date{display:grid;grid-template-columns:auto minmax(0,168px);align-items:center;gap:10px;margin-top:12px;font-size:.88rem;color:var(--muted)}
+.read-date input{min-height:42px;font-size:.95rem}
+#search-results{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#search-results:not(:empty){margin-top:12px}
+.hit{display:grid;grid-template-columns:48px minmax(0,1fr);gap:11px;border:1px solid var(--rule);border-radius:12px;padding:10px;background:#fff}
+.hit-body{display:grid;gap:2px;align-content:start;min-width:0}
+.hit-title{font-weight:750;font-size:.97rem;line-height:1.35;overflow-wrap:anywhere}
+.hit-byline{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.hit-isbn{font-size:.76rem;color:#7c8174;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hit-actions{display:flex;gap:6px;margin-top:8px}
+.hit-actions button{flex:1 1 0;min-width:0;min-height:39px;padding:6px 4px;font-size:.85rem;border-radius:9px;white-space:normal;line-height:1.2}
+.hit-actions .natural{background:var(--accent);border-color:var(--accent);color:#fff}
+.hit-actions button.done,.hit-actions button.done:disabled{background:#eef4ea;border-color:#dbe6d5;color:#48694f;opacity:1;cursor:default}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100% - 32px);background:#22251e;color:#fff;padding:12px 18px;border-radius:12px;font-size:.92rem;font-weight:650;line-height:1.4;text-align:center;box-shadow:0 8px 24px #22251e40;z-index:60}
+.toast.toast-in{animation:toast-in .22s ease-out}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:365px){.book-search{padding:14px}.read-date{grid-template-columns:auto minmax(0,1fr)}.hit-actions button{font-size:.8rem}}
 #book-dialog-title{overflow-wrap:anywhere}
 #book-dialog-info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;margin-bottom:0}
 #book-dialog-info dt{color:var(--muted)}
