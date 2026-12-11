@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#faedb1">
   <meta name="description" content="책 바코드로 남기는 우리 집 독서 기록">
   <title>우리 집 책장</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-search2">
-  <script src="./shelf-data.js?v=20261211-search2"></script>
-  <script type="module" src="./client.js?v=20261211-search2"></script>
-  <script src="./search.js?v=20261211-search2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261211-delete1">
+  <script src="./shelf-data.js?v=20261211-delete1"></script>
+  <script type="module" src="./client.js?v=20261211-delete1"></script>
+  <script src="./search.js?v=20261211-delete1" defer></script>
 </head>
 <body>
   <main>
@@ -105,8 +105,10 @@
       <div id="list-actions" class="list-actions" hidden>
         <button id="toggle-selection" type="button">선택</button>
         <button id="move-selection" type="button" hidden></button>
+        <button id="delete-selection" type="button" class="danger" hidden>선택 삭제</button>
       </div>
       <p id="move-status" class="status" role="status" hidden></p>
+      <p id="delete-status" class="status" role="status" hidden></p>
       <p id="missing" class="subtle" hidden></p>
       <p id="list-status" class="status" role="status"></p>
       <ul id="records"></ul>
@@ -118,6 +120,10 @@
       </div>
       <div id="book-dialog-cover" class="cover large"></div>
       <dl id="book-dialog-info"></dl>
+      <p id="book-dialog-status" class="status" role="status" hidden></p>
+      <div class="book-dialog-actions">
+        <button id="delete-book" type="button" class="danger">이 책 삭제</button>
+      </div>
     </dialog>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

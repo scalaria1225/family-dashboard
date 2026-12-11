@@ -4,11 +4,12 @@
    원본 앱(client.js)은 화면만 담당하고, 데이터는 모두 /api/* 로
    주고받습니다. 이 파일이 window.fetch 를 가로채서
 
-     GET  /api/access
-     GET  /api/records?child=&language=
-     POST /api/records?child=
-     POST /api/records/move
-     GET  /api/books?isbn=
+     GET    /api/access
+     GET    /api/records?child=&language=
+     POST   /api/records?child=
+     DELETE /api/records   { ids: [...] }  (또는 /api/records/<id>)
+     POST   /api/records/move
+     GET    /api/books?isbn=
 
    를 ① 이 기기의 localStorage ② 가족 공용 Supabase
    (family_state 테이블의 reading_shelf 행) 로 처리합니다.
@@ -1105,6 +1106,40 @@
     return jsonResponse(200, publicRecord(saved));
   }
 
+  /* 기록 삭제 — 실제로 지우지 않고 deleted 표시(tombstone)만 남깁니다.
+     그래야 다른 기기·새로고침에서 예전 기록으로 다시 살아나지 않습니다.
+     (listFor·buildShelfIndex 는 deleted 기록을 건너뜁니다.) */
+  function handleDelete(query, body, pathId) {
+    var ids = [];
+    if (pathId) ids.push(pathId);
+    if (body && Array.isArray(body.ids)) ids = ids.concat(body.ids);
+    else if (body && body.id) ids.push(String(body.id));
+    if (query && query.get('id')) ids.push(query.get('id'));
+
+    var seen = {};
+    var deleted = 0;
+    var stamp = Date.now();
+    ids.forEach(function (id) {
+      id = String(id || '').trim();
+      if (!id || seen[id]) return;
+      seen[id] = 1;
+      var r = records[id];
+      if (!r || r.deleted) return;
+      r.deleted = true;
+      r.updatedAt = stamp;
+      deleted++;
+    });
+    if (deleted) {
+      markShelfIndexDirty();
+      changeSeq++;
+      dirty = true;
+      saveLocal();
+      notifyApply();
+      schedulePush();
+    }
+    return jsonResponse(200, { deleted: deleted, total: Object.keys(records).length });
+  }
+
   function handleMove(body) {
     var ids = (body && body.ids) || [];
     var to = body && body.to;
@@ -1161,6 +1196,14 @@
     var method = String((init && init.method) || 'GET').toUpperCase();
     var path = url.pathname;
     var name = '';
+    /* DELETE /api/records/<id> (한 권 바로 삭제) */
+    var one = path.match(/\/api\/records\/([^\/]+)$/);
+    if (one && method === 'DELETE') {
+      var rid = '';
+      try { rid = decodeURIComponent(one[1]); } catch (e) { rid = one[1]; }
+      if (rid === 'move') return null;
+      return parseBody(init).then(function (body) { return handleDelete(query, body, rid); });
+    }
     var m = path.match(/\/api\/(access|records|books|search)(\/move)?$/);
     if (!m) return null;
     name = m[1] + (m[2] || '');
@@ -1170,6 +1213,9 @@
     if (name === 'records' && method === 'GET') return handleRecordsGet(query);
     if (name === 'records' && method === 'POST') {
       return parseBody(init).then(function (body) { return handleRecordsPost(query, body); });
+    }
+    if (name === 'records' && method === 'DELETE') {
+      return parseBody(init).then(function (body) { return handleDelete(query, body, ''); });
     }
     if (name === 'records/move' && method === 'POST') {
       return parseBody(init).then(function (body) { return handleMove(body); });

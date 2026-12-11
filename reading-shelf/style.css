@@ -74,8 +74,11 @@ fieldset{border:0;padding:0;margin:13px 0}
 .child-option+button{background:#fdf1f3;border-color:#f1dce2}
 .language-field{display:block;margin-top:12px}
 
-.list-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 16px;border-bottom:1px solid var(--rule)}
+.list-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:8px 16px;border-bottom:1px solid var(--rule)}
 #move-selection{background:var(--accent);border-color:var(--accent);color:white;white-space:normal}
+.danger{color:#94323f;border-color:#e6d3d6;background:#fdf4f5;white-space:normal}
+.danger:active{background:#f8e7ea}
+.book-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
 .record-check{display:grid;place-items:center;flex:none;width:44px;min-height:44px;cursor:pointer}
 .record-check input[type=checkbox]{display:block;min-height:0;width:19px;height:19px;margin:0;accent-color:var(--accent)}
 .record-open:focus-visible{outline-offset:-3px}
