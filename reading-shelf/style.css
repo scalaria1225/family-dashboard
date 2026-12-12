@@ -177,8 +177,8 @@ body.home-view h1{font-size:2.02rem;font-weight:900;letter-spacing:-.075em;color
 body.home-view .brand-sub{display:block;margin-top:8px;font-size:.62rem;font-weight:800;letter-spacing:.15em;color:#0A4FE8;white-space:nowrap}
 
 /* 일러스트 히어로 */
-.hero{display:grid;gap:0;margin:0 0 20px}
-.hero-row{list-style:none;display:flex;align-items:flex-end;justify-content:space-between;gap:0;margin:0;padding:0 4px}
+.hero{display:grid;gap:0;margin:0 auto 20px;max-width:424px}
+.hero-row{list-style:none;display:flex;align-items:flex-end;justify-content:space-between;gap:0;margin:0 auto;padding:0 4px;width:100%;max-width:404px}
 .hero-row img{display:block;width:auto}
 .hero-row-top{height:96px}
 .h-lamp img{height:94px}
