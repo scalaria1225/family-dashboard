@@ -487,7 +487,7 @@ a{color:inherit;text-decoration:none;}
 <main class="wrap">
   <section class="hero">
     <h2>단어 카드를 한 장씩 넘겨요</h2>
-    <p>카드를 눌러 뜻을 확인하고, 통과하면 별 1개! 하루 별 3개를 3일 연속 모으면 그 단어는 졸업해요. 🎓</p>
+    <p>카드를 눌러 뜻을 확인하고, 통과하면 별 1개! 한 단어로 별 3개를 다 채울 때까지 같은 단어가 계속 나와요. 하루 별 3개를 3일 연속 모으면 그 단어는 졸업해요. 🎓</p>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="별 모으기 메뉴">
@@ -691,7 +691,7 @@ a{color:inherit;text-decoration:none;}
   </div>
 </div>
 
-<script src="../cloud-sync.js"></script>
+<script src="../cloud-sync.js?v=20261212-stars"></script>
 <script>
 'use strict';
 /* =========================================================================
@@ -784,6 +784,7 @@ var starDb = { v:1, words:{}, _rev:'', _up:0 };
 var starHadLocal = false;
 var applyingRemote = false;
 var starsPulled = false;    /* 가족 클라우드 기록을 한 번 받았는지 */
+var pullSettled = false;    /* 서버에서 한 번 받아 오기를 끝냈는지 (받기 전에는 올리지 않는다) */
 var localTouched = false;   /* 이 기기에서 사용자가 별을 실제로 바꿨는지 */
 var yeseoWords = [];
 var wordCacheHad = false;
@@ -834,8 +835,9 @@ function saveStars(){
     starDb._up = Date.now();
   }
   try { window.localStorage.setItem(STAR_KEY, JSON.stringify(starDb)); } catch(e){}
-  /* 받기 전에 이 기기의 빈 기록이 남의 기록을 덮어쓰지 않게 */
-  if(!applyingRemote && window.starSync && (starsPulled || localTouched)) window.starSync.onLocalChange();
+  /* 받기 전에 이 기기의 빈 기록이 남의 기록을 덮어쓰지 않게:
+     서버에서 한 번 받아 보기를 마친 뒤에만 올린다(받기 전 올리면 다른 기기의 별을 지울 수 있음) */
+  if(!applyingRemote && window.starSync && pullSettled && (starsPulled || localTouched)) window.starSync.onLocalChange();
 }
 
 function loadWordCache(){
@@ -1493,10 +1495,33 @@ function passCard(){
       if(soundOn) note(1568, 0, .16, .04);
       setTimeout(function(){
         view.busy = false;
-        goNext();
+        stayOnCard();                     /* 별이 모자라면 같은 단어로 한 번 더 */
       }, 480);
     }
   });
+}
+
+/* 같은 단어로 한 번 더 — 카드를 앞면으로 돌려 놓고 별을 채운다.
+   (예전에는 별 1개를 받을 때마다 다음 단어로 넘어가서, 단어마다 별이 1개씩만 쌓이고
+    하루가 지나면 0으로 돌아가 아이가 별 3개를 모을 수 없었습니다.) */
+function stayOnCard(){
+  var key = view.cur;
+  if(!key){ goNext(); return; }
+  var r = starDb.words[key];
+  if(!r || deckKeys().indexOf(key) < 0){ goNext(); return; }
+  var s = todayStars(r);
+  if(s >= 3){ goNext(); return; }
+  var flipEl = $('flip');
+  if(flipEl) flipEl.classList.remove('flipped');
+  view.flipped = false;
+  view.review = false;
+  renderCard();
+  renderProgress();
+  renderSummary();
+  renderList();
+  primeCardAudio();
+  var left = 3 - s;
+  toast(left === 1 ? '⭐ 별 하나 더! 한 번 더 읽으면 3개 완성!' : '⭐ 별 ' + s + '/3 · 같은 단어를 한 번 더 읽어 봐요');
 }
 
 function skipCard(){
@@ -1565,7 +1590,11 @@ function renderCard(){
   }
   if($('b-mean')) $('b-mean').textContent = meaning;
   if($('b-word')) $('b-word').textContent = word;
-  if($('f-kicker')) $('f-kicker').textContent = view.review ? '오늘 다 모은 단어 · 복습' : '이 단어를 읽어 봐요';
+  if($('f-kicker')){
+    var _s = todayStars(r);
+    $('f-kicker').textContent = view.review ? '오늘 다 모은 단어 · 복습'
+      : (_s > 0 ? '한 번 더 읽어 봐요' : '이 단어를 읽어 봐요');
+  }
   if($('btn-pass')) $('btn-pass').hidden = view.review;
   if($('btn-skip')) $('btn-skip').hidden = view.review;
   if($('btn-review-next')) $('btn-review-next').hidden = !view.review;
@@ -2067,13 +2096,40 @@ function startSync(){
     hadLocal: starHadLocal,
     getState: function(){ return starDb; },
     applyState: applyRemoteStars,
-    onStatus: updateSyncBadge
+    onStatus: updateSyncBadge,
+    onPull: function(r){
+      if(!r || !r.ok) return;          /* 못 받았으면 올리지 않고 다음 기회를 기다린다 */
+      if(pullSettled) return;
+      pullSettled = true;
+      if(localTouched && !starsPulled && starSync){
+        starSync.dirty = true;
+        starSync.onLocalChange();
+      }
+    }
   });
   window.starSync = starSync;
   starSync.init();
+  /* 받기 전 올리지 않기(pullSettled) — onPull이 없는 예전 캐시가 물려도 저장이 막히지 않도록 한 번 더 확인한다 */
+  try {
+    starSync.pull().then(function(){
+      if(!pullSettled){
+        pullSettled = true;
+        if(localTouched && !starsPulled && starSync){ starSync.dirty = true; starSync.onLocalChange(); }
+      }
+    });
+  } catch(e){ pullSettled = true; }
 }
 
 /* ------------------------- 15. 시작 ------------------------- */
+window.addEventListener('pageshow', function(e){
+  if(!e || !e.persisted) return;      /* 뒤로 갔다 돌아온 페이지: 저장된 기록을 다시 읽고 서버와 맞춘다 */
+  loadStars();
+  ensureRecords();
+  renderAll();
+  if(starSync){ try { starSync.pull(); } catch(err){} }
+  if(wordsSync){ try { wordsSync.pull(); } catch(err){} }
+});
+
 loadStars();
 loadWordCache();
 today = todayStr();

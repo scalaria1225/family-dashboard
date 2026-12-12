@@ -89,13 +89,19 @@
     }
 
     /* ---------- 서버 → 이 기기 ---------- */
+    function notifyPull(ok) {
+      try { if (opts.onPull) opts.onPull({ ok: !!ok }); } catch (e) {}
+    }
+
     function pull() {
+      var okPull = false;
       return fetch(rowUrl('&select=data,updated_at'), { headers: headers(), cache: 'no-store' })
         .then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.json();
         })
         .then(function (rows) {
+          okPull = true;
           if (!rows || !rows.length) {
             /* DB가 비어 있음 → 이 기기에 이미 저장된 자료가 있으면 초기값으로 올린다 */
             if (hadLocal && getState()) { sync.dirty = true; pushNow(); }
@@ -118,6 +124,10 @@
         })
         .catch(function (e) {
           setStatus(global.navigator && global.navigator.onLine === false ? 'offline' : 'error', e && e.message);
+        })
+        .then(function (v) {
+          notifyPull(okPull);
+          return v;
         });
     }
 
