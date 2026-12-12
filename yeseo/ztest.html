@@ -906,6 +906,16 @@ function graduatedKeys(){
     });
 }
 
+/* 오늘 계산에 넣을 단어 — 아직 남은 단어 + 오늘 3개를 채워 졸업한 단어.
+   (졸업한 단어를 빼면 그 단어의 별 3개가 '오늘 별'에서 빠져 숫자가 3개 줄어듭니다) */
+function todayGradKeys(){
+  return Object.keys(starDb.words).filter(function(k){
+    var r = starDb.words[k];
+    return r && r.graduated && r.lastDate === todayStr();
+  });
+}
+function todayScopeKeys(){ return deckKeys().concat(todayGradKeys()); }
+
 function recOf(key){
   if(!key) return null;
   var r = starDb.words[key];
@@ -1544,7 +1554,7 @@ function renderStars(count, pending){
 
 function renderProgress(){
   var pend = pendingKeys();
-  var all = deckKeys();
+  var all = todayScopeKeys();
   var doneCount = 0, starsToday = 0;
   all.forEach(function(k){
     var s = todayStars(starDb.words[k]);
@@ -1602,12 +1612,7 @@ function renderCard(){
 }
 
 function renderSummary(){
-  var keys = deckKeys();
-  var todayGrad = Object.keys(starDb.words).filter(function(k){
-    var r = starDb.words[k];
-    return r && r.graduated && r.lastDate === todayStr();
-  });
-  var all = keys.concat(todayGrad);
+  var all = todayScopeKeys();
   var total = 0, done = 0, streakMax = 0;
   all.forEach(function(k){
     var r = starDb.words[k];
@@ -1621,7 +1626,7 @@ function renderSummary(){
   if($('stat-grad')) $('stat-grad').textContent = String(graduatedKeys().length);
   if($('stat-bar')) $('stat-bar').style.width = (all.length ? Math.round(done / all.length * 100) : 0) + '%';
   if($('stat-streak')) $('stat-streak').textContent = streakMax > 0 ? ('연속 ' + streakMax + '일') : '';
-  if($('deck-count')) $('deck-count').textContent = String(keys.length);
+  if($('deck-count')) $('deck-count').textContent = String(deckKeys().length);
   if($('tab-grad-cnt')) $('tab-grad-cnt').textContent = String(graduatedKeys().length);
 }
 
