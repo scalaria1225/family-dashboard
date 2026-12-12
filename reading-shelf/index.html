@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261212-icon1">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261212-icon1">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261212-icon1">
-  <link rel="stylesheet" href="./style.css?v=20261212-slim1">
+  <link rel="stylesheet" href="./style.css?v=20261213-cute1">
   <script src="./shelf-data.js?v=20261211-delete1"></script>
   <script type="module" src="./client.js?v=20261211-delete1"></script>
   <script src="./search.js?v=20261211-delete1" defer></script>
@@ -23,6 +23,7 @@
         <h1>우리 집 책장</h1>
         <button type="button" id="switch-child" class="quiet" hidden>책장 선택</button>
       </div>
+      <p class="brand-sub">YEHYUN &amp; YESEO · READING ARCHIVE</p>
       <h2 id="child-title" hidden></h2>
       <nav aria-label="독서 기록" id="tabs" hidden>
         <button type="button" id="new-tab" aria-current="page">책 기록</button>
@@ -32,9 +33,29 @@
     </header>
     <p id="access-status" class="status access-status" role="status">책장을 여는 중이에요…</p>
     <section class="child-picker" id="child-picker" aria-label="책장 선택" hidden>
+      <div class="hero" aria-hidden="true">
+        <ul class="hero-row hero-row-top">
+          <li class="h-lamp"><img src="./assets/illus/lamp.png" alt=""></li>
+          <li class="h-dog"><img src="./assets/illus/dog-chair.png" alt=""></li>
+          <li class="h-fish"><img src="./assets/illus/fish-board.png" alt=""></li>
+        </ul>
+        <div class="hero-shelf">
+          <img class="shelf-art" src="./assets/illus/shelf.svg" alt="" width="300" height="262">
+          <img class="shelf-cat" src="./assets/illus/cat.png" alt="">
+        </div>
+        <ul class="hero-row hero-row-bottom">
+          <li class="h-plant"><img src="./assets/illus/plant.png" alt=""></li>
+          <li class="h-mole"><img src="./assets/illus/mole.png" alt=""></li>
+          <li class="h-cow"><img src="./assets/illus/cow.png" alt=""></li>
+          <li class="h-egg"><img src="./assets/illus/egg.png" alt=""></li>
+          <li class="h-hero"><img src="./assets/illus/hero.png" alt=""></li>
+        </ul>
+      </div>
       <h2 class="picker-title">누구의 책장을 볼까요?</h2>
-      <button type="button" id="yehyun" class="child-option"><span class="child-name">이예현</span><span class="child-sub">한글책 · 영어책</span></button>
-      <button type="button" id="yeseo" class="child-option"><span class="child-name">이예서</span><span class="child-sub">한글책 · 영어책</span></button>
+      <div class="picker-cards">
+        <button type="button" id="yehyun" class="child-option"><span class="child-line"><span class="child-name">이예현</span><span class="child-sub">한글책 · 영어책</span></span></button>
+        <button type="button" id="yeseo" class="child-option"><span class="child-line"><span class="child-name">이예서</span><span class="child-sub">한글책 · 영어책</span></span></button>
+      </div>
       <p class="picker-note">책 뒤표지 바코드로 하루 한 권씩 남기는 우리 집 책장이에요.</p>
     </section>
     <section id="new-panel" aria-labelledby="new-tab" hidden>
@@ -133,5 +154,14 @@
     </dialog>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    (function () {
+      var picker = document.getElementById('child-picker');
+      if (!picker) return;
+      function sync() { document.body.classList.toggle('home-view', !picker.hidden); }
+      sync();
+      new MutationObserver(sync).observe(picker, { attributes: true, attributeFilter: ['hidden'] });
+    })();
+  </script>
 </body>
 </html>

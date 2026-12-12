@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 262" width="300" height="262" role="img" aria-label="알록달록한 책이 꽂힌 귀여운 책장 그림">
+  <g stroke="#111111" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 책장 몸통 -->
+    <rect x="20" y="14" width="260" height="232" rx="14" fill="#F8EDDA" stroke-width="10"/>
+    <!-- 선반 -->
+    <rect x="20" y="120" width="260" height="20" rx="10" fill="#DDA260" stroke-width="8"/>
+  </g>
+  <g stroke="#111111" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 위 칸 책 -->
+    <rect x="36" y="60" width="30" height="60" rx="6" fill="#0A4FE8"/>
+    <rect x="70" y="74" width="22" height="46" rx="6" fill="#F5D400"/>
+    <rect x="96" y="56" width="30" height="64" rx="6" fill="#FFFFFF"/>
+    <rect x="130" y="78" width="26" height="42" rx="6" fill="#5FAF3F"/>
+    <rect x="160" y="62" width="30" height="58" rx="6" fill="#EDA894"/>
+    <rect x="194" y="72" width="22" height="48" rx="6" fill="#E8651B"/>
+    <!-- 위 칸 오른쪽에 눕혀 둔 책 두 권 -->
+    <rect x="226" y="92" width="36" height="13" rx="6" fill="#F5D400"/>
+    <rect x="222" y="105" width="42" height="14" rx="7" fill="#0A4FE8"/>
+    <!-- 아래 칸 책 -->
+    <rect x="36" y="172" width="28" height="64" rx="6" fill="#F5D400"/>
+    <rect x="68" y="186" width="22" height="50" rx="6" fill="#0A4FE8"/>
+    <rect x="94" y="176" width="28" height="60" rx="6" fill="#EDA894"/>
+    <rect x="126" y="192" width="30" height="44" rx="6" fill="#5FAF3F"/>
+    <rect x="160" y="180" width="24" height="56" rx="6" fill="#FFFFFF"/>
+    <rect x="188" y="188" width="26" height="48" rx="6" fill="#8B5A3C"/>
+    <!-- 아래 칸 오른쪽에 기댄 책 -->
+    <g transform="rotate(12 220 236)">
+      <rect x="220" y="186" width="26" height="50" rx="6" fill="#0A4FE8"/>
+    </g>
+  </g>
+  <!-- 책등 결 -->
+  <g stroke="#111111" stroke-width="4.5" stroke-linecap="round">
+    <path d="M103 68h16M103 78h16"/>
+    <path d="M167 74h16"/>
+    <path d="M99 198h18"/>
+    <path d="M166 194h12"/>
+  </g>
+</svg>
