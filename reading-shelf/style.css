@@ -184,9 +184,9 @@ body.home-view .brand-sub{display:block;margin-top:8px;font-size:.62rem;font-wei
 .h-lamp img{height:94px}
 .h-dog img{height:96px}
 .h-fish img{height:49px}
-.hero-shelf{position:relative;display:block;width:172px;margin:52px auto 0}
-.hero-shelf .shelf-art{width:172px;height:auto;display:block}
-.hero-shelf .shelf-cat{position:absolute;top:-61px;right:8px;width:100px;height:auto;display:block}
+.hero-shelf{position:relative;display:block;width:190px;margin:50px auto 0}
+.hero-shelf .shelf-art{width:190px;height:auto;display:block}
+.hero-shelf .shelf-cat{position:absolute;top:-56px;right:10px;width:92px;height:auto;display:block}
 .hero-row-bottom{height:62px;margin-top:14px;padding:0 2px}
 .h-plant img{height:56px}
 .h-mole img{height:53px}
@@ -205,7 +205,7 @@ body.home-view .brand-sub{display:block;margin-top:8px;font-size:.62rem;font-wei
 .child-line{display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:0}
 .child-picker .child-name{font-size:1.2rem;font-weight:900;letter-spacing:-.045em;line-height:1.2}
 .child-picker .child-sub{font-size:.79rem;font-weight:700;color:#8A8477}
-.child-picker .picker-note{margin:18px 0 0;padding:0;font-size:.8rem;color:#8C8578;text-align:center;line-height:1.6;text-wrap:balance}
+.child-picker .picker-note{margin:18px 0 0;padding:0;font-size:.8rem;color:#8C8578;text-align:center;line-height:1.6;word-break:keep-all}
 
 @media(max-width:365px){
   body.home-view h1{font-size:1.82rem}
@@ -214,9 +214,9 @@ body.home-view .brand-sub{display:block;margin-top:8px;font-size:.62rem;font-wei
   .h-lamp img{height:84px}
   .h-dog img{height:86px}
   .h-fish img{height:43px}
-  .hero-shelf{width:154px;margin-top:48px}
-  .hero-shelf .shelf-art{width:154px}
-  .hero-shelf .shelf-cat{top:-56px;right:6px;width:92px}
+  .hero-shelf{width:168px;margin-top:46px}
+  .hero-shelf .shelf-art{width:168px}
+  .hero-shelf .shelf-cat{top:-49px;right:8px;width:82px}
   .hero-row-bottom{height:56px;margin-top:12px}
   .h-plant img{height:50px}
   .h-mole img{height:47px}
