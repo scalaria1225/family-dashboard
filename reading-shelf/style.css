@@ -60,15 +60,20 @@ input[type=date]{appearance:none}
 .access-status{padding:0 20px 10px;font-size:.86rem}
 
 /* ── 책장 선택 (첫 화면) ── */
-.child-picker{padding:14px 18px 26px;display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 150px)}
-.picker-title{font-size:1.04rem;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin:0 2px 4px}
-.child-option{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;min-height:96px;padding:0 24px;background:var(--peach);border:none;border-radius:24px;color:var(--ink);box-shadow:0 1px 2px rgba(30,30,28,.03)}
-.child-name{font-size:1.22rem;font-weight:800;letter-spacing:-.03em;line-height:1.25}
-.child-sub{font-size:.82rem;font-weight:600;color:#8C8175}
-.child-option::after{content:"\203A";position:absolute;right:22px;top:50%;transform:translateY(-54%);font-size:1.7rem;font-weight:600;color:#AFA392;line-height:1}
-.child-option+button{background:var(--lav)}
-.child-option:active{filter:brightness(.97)}
-.picker-note{margin:auto 2px 0;padding-top:22px;font-size:.85rem;color:var(--muted);text-align:center;line-height:1.55}
+.child-picker{position:relative;padding:0 24px 96px;display:flex;flex-direction:column}
+.picker-block{width:100%;max-width:452px;margin:0 auto}
+.picker-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 14px}
+.picker-title{font-size:1rem;font-weight:800;letter-spacing:-.035em;color:var(--ink);margin:0;flex:0 0 auto;white-space:nowrap;line-height:1.35}
+.picker-note{flex:1 1 auto;min-width:0;margin:0 0 2px;font-size:.7rem;font-weight:600;letter-spacing:-.01em;color:#9C9587;text-align:right;line-height:1.45;word-break:keep-all}
+.picker-cards{display:grid;gap:12px}
+.child-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:80px;padding:15px 20px 15px 22px;text-align:left;background:#FFFFFF;border:2.5px solid #141414;border-radius:20px;box-shadow:0 3px 0 #141414;color:var(--ink);white-space:normal}
+.child-option+.child-option{background:#FFFCF1}
+.child-option:active{transform:translateY(2px);box-shadow:0 1px 0 #141414}
+.child-line{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}
+.child-name{font-size:1.18rem;font-weight:800;letter-spacing:-.045em;line-height:1.2}
+.child-sub{font-size:.8rem;font-weight:600;color:#8C8175;letter-spacing:-.01em}
+.child-option::after{content:"\203A";flex:none;margin-left:auto;font-size:1.5rem;font-weight:800;color:#0A4FE8;line-height:1;transform:translateY(-1px)}
+.picker-cat{display:none}
 
 /* ── 책 기록 ── */
 #new-panel{padding:4px 14px 0}
@@ -170,68 +175,31 @@ legend{margin-bottom:8px}
 
 [hidden]{display:none!important}
 
-/* ── 첫 화면: 책방 홈페이지 (2026-12-13) ── */
-.brand-sub{display:none}
-body.home-view .masthead{padding:24px 22px 0}
-body.home-view h1{font-size:2.02rem;font-weight:900;letter-spacing:-.075em;color:#0A4FE8;line-height:1.08}
-body.home-view .brand-sub{display:block;margin-top:8px;font-size:.62rem;font-weight:800;letter-spacing:.15em;color:#0A4FE8;white-space:nowrap}
-
-/* 일러스트 히어로 */
-.hero{display:grid;gap:0;margin:0 auto 20px;max-width:424px}
-.hero-row{list-style:none;display:flex;align-items:flex-end;justify-content:space-between;gap:0;margin:0 auto;padding:0 4px;width:100%;max-width:404px}
-.hero-row img{display:block;width:auto}
-.hero-row-top{height:96px}
-.h-lamp img{height:94px}
-.h-dog img{height:96px}
-.h-fish img{height:49px}
-.hero-shelf{position:relative;display:block;width:190px;margin:50px auto 0}
-.hero-shelf .shelf-art{width:190px;height:auto;display:block}
-.hero-shelf .shelf-cat{position:absolute;top:-56px;right:10px;width:92px;height:auto;display:block}
-.hero-row-bottom{height:62px;margin-top:14px;padding:0 2px}
-.h-plant img{height:56px}
-.h-mole img{height:53px}
-.h-cow img{height:45px}
-.h-egg img{height:45px}
-.h-hero img{height:58px}
-
-/* 책장 선택 카드 */
-.child-picker{padding:12px 20px 28px;justify-content:flex-start}
-.child-picker .picker-title{font-size:1rem;font-weight:800;letter-spacing:-.03em;color:#3B392F;margin:0 0 11px 3px}
-.picker-cards{display:grid;gap:10px}
-.child-picker .child-option{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-height:76px;padding:0 20px 0 22px;background:#FFFFFF;border:2.5px solid #141414;border-radius:20px;box-shadow:0 3px 0 #141414;color:var(--ink)}
-.child-picker .child-option+.child-option{background:#FFFCF1}
-.child-picker .child-option:active{transform:translateY(2px);box-shadow:0 1px 0 #141414;filter:none}
-.child-picker .child-option::after{content:"\203A";position:static;top:auto;right:auto;transform:none;margin-left:auto;font-size:1.65rem;font-weight:800;color:#0A4FE8;line-height:1}
-.child-line{display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:0}
-.child-picker .child-name{font-size:1.2rem;font-weight:900;letter-spacing:-.045em;line-height:1.2}
-.child-picker .child-sub{font-size:.79rem;font-weight:700;color:#8A8477}
-.child-picker .picker-note{margin:18px 0 0;padding:0;font-size:.8rem;color:#8C8578;text-align:center;line-height:1.6;word-break:keep-all}
+/* ── 첫 화면: Our Little Library (2026-12-13 시안) ── */
+.home-brand{display:none}
+body.home-view{background:#FAF9F5}
+body.home-view main{position:relative;display:flex;flex-direction:column;justify-content:center;padding-bottom:0}
+body.home-view .masthead{width:100%;max-width:500px;margin:0 auto;padding:0 24px}
+body.home-view .masthead-title{display:none}
+body.home-view .home-brand{display:flex;align-items:center;gap:12px;width:100%;max-width:452px;margin:0 auto 34px}
+body.home-view .home-brand-lamp{display:block;flex:none;height:56px;width:auto}
+body.home-view .home-brand-name{font-size:clamp(1.5rem,6.6vw,1.9rem);font-weight:900;letter-spacing:-.05em;line-height:1;color:#0A4FE8;white-space:nowrap}
+body.home-view .child-picker{padding-bottom:110px}
+body.home-view .picker-cat{display:block;position:absolute;right:-14px;bottom:0;width:126px;height:auto;pointer-events:none;user-select:none}
 
 @media(max-width:365px){
-  body.home-view h1{font-size:1.82rem}
-  body.home-view .brand-sub{font-size:.56rem;letter-spacing:.12em}
-  .hero-row-top{height:86px}
-  .h-lamp img{height:84px}
-  .h-dog img{height:86px}
-  .h-fish img{height:43px}
-  .hero-shelf{width:168px;margin-top:46px}
-  .hero-shelf .shelf-art{width:168px}
-  .hero-shelf .shelf-cat{top:-49px;right:8px;width:82px}
-  .hero-row-bottom{height:56px;margin-top:12px}
-  .h-plant img{height:50px}
-  .h-mole img{height:47px}
-  .h-cow img{height:40px}
-  .h-egg img{height:40px}
-  .h-hero img{height:52px}
-  .child-picker{padding-inline:16px}
-  .child-picker .child-option{min-height:70px;padding:0 16px 0 18px}
+  .picker-head{gap:8px}
+  .picker-title{font-size:.94rem}
+  .picker-note{font-size:.67rem}
+  .child-option{min-height:76px;padding:14px 16px 14px 18px}
+  body.home-view .child-picker{padding-inline:16px}
+  body.home-view .masthead{padding-inline:16px}
+  body.home-view .home-brand-lamp{height:48px}
+  body.home-view .picker-cat{width:108px}
 }
 @media(max-width:365px){
   .masthead{padding-inline:14px}
   #new-panel{padding:2px 10px 0}
-  .child-picker{padding-inline:14px;gap:8px}
-  .child-option{min-height:88px;padding:0 18px}
-  .child-name{font-size:1.12rem}
   .scanner,.details,.book-search{padding:16px 14px;border-radius:20px}
   .book-form{grid-template-columns:58px minmax(0,1fr);gap:10px}
   .cover.large{width:58px;height:82px;border-radius:12px}
