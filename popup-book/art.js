@@ -26,7 +26,7 @@
   // soft round shadow without filters (concentric ellipses)
   function softEllipse(cx, cy, rx, ry, col = '#6d5836', k = 1, rot = 0) {
     let s = '';
-    const steps = [[1, .07], [.78, .09], [.55, .11], [.32, .12]];
+    const steps = [[1, .032], [.86, .036], [.7, .038], [.54, .038], [.38, .036], [.22, .032]];
     for (const [sc, a] of steps) {
       s += `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx * sc)}" ry="${f(ry * sc)}" fill="${col}" opacity="${(a * k).toFixed(3)}"${rot ? ` transform="rotate(${rot} ${f(cx)} ${f(cy)})"` : ''}/>`;
     }
@@ -134,7 +134,7 @@
     s += `<text x="26" y="${H - 34}" font-family="Caveat, serif" font-size="19" fill="${INK}" fill-opacity=".55" transform="rotate(-90 26 ${H - 34})">pop-up book</text>`;
 
     // scene: arched shelf + open book + lamp
-    s += `<g transform="translate(${cx - 150} 96)">
+    s += `<g transform="translate(${cx - 172} 72) scale(1.14)">
       <path d="M26 176 V92 A66 66 0 0 1 158 92 V176 Z" fill="#f8eed8" stroke="${INK}" stroke-width="2.6" stroke-opacity=".9" stroke-linejoin="round"/>
       <path d="M40 176 V94 A52 52 0 0 1 144 94 V176" fill="none" stroke="${INK}" stroke-width="1.4" stroke-opacity=".4"/>
       <path d="M26 120 H158 M26 150 H158" stroke="${INK}" stroke-width="1.8" stroke-opacity=".5"/>
@@ -199,14 +199,21 @@
 
   function yehyunFloor() {
     let planks = '';
-    for (let i = 1; i < 14; i++) planks += `<path d="M0 ${i * 44} H620" stroke="${INK}" stroke-width="1" stroke-opacity=".13"/>`;
+    for (let i = 1; i < 11; i++) planks += `<path d="M0 ${i * 56} H620" stroke="${INK}" stroke-width="1.2" stroke-opacity=".18"/>`;
+    // staggered board ends
+    const r = rnd(31);
+    for (let row = 0; row < 10; row++) {
+      for (let k = 0; k < 3; k++) {
+        const x = 40 + r() * 520;
+        planks += `<path d="M${f(x)} ${row * 56} V${(row + 1) * 56}" stroke="${INK}" stroke-width="1.2" stroke-opacity=".13"/>`;
+      }
+    }
     return `<defs>
-      <radialGradient id="yfloor" cx="48%" cy="46%" r="62%"><stop offset="0%" stop-color="#fdf4e0"/><stop offset="100%" stop-color="#ecdcb8"/></radialGradient>
+      <radialGradient id="yfloor" cx="46%" cy="44%" r="64%"><stop offset="0%" stop-color="#fbf0d8"/><stop offset="100%" stop-color="#e8d3aa"/></radialGradient>
       ${glowGrad('ypool', '#ffe9a3', '.8')}
     </defs>
     <rect width="620" height="620" fill="url(#yfloor)"/>
     ${planks}
-    <g stroke="${INK}" stroke-width="1" stroke-opacity=".14"><path d="M140 0 V620 M320 0 V620 M490 0 V620"/></g>
     <g transform="translate(322 318)">
       <circle r="208" fill="#f6d5b6" opacity=".45"/>
       <circle r="196" fill="#fbe7ca" stroke="${INK}" stroke-width="2.2" stroke-opacity=".5"/>
@@ -310,8 +317,8 @@
         <linearGradient id="sysky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d6e5f5"/><stop offset="100%" stop-color="#eef4fb"/></linearGradient>
         ${glowGrad('sg1', '#fff0d8', '.5')}
       </defs>
-      <rect width="620" height="400" fill="#fbf5e8"/>
-      <rect width="620" height="400" fill="#f9e6ef" opacity=".2"/>
+      <rect width="620" height="400" fill="#f9f1df"/>
+      <rect width="620" height="400" fill="#f7dfe9" opacity=".26"/>
       <path d="M430 302 V178 A50 50 0 0 1 530 178 V302 Z" fill="url(#sysky)" stroke="${INK}" stroke-width="2.8" stroke-opacity=".92"/>
       <path d="M480 128 V302 M430 220 H530" stroke="${INK}" stroke-width="1.9" stroke-opacity=".5"/>
       <path d="M446 150 a9 9 0 1 0 7 14 a10 10 0 0 1 -7 -14 z" fill="#f7e6a8" stroke="${INK}" stroke-width="1.6" stroke-opacity=".65"/>
@@ -333,8 +340,8 @@
       const c = ['#f7dfa0', '#f2c0bb', '#cfe4d3'][i % 3];
       stars += `<path d="M${f(x)} ${f(y)} l3.2 7 l7.4 1 l-5.3 5.2 l1.2 7.4 l-6.5 -3.4 l-6.5 3.4 l1.2 -7.4 l-5.3 -5.2 l7.4 -1 z" fill="${c}" stroke="${INK}" stroke-width="1.3" stroke-opacity=".55" stroke-linejoin="round"/>`;
     }
-    return `<rect width="620" height="400" fill="#fbf5e9"/>
-      <rect width="620" height="400" fill="#e4eff8" opacity=".22"/>
+    return `<rect width="620" height="400" fill="#f9f1e1"/>
+      <rect width="620" height="400" fill="#dbe9f6" opacity=".26"/>
       <g>${stars}</g>
       ${bookCase(44, 212, 210, 184, 2, 517, { cols: ['#cfe4d3', '#f2c0bb', '#f7dfa0', '#d9cfe9'] })}
       ${bookCase(300, 140, 148, 256, 3, 619, { cols: ['#cfdff2', '#f2c0bb', '#f7dfa0', '#cfe4d3'] })}
@@ -351,86 +358,93 @@
 
   function yeseoFloor() {
     let planks = '';
-    for (let i = 1; i < 14; i++) planks += `<path d="M0 ${i * 44} H620" stroke="${INK}" stroke-width="1" stroke-opacity=".11"/>`;
-    return `<defs><radialGradient id="sfloor" cx="48%" cy="46%" r="62%"><stop offset="0%" stop-color="#fdf7e8"/><stop offset="100%" stop-color="#efe2c6"/></radialGradient></defs>
+    for (let i = 1; i < 11; i++) planks += `<path d="M0 ${i * 56} H620" stroke="${INK}" stroke-width="1.2" stroke-opacity=".16"/>`;
+    const rr = rnd(57);
+    for (let row = 0; row < 10; row++) {
+      for (let k = 0; k < 3; k++) {
+        const x = 40 + rr() * 520;
+        planks += `<path d="M${f(x)} ${row * 56} V${(row + 1) * 56}" stroke="${INK}" stroke-width="1.2" stroke-opacity=".12"/>`;
+      }
+    }
+    return `<defs><radialGradient id="sfloor" cx="46%" cy="44%" r="64%"><stop offset="0%" stop-color="#fdf5e4"/><stop offset="100%" stop-color="#ebdcbc"/></radialGradient></defs>
       <rect width="620" height="620" fill="url(#sfloor)"/>
       ${planks}
-      <g transform="translate(324 320)">
-        <path d="M-186 16 q-12 -56 46 -60 q12 -42 62 -38 q28 -32 70 -8 q50 -12 58 32 q44 10 28 60 z" fill="#f9ecd4" stroke="${INK}" stroke-width="2.2" stroke-opacity=".42" stroke-linejoin="round"/>
-        <path d="M-150 8 q-8 -38 38 -42 q9 -28 44 -24 q20 -22 48 -4 q36 -8 42 24 q32 8 20 42 z" fill="#fdf6e8" stroke="${INK}" stroke-width="1.5" stroke-opacity=".25" stroke-linejoin="round"/>
-        <path d="M-120 -6 q14 10 30 2 M-40 -18 q16 12 34 2 M40 -12 q16 12 34 4" fill="none" stroke="${INK}" stroke-width="1.2" stroke-opacity=".16"/>
+      <g transform="translate(310 312)">
+        <rect x="-176" y="-136" width="352" height="272" rx="16" fill="#fbefd4" stroke="${INK}" stroke-width="2.2" stroke-opacity=".45"/>
+        <rect x="-156" y="-116" width="312" height="232" rx="12" fill="#fdf6e6" stroke="${INK}" stroke-width="1.4" stroke-opacity=".28" stroke-dasharray="8 9"/>
+        <path d="M-120 -60 q14 12 30 0 M-40 -78 q16 12 34 0 M46 -64 q16 12 34 0 M-96 40 q14 12 30 0 M-10 26 q16 12 34 0 M74 44 q16 12 34 0" fill="none" stroke="${INK}" stroke-width="1.3" stroke-opacity=".18"/>
       </g>
       ${softEllipse(300, 300, 148, 52, '#6d5836', 1.0, -45)}`;
   }
 
   function yeseoSofaArt() {
-    // 360 x 240 : corner sofa (chaise on the right), Yeseo (grade 1) + long-eared rabbit
-    const M = '#e3f0e4', M2 = '#c8dfcc', M3 = '#f2f9f2', P = '#f7d3cb', SK = '#f9dfc6', HAIR = '#4a3831';
+    // 360 x 240 : corner sofa (2 seats + chaise), Yeseo (grade 1) + long-eared rabbit
+    const M = '#d9ebdc', M2 = '#c8dfcd', M3 = '#eef7f0', P = '#f7d3cb', SK = '#f9dfc6', HAIR = '#4a3831';
     return `<svg viewBox="0 0 360 240" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <g stroke-linejoin="round" stroke-linecap="round">
-        <!-- chaise going back-right -->
-        <path d="M236 148 l86 -40 q10 4 10 12 v34 q0 8 -10 12 l-86 40 z" fill="${M2}" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
-        <path d="M236 148 l86 -40 q10 4 10 12 l-86 40 z" fill="${M3}" stroke="${INK}" stroke-width="2.1" stroke-opacity=".75"/>
-        <path d="M246 150 l70 -32" stroke="${INK}" stroke-width="1.4" stroke-opacity=".25"/>
-        <path d="M326 116 q14 4 12 14 q-2 10 -12 12" fill="${M}" stroke="${INK}" stroke-width="2.3" stroke-opacity=".88"/>
-        <!-- main back -->
-        <path d="M28 100 q0 -24 24 -24 h178 q22 0 22 24 v52 h-224 z" fill="${M}" stroke="${INK}" stroke-width="2.6" stroke-opacity=".93"/>
-        <path d="M46 100 q0 -14 15 -14 h68 q13 0 13 13 v45 h-96 z" fill="${M3}" stroke="${INK}" stroke-width="1.7" stroke-opacity=".4"/>
-        <path d="M152 100 q0 -13 13 -13 h50 q15 0 15 13 v45 h-78 z" fill="${M3}" stroke="${INK}" stroke-width="1.7" stroke-opacity=".4"/>
-        <!-- left arm -->
-        <path d="M18 120 q0 -16 16 -16 h16 v96 h-32 z" fill="${M}" stroke="${INK}" stroke-width="2.5" stroke-opacity=".93"/>
-        <!-- seats -->
-        <path d="M54 144 h84 v46 q0 8 -8 8 h-68 q-8 0 -8 -8 z" fill="${M2}" stroke="${INK}" stroke-width="2.3" stroke-opacity=".88"/>
-        <path d="M144 144 h84 v46 q0 8 -8 8 h-68 q-8 0 -8 -8 z" fill="${M2}" stroke="${INK}" stroke-width="2.3" stroke-opacity=".88"/>
-        <path d="M60 152 h72 M150 152 h72" stroke="${INK}" stroke-width="1.3" stroke-opacity=".2"/>
-        <!-- pink cushion -->
-        <path d="M32 104 q16 -11 30 2 q4 22 -3 31 q-18 2 -26 -8 q-3 -13 -1 -25 z" fill="${P}" stroke="${INK}" stroke-width="1.9" stroke-opacity=".7"/>
-        <path d="M56 186 l-5 18 M226 186 l5 18" stroke="${INK}" stroke-width="6" stroke-opacity=".75"/>
-        <path d="M56 186 l-5 18" stroke="#c99a6e" stroke-width="3.2"/>
-        <path d="M226 186 l5 18" stroke="#c99a6e" stroke-width="3.2"/>
-      </g>
+      <!-- legs -->
+      <path d="M56 200 l-6 16 M300 200 l6 16 M250 200 l4 16" stroke="${INK}" stroke-width="6" stroke-opacity=".7"/>
+      <path d="M56 200 l-6 16" stroke="#c99a6e" stroke-width="3.2"/>
+      <path d="M300 200 l6 16" stroke="#c99a6e" stroke-width="3.2"/>
+      <path d="M250 200 l4 16" stroke="#c99a6e" stroke-width="3.2"/>
+      <!-- back -->
+      <rect x="24" y="74" width="226" height="94" rx="20" fill="${M}" stroke="${INK}" stroke-width="2.6" stroke-opacity=".93"/>
+      <rect x="38" y="84" width="96" height="74" rx="13" fill="${M2}" stroke="${INK}" stroke-width="1.8" stroke-opacity=".5"/>
+      <rect x="142" y="84" width="96" height="74" rx="13" fill="${M2}" stroke="${INK}" stroke-width="1.8" stroke-opacity=".5"/>
+      <!-- left arm -->
+      <rect x="10" y="110" width="36" height="90" rx="17" fill="${M}" stroke="${INK}" stroke-width="2.5" stroke-opacity=".93"/>
+      <!-- right (chaise) arm -->
+      <rect x="316" y="122" width="32" height="80" rx="15" fill="${M}" stroke="${INK}" stroke-width="2.5" stroke-opacity=".93"/>
+      <!-- seat base -->
+      <rect x="32" y="152" width="212" height="48" rx="10" fill="${M2}" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
+      <rect x="242" y="150" width="80" height="50" rx="10" fill="${M2}" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
+      <!-- seat cushions -->
+      <rect x="40" y="146" width="96" height="34" rx="11" fill="${M3}" stroke="${INK}" stroke-width="2" stroke-opacity=".6"/>
+      <rect x="142" y="146" width="96" height="34" rx="11" fill="${M3}" stroke="${INK}" stroke-width="2" stroke-opacity=".6"/>
+      <path d="M48 158 h80 M150 158 h80" stroke="${INK}" stroke-width="1.3" stroke-opacity=".18"/>
+      <!-- pink cushion -->
+      <path d="M30 84 q17 -12 32 2 q4 24 -3 34 q-19 2 -28 -9 q-3 -14 -1 -27 z" fill="${P}" stroke="${INK}" stroke-width="2" stroke-opacity=".7"/>
       <!-- Yeseo -->
       <g stroke-linejoin="round" stroke-linecap="round">
-        <path d="M96 168 q-2 18 -12 26" fill="none" stroke="#8fa8d8" stroke-width="15"/>
-        <path d="M120 168 q2 18 12 26" fill="none" stroke="#8fa8d8" stroke-width="15"/>
-        <path d="M96 168 q-2 18 -12 26" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".25" transform="translate(0 -7.5)"/>
-        <path d="M120 168 q2 18 12 26" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".25" transform="translate(0 -7.5)"/>
-        <ellipse cx="81" cy="196" rx="12" ry="6.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.8" stroke-opacity=".7"/>
-        <ellipse cx="135" cy="196" rx="12" ry="6.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.8" stroke-opacity=".7"/>
-        <path d="M84 112 q6 -14 24 -14 q18 0 24 14 l5 46 q-29 11 -58 0 z" fill="${P}" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
-        <path d="M92 122 q16 7 32 0" fill="none" stroke="${INK}" stroke-width="1.1" stroke-opacity=".2"/>
-        <ellipse cx="108" cy="78" rx="24" ry="25" fill="${SK}" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
-        <path d="M84 80 q-2 -32 24 -32 q26 0 24 32 q-1 6 -5 8 q-3 -17 -19 -17 q-16 0 -19 17 q-4 -2 -5 -8 z" fill="${HAIR}" stroke="${INK}" stroke-width="2.2" stroke-opacity=".85"/>
-        <path d="M84 70 q-14 4 -12 21 q2 11 9 13" fill="${HAIR}" stroke="${INK}" stroke-width="2" stroke-opacity=".8"/>
-        <path d="M132 70 q14 4 12 21 q-2 11 -9 13" fill="${HAIR}" stroke="${INK}" stroke-width="2" stroke-opacity=".8"/>
-        <path d="M98 84 q3 4 7 1 M114 85 q3 4 7 1" fill="none" stroke="${INK}" stroke-width="1.9" stroke-opacity=".75"/>
-        <path d="M105 93 q4 4 8 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".7"/>
-        <circle cx="94" cy="86" r="2.4" fill="#e9a8a0" opacity=".55"/><circle cx="124" cy="86" r="2.4" fill="#e9a8a0" opacity=".55"/>
-        <path d="M88 126 q-12 10 -13 20" fill="none" stroke="${P}" stroke-width="12" stroke-linecap="round"/>
-        <path d="M130 126 q11 10 12 20" fill="none" stroke="${P}" stroke-width="12" stroke-linecap="round"/>
-        <path d="M70 146 q20 -13 38 0 q-3 22 -19 22 q-16 0 -19 -22 z" fill="#fffdf6" stroke="${INK}" stroke-width="2.2" stroke-opacity=".9"/>
-        <path d="M89 146 v22" stroke="${INK}" stroke-width="1.3" stroke-opacity=".5"/>
-        <circle cx="67" cy="160" r="7" fill="${SK}" stroke="${INK}" stroke-width="1.7" stroke-opacity=".65"/>
-        <circle cx="144" cy="158" r="7" fill="${SK}" stroke="${INK}" stroke-width="1.7" stroke-opacity=".65"/>
+        <path d="M96 172 q-2 18 -12 26" fill="none" stroke="#8fa8d8" stroke-width="15"/>
+        <path d="M120 172 q2 18 12 26" fill="none" stroke="#8fa8d8" stroke-width="15"/>
+        <path d="M96 172 q-2 18 -12 26" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".22" transform="translate(0 -7.5)"/>
+        <path d="M120 172 q2 18 12 26" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".22" transform="translate(0 -7.5)"/>
+        <ellipse cx="81" cy="200" rx="12" ry="6.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.8" stroke-opacity=".7"/>
+        <ellipse cx="135" cy="200" rx="12" ry="6.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.8" stroke-opacity=".7"/>
+        <path d="M84 116 q6 -14 24 -14 q18 0 24 14 l5 46 q-29 11 -58 0 z" fill="${P}" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
+        <path d="M92 126 q16 7 32 0" fill="none" stroke="${INK}" stroke-width="1.1" stroke-opacity=".2"/>
+        <ellipse cx="108" cy="82" rx="24" ry="25" fill="${SK}" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
+        <path d="M84 84 q-2 -32 24 -32 q26 0 24 32 q-1 6 -5 8 q-3 -17 -19 -17 q-16 0 -19 17 q-4 -2 -5 -8 z" fill="${HAIR}" stroke="${INK}" stroke-width="2.2" stroke-opacity=".85"/>
+        <path d="M84 74 q-14 4 -12 21 q2 11 9 13" fill="${HAIR}" stroke="${INK}" stroke-width="2" stroke-opacity=".8"/>
+        <path d="M132 74 q14 4 12 21 q-2 11 -9 13" fill="${HAIR}" stroke="${INK}" stroke-width="2" stroke-opacity=".8"/>
+        <path d="M98 88 q3 4 7 1 M114 89 q3 4 7 1" fill="none" stroke="${INK}" stroke-width="1.9" stroke-opacity=".75"/>
+        <path d="M105 97 q4 4 8 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".7"/>
+        <circle cx="94" cy="90" r="2.4" fill="#e9a8a0" opacity=".55"/><circle cx="124" cy="90" r="2.4" fill="#e9a8a0" opacity=".55"/>
+        <path d="M88 130 q-12 10 -13 20" fill="none" stroke="${P}" stroke-width="12" stroke-linecap="round"/>
+        <path d="M130 130 q11 10 12 20" fill="none" stroke="${P}" stroke-width="12" stroke-linecap="round"/>
+        <path d="M70 150 q20 -13 38 0 q-3 22 -19 22 q-16 0 -19 -22 z" fill="#fffdf6" stroke="${INK}" stroke-width="2.2" stroke-opacity=".9"/>
+        <path d="M89 150 v22" stroke="${INK}" stroke-width="1.3" stroke-opacity=".5"/>
+        <circle cx="67" cy="164" r="7" fill="${SK}" stroke="${INK}" stroke-width="1.7" stroke-opacity=".65"/>
+        <circle cx="144" cy="162" r="7" fill="${SK}" stroke="${INK}" stroke-width="1.7" stroke-opacity=".65"/>
       </g>
       <!-- rabbit -->
       <g stroke-linejoin="round" stroke-linecap="round">
-        <ellipse cx="196" cy="168" rx="27" ry="23" fill="#fffdf7" stroke="${INK}" stroke-width="2.3" stroke-opacity=".9"/>
-        <path d="M172 172 q-11 6 -10 16 q1 8 8 8" fill="#fffdf7" stroke="${INK}" stroke-width="2.1" stroke-opacity=".85"/>
-        <ellipse cx="196" cy="124" rx="20" ry="19" fill="#fffdf7" stroke="${INK}" stroke-width="2.3" stroke-opacity=".9"/>
-        <path d="M186 108 q-8 -38 1 -41 q10 -3 12 38" fill="#fffdf7" stroke="${INK}" stroke-width="2.2" stroke-opacity=".9"/>
-        <path d="M205 108 q4 -36 13 -34 q10 3 0 38" fill="#fffdf7" stroke="${INK}" stroke-width="2.2" stroke-opacity=".9"/>
-        <path d="M188 99 q-3 -25 1 -29" stroke="#f2c0bb" stroke-width="4.5" opacity=".75" fill="none"/>
-        <path d="M211 99 q3 -24 8 -26" stroke="#f2c0bb" stroke-width="4.5" opacity=".75" fill="none"/>
-        <circle cx="189" cy="123" r="2.4" fill="${INK}"/><circle cx="203" cy="123" r="2.4" fill="${INK}"/>
-        <path d="M193 130 q3 4 7 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-opacity=".7"/>
-        <path d="M185 129 q-9 -2 -11 3 M207 129 q9 -2 11 3" stroke="${INK}" stroke-width="1.2" stroke-opacity=".3" fill="none"/>
-        <path d="M178 158 q-8 7 -8 13" fill="none" stroke="#fffdf7" stroke-width="11" stroke-linecap="round"/>
-        <path d="M214 158 q8 7 9 13" fill="none" stroke="#fffdf7" stroke-width="11" stroke-linecap="round"/>
-        <path d="M170 172 q15 -11 27 0 q-3 16 -13 16 q-11 0 -14 -16 z" fill="#fffdf6" stroke="${INK}" stroke-width="2" stroke-opacity=".9"/>
-        <path d="M184 172 v16" stroke="${INK}" stroke-width="1.2" stroke-opacity=".45"/>
-        <ellipse cx="167" cy="184" rx="6" ry="4.5" fill="#fffdf7" stroke="${INK}" stroke-width="1.5" stroke-opacity=".6"/>
-        <ellipse cx="199" cy="186" rx="6" ry="4.5" fill="#fffdf7" stroke="${INK}" stroke-width="1.5" stroke-opacity=".6"/>
+        <ellipse cx="196" cy="172" rx="27" ry="22" fill="#fffdf7" stroke="${INK}" stroke-width="2.3" stroke-opacity=".9"/>
+        <path d="M172 176 q-11 6 -10 16 q1 8 8 8" fill="#fffdf7" stroke="${INK}" stroke-width="2.1" stroke-opacity=".85"/>
+        <ellipse cx="196" cy="128" rx="20" ry="19" fill="#fffdf7" stroke="${INK}" stroke-width="2.3" stroke-opacity=".9"/>
+        <path d="M186 112 q-8 -38 1 -41 q10 -3 12 38" fill="#fffdf7" stroke="${INK}" stroke-width="2.2" stroke-opacity=".9"/>
+        <path d="M205 112 q4 -36 13 -34 q10 3 0 38" fill="#fffdf7" stroke="${INK}" stroke-width="2.2" stroke-opacity=".9"/>
+        <path d="M188 103 q-3 -25 1 -29" stroke="#f2c0bb" stroke-width="4.5" opacity=".75" fill="none"/>
+        <path d="M211 103 q3 -24 8 -26" stroke="#f2c0bb" stroke-width="4.5" opacity=".75" fill="none"/>
+        <circle cx="189" cy="127" r="2.4" fill="${INK}"/><circle cx="203" cy="127" r="2.4" fill="${INK}"/>
+        <path d="M193 134 q3 4 7 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-opacity=".7"/>
+        <path d="M185 133 q-9 -2 -11 3 M207 133 q9 -2 11 3" stroke="${INK}" stroke-width="1.2" stroke-opacity=".3" fill="none"/>
+        <path d="M178 162 q-8 7 -8 13" fill="none" stroke="#fffdf7" stroke-width="11" stroke-linecap="round"/>
+        <path d="M214 162 q8 7 9 13" fill="none" stroke="#fffdf7" stroke-width="11" stroke-linecap="round"/>
+        <path d="M170 174 q15 -11 27 0 q-3 16 -13 16 q-11 0 -14 -16 z" fill="#fffdf6" stroke="${INK}" stroke-width="2" stroke-opacity=".9"/>
+        <path d="M184 174 v16" stroke="${INK}" stroke-width="1.2" stroke-opacity=".45"/>
+        <ellipse cx="167" cy="186" rx="6" ry="4.5" fill="#fffdf7" stroke="${INK}" stroke-width="1.5" stroke-opacity=".6"/>
+        <ellipse cx="199" cy="188" rx="6" ry="4.5" fill="#fffdf7" stroke="${INK}" stroke-width="1.5" stroke-opacity=".6"/>
       </g>
     </svg>`;
   }
@@ -492,53 +506,62 @@
 
   function libraryFloor() {
     let planks = '';
-    for (let i = 1; i < 14; i++) planks += `<path d="M0 ${i * 44} H620" stroke="${INK}" stroke-width="1" stroke-opacity=".16"/>`;
+    for (let i = 1; i < 11; i++) planks += `<path d="M0 ${i * 56} H620" stroke="${INK}" stroke-width="1.2" stroke-opacity=".2"/>`;
+    const rl = rnd(73);
+    for (let row = 0; row < 10; row++) {
+      for (let k = 0; k < 3; k++) {
+        const x = 40 + rl() * 520;
+        planks += `<path d="M${f(x)} ${row * 56} V${(row + 1) * 56}" stroke="${INK}" stroke-width="1.2" stroke-opacity=".14"/>`;
+      }
+    }
     return `<defs>
-      <linearGradient id="lfloor" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#e3c69c"/><stop offset="55%" stop-color="#eedbb6"/><stop offset="100%" stop-color="#e6caa2"/></linearGradient>
+      <linearGradient id="lfloor" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#dfc094"/><stop offset="55%" stop-color="#ecd8b0"/><stop offset="100%" stop-color="#e1c49a"/></linearGradient>
       ${glowGrad('llib', '#fff3cf', '.7')}
     </defs>
     <rect width="620" height="620" fill="url(#lfloor)"/>
     ${planks}
-    <g stroke="${INK}" stroke-width="1" stroke-opacity=".16"><path d="M160 0 V620 M340 0 V620 M500 0 V620"/></g>
     <g transform="translate(300 302)">
-      <rect x="-176" y="-124" width="352" height="248" rx="7" fill="#dfe5d0" stroke="${INK}" stroke-width="2.2" stroke-opacity=".48" transform="rotate(-45)"/>
-      <rect x="-148" y="-100" width="296" height="200" rx="5" fill="#eef2e2" stroke="${INK}" stroke-width="1.4" stroke-opacity=".28" stroke-dasharray="8 9" transform="rotate(-45)"/>
+      <rect x="-186" y="-132" width="372" height="264" rx="7" fill="#dde4cd" stroke="${INK}" stroke-width="2.4" stroke-opacity=".5"/>
+      <rect x="-158" y="-106" width="316" height="212" rx="5" fill="#eff2e4" stroke="${INK}" stroke-width="1.5" stroke-opacity=".3" stroke-dasharray="9 9"/>
+      <path d="M-158 -106 h316 v212 h-316 z" fill="none"/>
     </g>
     <ellipse cx="330" cy="300" rx="170" ry="126" fill="url(#llib)" opacity=".45" transform="rotate(-45 330 300)"/>
     ${softEllipse(300, 292, 168, 56, '#5f4c33', 1.0, -45)}`;
   }
 
   function tableArt() {
-    // 340 x 220 : classic reading table, green banker's lamp, books, chair
+    // 340 x 220 : classic reading table with a green banker's lamp and a chair
     return `<svg viewBox="0 0 340 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <defs><radialGradient id="bankGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbe4" stop-opacity=".9"/><stop offset="55%" stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="100%" stop-color="#ffdf8a" stop-opacity="0"/></radialGradient></defs>
+      <defs><radialGradient id="bankGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffbe4" stop-opacity=".95"/><stop offset="50%" stop-color="#ffe9a8" stop-opacity=".45"/><stop offset="100%" stop-color="#ffdf8a" stop-opacity="0"/></radialGradient></defs>
+      <!-- chair back peeking behind the table -->
       <g stroke-linejoin="round" stroke-linecap="round">
-        <!-- chair behind -->
-        <path d="M126 150 V70 q0 -24 24 -24 h22 q24 0 24 24 v80" fill="#ecd7b4" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
-        <path d="M140 150 V76 M158 150 V68 M176 150 V68 M192 150 V76" stroke="${INK}" stroke-width="1.7" stroke-opacity=".5"/>
-        <path d="M126 50 h70" stroke="${INK}" stroke-width="2.4" stroke-opacity=".85"/>
-        <!-- table top (top surface + front band) -->
-        <path d="M34 134 h272 l16 16 H18 z" fill="#efd9b4" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
-        <path d="M18 150 h304 v13 H18 z" fill="#e0c096" stroke="${INK}" stroke-width="2.4" stroke-opacity=".92"/>
-        <path d="M40 138 h258" stroke="#f9edd6" stroke-width="1.6" stroke-opacity=".55"/>
-        <path d="M44 163 v40 M296 163 v40" stroke="${INK}" stroke-width="7" stroke-opacity=".85"/>
-        <path d="M44 161 v40" stroke="#c79a68" stroke-width="4"/>
-        <path d="M296 161 v40" stroke="#c79a68" stroke-width="4"/>
-        <path d="M44 186 h34 M262 186 h34" stroke="${INK}" stroke-width="2.2" stroke-opacity=".6"/>
+        <rect x="118" y="86" width="104" height="60" rx="14" fill="#ecd7b4" stroke="${INK}" stroke-width="2.4" stroke-opacity=".9"/>
+        <path d="M138 92 V146 M158 88 V146 M176 88 V146 M194 92 V146" stroke="${INK}" stroke-width="1.6" stroke-opacity=".45"/>
+        <rect x="110" y="80" width="120" height="12" rx="6" fill="#e0c79c" stroke="${INK}" stroke-width="2.2" stroke-opacity=".85"/>
+        <!-- table -->
+        <rect x="26" y="136" width="288" height="15" rx="4" fill="#e6c79c" stroke="${INK}" stroke-width="2.5" stroke-opacity=".92"/>
+        <path d="M32 139 h276" stroke="#f9ebd2" stroke-width="1.8" stroke-opacity=".65"/>
+        <rect x="26" y="151" width="288" height="9" rx="3" fill="#d8b285" stroke="${INK}" stroke-width="2.2" stroke-opacity=".8"/>
+        <path d="M48 160 v46 M292 160 v46" stroke="${INK}" stroke-width="11" stroke-opacity=".9"/>
+        <path d="M48 160 v46" stroke="#cda072" stroke-width="7"/>
+        <path d="M292 160 v46" stroke="#cda072" stroke-width="7"/>
+        <path d="M58 186 h224" stroke="${INK}" stroke-width="6" stroke-opacity=".55"/>
+        <path d="M58 186 h224" stroke="#cda072" stroke-width="3.4"/>
+        <!-- stacked books -->
+        <rect x="62" y="120" width="62" height="16" rx="3" fill="#c9d8ef" stroke="${INK}" stroke-width="2" stroke-opacity=".8"/>
+        <rect x="68" y="106" width="52" height="15" rx="3" fill="#f2d9a0" stroke="${INK}" stroke-width="2" stroke-opacity=".8"/>
+        <path d="M74 113 h40" stroke="${INK}" stroke-width="1.2" stroke-opacity=".3"/>
         <!-- banker lamp -->
-        <ellipse cx="176" cy="148" rx="24" ry="5.5" fill="#c8a45c" stroke="${INK}" stroke-width="2" stroke-opacity=".85"/>
-        <path d="M176 146 V120" stroke="#c8a45c" stroke-width="5"/>
-        <path d="M142 120 q34 -26 68 0 z" fill="#8fb88f" stroke="${INK}" stroke-width="2.5" stroke-opacity=".92"/>
-        <path d="M142 120 q34 -26 68 0" fill="none" stroke="#f4f9ea" stroke-width="1.7" stroke-opacity=".55"/>
-        <ellipse cx="176" cy="128" rx="36" ry="14" fill="url(#bankGlow)" opacity=".85"/>
-        <!-- books -->
-        <rect x="56" y="122" width="52" height="11" rx="2" fill="#c9d8ef" stroke="${INK}" stroke-width="1.9" stroke-opacity=".8"/>
-        <rect x="60" y="111" width="46" height="11" rx="2" fill="#f2d9a0" stroke="${INK}" stroke-width="1.9" stroke-opacity=".8"/>
-        <rect x="54" y="100" width="44" height="11" rx="2" fill="#e9bfae" stroke="${INK}" stroke-width="1.9" stroke-opacity=".8"/>
-        <path d="M236 130 q24 -12 44 0 q-1 10 -21 10 q-20 0 -23 -10 z" fill="#fffdf5" stroke="${INK}" stroke-width="2" stroke-opacity=".88"/>
-        <path d="M258 126 v13" stroke="${INK}" stroke-width="1.2" stroke-opacity=".45"/>
-        <!-- open book in front -->
-        <path d="M116 140 q28 -12 52 0 q-3 12 -26 12 q-23 0 -26 -12 z" fill="#fffdf5" stroke="${INK}" stroke-width="1.9" stroke-opacity=".7"/>
+        <ellipse cx="176" cy="136" rx="26" ry="5.5" fill="#c8a45c" stroke="${INK}" stroke-width="2" stroke-opacity=".85"/>
+        <path d="M176 134 V114" stroke="#c8a45c" stroke-width="5"/>
+        <path d="M176 134 V114" stroke="${INK}" stroke-width="1.1" stroke-opacity=".35"/>
+        <path d="M144 114 q32 -30 64 0 z" fill="#8fbb90" stroke="${INK}" stroke-width="2.5" stroke-opacity=".92"/>
+        <path d="M144 114 q32 -30 64 0" fill="none" stroke="#f4f9ea" stroke-width="1.8" stroke-opacity=".6"/>
+        <ellipse cx="176" cy="120" rx="34" ry="13" fill="url(#bankGlow)" opacity=".9"/>
+        <!-- open book -->
+        <path d="M234 122 q26 -13 50 0 q-2 14 -25 14 q-23 0 -25 -14 z" fill="#fffdf5" stroke="${INK}" stroke-width="2.1" stroke-opacity=".9"/>
+        <path d="M259 122 v14" stroke="${INK}" stroke-width="1.2" stroke-opacity=".45"/>
+        <path d="M240 128 q8 -3 14 0 M264 128 q8 -3 14 0" stroke="${INK}" stroke-width="1.1" stroke-opacity=".28" fill="none"/>
       </g>
     </svg>`;
   }

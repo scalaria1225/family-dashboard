@@ -125,8 +125,10 @@ body{
 #label{
   position:absolute;left:0;right:0;bottom:max(9.5%,64px);
   display:flex;flex-direction:column;align-items:center;gap:1px;
-  pointer-events:none;text-align:center;transition:opacity .3s;
+  pointer-events:none;text-align:center;transition:opacity .35s;
+  opacity:0;
 }
+body.open #label{opacity:1}
 .label-en{
   font-family:Caveat,"Apple SD Gothic Neo",cursive;
   font-weight:700;font-size:clamp(30px,4.6vw,48px);

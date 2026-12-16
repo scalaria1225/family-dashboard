@@ -28,10 +28,10 @@
   function fanMarkup(side) {
     const ox = side < 0 ? 452 : 168;
     let s = `<g transform="translate(${ox} 4)">`;
-    for (let i = 0; i < 5; i++) {
-      const a = (side < 0 ? 1 : -1) * (24 + i * 13);
-      const x = side < 0 ? -196 : 12;
-      s += `<g transform="rotate(${a})"><rect x="${x}" y="-8" width="188" height="16" rx="3.5" fill="#fdf8ea" fill-opacity="${(0.95 - i * 0.09).toFixed(2)}" stroke="#2b3a8f" stroke-width="1.6" stroke-opacity="${(0.42 - i * 0.05).toFixed(2)}"/></g>`;
+    for (let i = 0; i < 6; i++) {
+      const a = (side < 0 ? 1 : -1) * (19 + i * 12);
+      const x = side < 0 ? -200 : 12;
+      s += `<g transform="rotate(${a})"><rect x="${x}" y="-11" width="194" height="22" rx="4" fill="#fdf8ea" fill-opacity="${(0.97 - i * 0.06).toFixed(2)}" stroke="#2b3a8f" stroke-width="1.7" stroke-opacity="${(0.45 - i * 0.045).toFixed(2)}"/></g>`;
     }
     return s + `</g>`;
   }
