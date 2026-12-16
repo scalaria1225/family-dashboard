@@ -691,6 +691,7 @@
     if (!out) return;
     var have = {};
     liveItems().forEach(function (it) {
+      if (toStrictIsbn(it.isbn)) return;      /* ISBN 이 있는 책은 위의 key 로 이미 맞춘다 */
       var n = normTitle(it.title);
       if (n) have[n] = 1;
     });
@@ -971,14 +972,19 @@
     if (!book || !book.title) return;
     var id = keyOf(book);
     var cur = items[id];
-    /* ISBN 이 달라도 같은 책(제목 같음)이 이미 담겨 있으면 새로 만들지 않는다 */
+    /* ISBN 이 없는 예전 항목과 같은 책(제목 같음)이면 새로 만들지 않는다.
+       ISBN 이 둘 다 있으면 판본·점자본처럼 다른 책일 수 있어 따로 담는다. */
     if (!cur || cur.deleted) {
       var nt = normTitle(book.title);
       if (nt) {
         Object.keys(items).some(function (k) {
           var x = items[k];
-          if (x && !x.deleted && normTitle(x.title) === nt) { cur = x; id = k; return true; }
-          return false;
+          if (!x || x.deleted) return false;
+          if (normTitle(x.title) !== nt) return false;
+          if (toStrictIsbn(x.isbn) && toStrictIsbn(book.isbn)) return false;
+          cur = x;
+          id = k;
+          return true;
         });
       }
     }
