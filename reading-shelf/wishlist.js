@@ -486,13 +486,17 @@
       img.src = cover;
       img.addEventListener('error', function () {
         if (img.parentNode) img.parentNode.removeChild(img);
-        box.textContent = String(title || '').slice(0, 8);
+        box.textContent = coverLabel(title);
       });
       box.appendChild(img);
     } else {
-      box.textContent = String(title || '').slice(0, 8);
+      box.textContent = coverLabel(title);
     }
     return box;
+  }
+
+  function coverLabel(title) {
+    return String(title || '').replace(/\s+/g, ' ').trim().slice(0, 6).trim();
   }
 
   function renderResults(list) {
