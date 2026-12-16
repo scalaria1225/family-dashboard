@@ -105,13 +105,7 @@
   let idx = 0, carAngle = 0, coverP = 0, busy = false;
 
   function applyPivots() {
-    const open = 88 - 43 * coverP;             // 88deg folded -> 45deg open
-    const f = open.toFixed(2);
-    for (const p of pivots) {
-      const sign = p.classList.contains('pivotL') ? 1 : -1;
-      p.style.transform = `rotateY(${(sign * open).toFixed(2)}deg)`;
-    }
-    const sy = (0.06 + 0.94 * coverP).toFixed(3);
+    const sy = (0.05 + 0.95 * coverP).toFixed(3);
     for (const s of stands) {
       const px = s.dataset.px, pz = s.dataset.pz, yaw = s.dataset.yaw;
       s.style.transform = `translate3d(${px}px,0,${pz}px) rotateY(${yaw}deg) scaleY(${sy})`;
@@ -126,7 +120,8 @@
   }
 
   function applyCarousel() {
-    carousel.style.transform = `rotateY(${carAngle.toFixed(2)}deg)`;
+    const lift = (1 - coverP) * 46;
+    carousel.style.transform = `translate3d(0,${lift.toFixed(1)}px,0) rotateY(${carAngle.toFixed(2)}deg)`;
   }
 
   const shadowEl = document.getElementById('groundshadow');
