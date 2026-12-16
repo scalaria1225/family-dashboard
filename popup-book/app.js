@@ -126,6 +126,12 @@
     }
   }
 
+  function applyVisibility(cur, also) {
+    spreads.forEach((s, k) => {
+      s.style.visibility = (k === cur || k === also) ? 'visible' : 'hidden';
+    });
+  }
+
   function applyCarousel() {
     carousel.style.transform = `rotateY(${carAngle.toFixed(2)}deg)`;
   }
@@ -210,14 +216,17 @@
     if (busy || i === idx || coverP < .9) return;
     busy = true;
     const from = carAngle, to = -i * 90;
+    const fromIdx = idx;
     idx = i;
     setLabel(i, true);
     carousel.classList.remove('flut');
     void carousel.offsetWidth;
     carousel.classList.add('flut');
+    applyVisibility(i, fromIdx);
     tween(900, from, to, (v) => { carAngle = v; applyCarousel(); }, () => {
       carAngle = to; applyCarousel(); busy = false;
       carousel.classList.remove('flut');
+      applyVisibility(idx, -1);
       spreads.forEach((s, k) => s.setAttribute('aria-hidden', k === idx ? 'false' : 'true'));
     });
   }
@@ -270,6 +279,7 @@
   /* ---------------- boot ---------------- */
   setLabel(-1, false);
   applyAll();
+  applyVisibility(idx, -1);
 
   /* deterministic control for screenshots & deep links */
   const params = new URLSearchParams(location.search);
@@ -279,6 +289,7 @@
     if (o.mid != null) carAngle = -(idx + o.mid) * 90; else carAngle = -idx * 90;
     if (o.open != null) coverP = o.open;
     applyAll();
+    applyVisibility(idx, -1);
     body.classList.toggle('open', coverP > .99);
     dotsEl.hidden = coverP < .99;
     setLabel(coverP < .5 ? -1 : idx, false);
