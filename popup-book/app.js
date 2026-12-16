@@ -282,7 +282,7 @@
     const dotTop = Math.min(below + 96, vh - 32);
     dotsNode.style.top = dotTop + 'px';
     // the hint sits just under the closed cover (its bottom edge is 631px down the 877px frame)
-    hintNode.style.top = Math.min(top + 611 * s + 14, vh - 28) + 'px';
+    hintNode.style.top = Math.min(top + 74 * s + 611 * s + 14, vh - 24) + 'px';
   }
   addEventListener('resize', fit);
   addEventListener('orientationchange', () => setTimeout(fit, 120));
