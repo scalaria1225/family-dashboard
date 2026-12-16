@@ -98,11 +98,11 @@ body{
   will-change:transform,opacity;
   cursor:pointer;
 }
-.cover-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:3px;overflow:hidden;box-shadow:0 20px 28px rgba(74,60,32,.22)}
-.cover-face.front{background:#fdf8ea}
+.cover-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 20px 28px rgba(74,60,32,.22)}
+.cover-face.front{background:#fdf8ea;transform:translateZ(1px)}
 .cover-face.front svg{display:block;width:100%;height:100%;backface-visibility:hidden}
 .cover-face.back{
-  transform:rotateY(180deg);
+  transform:rotateY(180deg) translateZ(1px);
   background:
     repeating-linear-gradient(45deg, rgba(43,58,143,.05) 0 2px, transparent 2px 11px),
     #f7f0dd;
