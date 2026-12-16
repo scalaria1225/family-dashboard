@@ -253,12 +253,23 @@
   }, { passive: true });
 
   /* ---------------- fit ---------------- */
+  const viewEl = document.getElementById('view');
+  const dotsNode = document.getElementById('dots');
+  const hintNode = document.getElementById('hint');
   function fit() {
     const vw = innerWidth, vh = innerHeight;
-    const padX = vw < 520 ? 0.99 : 0.92;
-    const reserve = vh < 600 ? 128 : (vh < 820 ? 158 : 180);
+    const padX = vw < 520 ? 0.995 : 0.92;
+    const reserve = vh < 600 ? 118 : 150;
     const s = Math.min(vw * padX / 970, (vh - reserve) / 877);
     document.documentElement.style.setProperty('--fit', s.toFixed(4));
+    // keep the book, its name and the dots together, centred as one block
+    const bh = 877 * s, block = 108;
+    const top = Math.max(6, (vh - (bh + block)) / 2);
+    viewEl.style.transform = `translateY(${(top + bh / 2 - vh / 2).toFixed(1)}px)`;
+    const below = top + bh;
+    labelEl.style.top = (below + 6) + 'px';
+    dotsNode.style.top = (Math.min(below + 58, vh - 34)) + 'px';
+    hintNode.style.top = (Math.min(below + 58, vh - 34)) + 'px';
   }
   addEventListener('resize', fit);
   addEventListener('orientationchange', () => setTimeout(fit, 120));
