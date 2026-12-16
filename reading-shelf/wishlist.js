@@ -109,11 +109,13 @@
 
   /* 도서관 저자 표기 '린 갬웰 지음 ; 김수환 옮김' → '린 갬웰 · 김수환' */
   function cleanAuthor(s) {
-    return cleanText(String(s || '')
-      .replace(/\s*지음\s*/g, ' ')
-      .replace(/\s*옮김\s*/g, ' ')
-      .replace(/\s*;+\s*/g, ' · ')
-      .replace(/^[\s·]+|[\s·]+$/g, ''));
+    var flat = cleanText(String(s || '').replace(/\[[^\]]*\]/g, ' ').replace(/\s*;+\s*/g, ' · '));
+    var parts = flat.split('·').map(function (p) {
+      return cleanText(p)
+        .replace(/(지음|옮김|엮음|공저|감수|해설|지은이|글|그림|저)$/, '')
+        .trim();
+    }).filter(function (p) { return !!p; });
+    return parts.join(' · ');
   }
 
   /* 양천구립도서관 검색은 작은따옴표(')가 들어간 검색어를 'Bad Request'로 돌려보냅니다.
@@ -630,6 +632,7 @@
       btn.type = 'button';
       btn.className = 'whit';
       btn.dataset.key = keyOf(book);
+      btn.dataset.title = normTitle(book.title);
 
       var body = document.createElement('span');
       body.className = 'whit-body';
@@ -686,9 +689,14 @@
   function refreshResultStates() {
     var out = el('wish-results');
     if (!out) return;
+    var have = {};
+    liveItems().forEach(function (it) {
+      var n = normTitle(it.title);
+      if (n) have[n] = 1;
+    });
     Array.prototype.forEach.call(out.querySelectorAll('.whit'), function (btn) {
       var id = btn.dataset.key;
-      var has = !!(id && items[id] && !items[id].deleted);
+      var has = !!(id && items[id] && !items[id].deleted) || !!(btn.dataset.title && have[btn.dataset.title]);
       btn.classList.toggle('is-added', has);
       var badge = btn.querySelector('.whit-add');
       if (badge) badge.textContent = has ? '담음' : '담기';
@@ -963,7 +971,30 @@
     if (!book || !book.title) return;
     var id = keyOf(book);
     var cur = items[id];
+    /* ISBN 이 달라도 같은 책(제목 같음)이 이미 담겨 있으면 새로 만들지 않는다 */
+    if (!cur || cur.deleted) {
+      var nt = normTitle(book.title);
+      if (nt) {
+        Object.keys(items).some(function (k) {
+          var x = items[k];
+          if (x && !x.deleted && normTitle(x.title) === nt) { cur = x; id = k; return true; }
+          return false;
+        });
+      }
+    }
     if (cur && !cur.deleted) {
+      /* 담겨 있긴 한데 도서관 정보가 비어 있거나 예전 기준이면 지금 받은 정보로 채운다 */
+      if (book.lib && book.lib.state === 'ok' && (!cur.lib || cur.lib.state !== 'ok' || Number(cur.lib.ver || 0) < 2)) {
+        cur.lib = {
+          state: 'ok', callNo: book.lib.callNo, place: book.lib.place, loan: book.lib.loan,
+          register: book.lib.register, branch: book.lib.branch, copies: book.lib.copies || 1,
+          available: book.lib.available || 0, ver: 2, query: cleanText(book.title), at: nowMs()
+        };
+        cur.updatedAt = nowMs();
+        saveLocal();
+        render();
+        pushSoon();
+      }
       if (cur.lib && cur.lib.state === 'error') { lookupOne(cur); toast('청구기호를 다시 찾고 있어요'); return; }
       var target = document.querySelector('.witem[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
       if (target && target.scrollIntoView) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
