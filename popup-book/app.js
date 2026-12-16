@@ -289,7 +289,7 @@
     if (o.mid != null) carAngle = -(idx + o.mid) * 90; else carAngle = -idx * 90;
     if (o.open != null) coverP = o.open;
     applyAll();
-    applyVisibility(idx, -1);
+    applyVisibility(idx, o.also == null ? -1 : o.also);
     body.classList.toggle('open', coverP > .99);
     dotsEl.hidden = coverP < .99;
     setLabel(coverP < .5 ? -1 : idx, false);
@@ -301,7 +301,8 @@
     setState({
       room: r < 0 ? 0 : r,
       mid: params.has('mid') ? parseFloat(params.get('mid')) : null,
-      open: params.has('open') ? parseFloat(params.get('open')) : (r < 0 ? 0 : 1)
+      open: params.has('open') ? parseFloat(params.get('open')) : (r < 0 ? 0 : 1),
+      also: params.has('also') ? parseInt(params.get('also'), 10) : null
     });
   }
 })();
