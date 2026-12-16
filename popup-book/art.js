@@ -526,6 +526,8 @@
       <path d="M-158 -106 h316 v212 h-316 z" fill="none"/>
     </g>
     <ellipse cx="330" cy="300" rx="170" ry="126" fill="url(#llib)" opacity=".45" transform="rotate(-45 330 300)"/>
+    <g opacity=".5"><path d="M210 40 L320 40 L470 260 L330 300 Z" fill="#fff5d8"/>
+      <path d="M250 40 L300 40 L420 240 L360 268 Z" fill="#fffbeb" opacity=".7"/></g>
     ${softEllipse(300, 292, 168, 56, '#5f4c33', 1.0, -45)}`;
   }
 
@@ -592,7 +594,7 @@
         en: 'Our Library', ko: '도서관',
         wallL: libraryWallL, wallR: libraryWallR, floor: libraryFloor,
         standups: [
-          { art: tableArt, fx: 300, fy: 268, w: 340, h: 220, yaw: -9, cls: 'table' }
+          { art: tableArt, fx: 306, fy: 262, w: 404, h: 262, yaw: -9, cls: 'table' }
         ]
       }
     ],
