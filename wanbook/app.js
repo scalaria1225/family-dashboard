@@ -619,6 +619,26 @@
     });
   }
 
+  /* r.jina.ai 는 짧은 순간에 요청이 몰리면 429(Per IP rate limit)를 주며
+     retry-after 를 알려 줍니다. 그 시간만큼 기다렸다가 한두 번 더 시도합니다. */
+  function jinaFetch(target, ms, tries) {
+    tries = tries == null ? 2 : tries;
+    return fetchWithTimeout('https://r.jina.ai/' + target, ms, { headers: { 'x-respond-with': 'html' } })
+      .then(function (res) {
+        if (res.status === 429 && tries > 0) {
+          var wait = 1600;
+          try {
+            var ra = res.headers.get('retry-after');
+            if (ra) wait = Math.min(5000, Math.max(900, Number(ra) * 1000 || 1600));
+          } catch (e) {}
+          return new Promise(function (resolve) { setTimeout(resolve, wait); })
+            .then(function () { return jinaFetch(target, ms, tries - 1); });
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      });
+  }
+
   var BINDING_RE = /\s*\((?:paperback|hardcover|hardback|board\s*book|boxed?\s*set[^)]*|library binding[^)]*|audio\s*cd|cd|mass market[^)]*|international edition)\)\s*$/i;
   function cleanTitle(t) { return decodeEntities(t).replace(/\s+/g, ' ').replace(BINDING_RE, '').trim(); }
   function normTitle(t) { return String(t || '').toLowerCase().replace(/[^0-9a-z\uAC00-\uD7A3]/g, ''); }
@@ -679,14 +699,12 @@
 
   function lookupAladinProduct(isbn) {
     var target = 'https://www.aladin.co.kr/shop/wproduct.aspx?ISBN=' + encodeURIComponent(isbn);
-    return fetchWithTimeout('https://r.jina.ai/' + target, 5200, { headers: { 'x-respond-with': 'html' } })
-      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+    return jinaFetch(target, 5200, 1)
       .then(function (html) { return bookFromAladinHtml(html, isbn); });
   }
   function lookupAladinAlt(isbn) {
     var target = 'https://www.aladin.co.kr/m/mproduct.aspx?ISBN=' + encodeURIComponent(isbn);
-    return fetchWithTimeout('https://r.jina.ai/' + target, 4200, { headers: { 'x-respond-with': 'html' } })
-      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+    return jinaFetch(target, 4200, 1)
       .then(function (html) { return bookFromAladinHtml(html, isbn); });
   }
   function lookupGoogleBooks(isbn) {
@@ -729,7 +747,7 @@
   }
 
   function lookupIsbn(isbn) {
-    return firstGood([lookupAladinProduct(isbn), lookupGoogleBooks(isbn)], 6000).then(function (book) {
+    return firstGood([lookupAladinProduct(isbn), lookupGoogleBooks(isbn)], 7500).then(function (book) {
       if (book) return book;
       return lookupAladinAlt(isbn).catch(function () { return null; });
     });
@@ -774,8 +792,7 @@
   function searchAladinWords(q, limit, target) {
     var page = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=' +
       (target || 'Book') + '&SearchWord=' + encodeURIComponent(q);
-    return fetchWithTimeout('https://r.jina.ai/' + page, 8000, { headers: { 'x-respond-with': 'html' } })
-      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+    return jinaFetch(page, 8000, 2)
       .then(function (html) { return parseAladinResults(html, limit); });
   }
 
@@ -784,11 +801,14 @@
     var jobs = korean
       ? [searchAladinWords(q, limit * 2, 'Book')]
       : [searchAladinWords(q, limit, 'Book'), searchAladinWords(q, limit, 'Foreign')];
-    var safe = jobs.map(function (p) { return p.then(function (r) { return r || []; }, function () { return []; }); });
-    return Promise.all(safe).then(function (lists) {
+    var safe = jobs.map(function (p) {
+      return p.then(function (r) { return { ok: true, list: r || [] }; }, function () { return { ok: false, list: [] }; });
+    });
+    return Promise.all(safe).then(function (results) {
+      if (!results.some(function (r) { return r.ok; })) throw new Error('search failed');
       var seen = {}, all = [];
-      lists.forEach(function (list) {
-        list.forEach(function (b) {
+      results.forEach(function (res) {
+        res.list.forEach(function (b) {
           if (!b || !b.title) return;
           var key = normTitle(b.title);
           if (!key || seen[key]) return;
@@ -815,8 +835,7 @@
 
   function detailAladin(url) {
     if (!/^https:\/\/(www\.|m\.)?aladin\.co\.kr\//.test(String(url || ''))) return Promise.reject(new Error('bad url'));
-    return fetchWithTimeout('https://r.jina.ai/' + url, 6500, { headers: { 'x-respond-with': 'html' } })
-      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+    return jinaFetch(url, 6500, 2)
       .then(function (html) {
         var b = bookFromAladinHtml(html, '');
         if (!b) return null;
