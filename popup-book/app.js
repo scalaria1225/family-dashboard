@@ -11,6 +11,7 @@
   const nextBtn = document.getElementById('next');
   const body = document.body;
 
+  const svgWrap = (body, w, h) => `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
   const el = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const easeInOut = (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
@@ -25,12 +26,12 @@
   function fanMarkup() {
     let s = '';
     for (const side of [-1, 1]) {
-      const px = side < 0 ? -620 : 620;
-      s += `<g transform="translate(${px} -400)">`;
-      for (let i = 0; i < 6; i++) {
-        const a = side < 0 ? 19 + i * 11 : -(19 + i * 11);
-        const x = side < 0 ? -196 : 8;
-        s += `<g transform="rotate(${a})"><rect x="${x}" y="-7.5" width="188" height="15" rx="3.5" fill="#fdf7e8" fill-opacity="${(0.9 - i * 0.09).toFixed(2)}" stroke="#2b3a8f" stroke-width="1.6" stroke-opacity="${(0.5 - i * 0.055).toFixed(2)}"/></g>`;
+      const px = side < 0 ? -330 : 330;
+      s += `<g transform="translate(${px} -396)">`;
+      for (let i = 0; i < 5; i++) {
+        const a = side < 0 ? 22 + i * 13 : -(22 + i * 13);
+        const x = side < 0 ? -168 : 8;
+        s += `<g transform="rotate(${a})"><rect x="${x}" y="-7" width="160" height="14" rx="3" fill="#fdf7e8" fill-opacity="${(0.92 - i * 0.1).toFixed(2)}" stroke="#2b3a8f" stroke-width="1.5" stroke-opacity="${(0.45 - i * 0.055).toFixed(2)}"/></g>`;
       }
       s += `</g>`;
     }
@@ -49,13 +50,13 @@
     sp.appendChild(sheet);
 
     const floor = el('div', 'floor');
-    floor.innerHTML = room.floor();
+    floor.innerHTML = svgWrap(room.floor(), 620, 620);
     sp.appendChild(floor);
 
     for (const side of ['L', 'R']) {
       const pivot = el('div', 'pivot pivot' + side);
       const wall = el('div', 'wall wall' + side);
-      wall.innerHTML = side === 'L' ? room.wallL() : room.wallR();
+      wall.innerHTML = svgWrap(side === 'L' ? room.wallL() : room.wallR(), 620, 400);
       pivot.appendChild(wall);
       sp.appendChild(pivot);
       pivots.push(pivot);
