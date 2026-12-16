@@ -691,7 +691,7 @@
       if (lib.callNo) parts.push(lib.callNo);
       var place = String(lib.place || '').replace(/^\[[^\]]*\]\s*/, '');
       if (place) parts.push(place);
-      if (lib.loan) parts.push(lib.loan);
+      if (lib.loan) parts.push(String(lib.loan).replace(/\([^)]*\)/g, '').trim());
       return parts.join(' · ');
     }
     if (lib.state === 'other' || lib.state === 'missing') return CENTRAL_NAME + ' 미소장';
