@@ -33,15 +33,15 @@ body{
 
 #camera{
   position:relative;flex:none;
-  width:970px;height:877px;
+  width:974px;height:851px;
   perspective:2400px;
-  perspective-origin:512.3px -478.1px;
+  perspective-origin:487px -498px;
   transform:scale(var(--fit));
   transform-origin:50% 50%;
   overflow:visible;
 }
 #book{
-  position:absolute;left:512.3px;top:671.9px;width:0;height:0;
+  position:absolute;left:487px;top:652px;width:0;height:0;
   transform-style:preserve-3d;
   transform:translate3d(0,0,-560px);
 }
@@ -130,7 +130,7 @@ body{
 body.open #label{opacity:1}
 .label-en{
   font-family:Caveat,"Apple SD Gothic Neo",cursive;
-  font-weight:700;font-size:clamp(30px,4.6vw,48px);
+  font-weight:700;font-size:clamp(27px,3.6vw,42px);
   line-height:1;color:var(--ink);letter-spacing:.4px;
   transform:rotate(-1.6deg);
   text-shadow:0 1px 0 rgba(255,255,255,.6);

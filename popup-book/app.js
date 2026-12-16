@@ -262,11 +262,11 @@
   function fit() {
     const vw = innerWidth, vh = innerHeight;
     const padX = vw < 520 ? 0.995 : 0.92;
-    const reserve = vh < 600 ? 118 : 150;
-    const s = Math.min(vw * padX / 970, (vh - reserve) / 877);
+    const reserve = vh < 600 ? 104 : 112;
+    const s = Math.min(vw * padX / 974, (vh - reserve) / 851);
     document.documentElement.style.setProperty('--fit', s.toFixed(4));
     // keep the book, its name and the dots together, centred as one block
-    const bh = 877 * s, block = 108;
+    const bh = 851 * s, block = 104;
     const top = Math.max(6, (vh - (bh + block)) / 2);
     viewEl.style.transform = `translateY(${(top + bh / 2 - vh / 2).toFixed(1)}px)`;
     const below = top + bh;
@@ -274,7 +274,7 @@
     const dotTop = Math.min(below + 96, vh - 32);
     dotsNode.style.top = dotTop + 'px';
     // the hint sits just under the closed cover (its bottom edge is 631px down the 877px frame)
-    hintNode.style.top = Math.min(top + 631 * s + 16, vh - 30) + 'px';
+    hintNode.style.top = Math.min(top + 611 * s + 14, vh - 28) + 'px';
   }
   addEventListener('resize', fit);
   addEventListener('orientationchange', () => setTimeout(fit, 120));
