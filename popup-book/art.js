@@ -581,7 +581,7 @@
           { art: lampArt, fx: 92, fy: 322, w: 140, h: 280, yaw: -6, cls: 'lamp' },
           { art: sofaArt, fx: 316, fy: 286, w: 330, h: 250, yaw: -12, cls: 'sofa' }
         ],
-        glow: { fx: 104, fy: 300, size: 620, cy: -170 }
+        glow: { fx: 104, fy: 300, size: 560, cy: -190 }
       },
       {
         en: "Yeseo's Room", ko: '예서 방',
