@@ -404,16 +404,17 @@
   function buildCover(container, rec, big) {
     container.replaceChildren();
     container.className = 'cover' + (big ? ' big' : '');
-    if (rec && rec.cover) {
+    if (!rec) return;
+    /* 색 표지를 먼저 깔고, 표지 사진이 오면 그 위에 덮습니다. 사진이 실패하면 색 표지가 그대로 남습니다. */
+    container.appendChild(makeCoverFallback(rec));
+    if (rec.cover) {
       var img = document.createElement('img');
       img.alt = '';
       img.referrerPolicy = 'no-referrer';
-      img.loading = 'lazy';
+      img.loading = 'eager';
       img.src = rec.cover;
-      img.addEventListener('error', function () { container.replaceChildren(makeCoverFallback(rec)); });
+      img.addEventListener('error', function () { if (img.parentNode === container) container.removeChild(img); });
       container.appendChild(img);
-    } else if (rec) {
-      container.appendChild(makeCoverFallback(rec));
     }
   }
 
@@ -1230,7 +1231,7 @@
     var fontsReady = Promise.all(fontJobs.map(function (p) { return p.catch(function () {}); })).then(function () {
       if (document.fonts && document.fonts.ready) return document.fonts.ready.catch(function () {});
     });
-    var artReady = artCache ? Promise.resolve(artCache) : loadImage('./assets/tintin-reading.png?v=20261216-2').then(function (img) { artCache = img; return img; }, function () { return null; });
+    var artReady = artCache ? Promise.resolve(artCache) : loadImage('./assets/tintin-reading.png?v=20261216-3').then(function (img) { artCache = img; return img; }, function () { return null; });
 
     return Promise.all([fontsReady, artReady]).then(function (res) {
       var art = res[1];
