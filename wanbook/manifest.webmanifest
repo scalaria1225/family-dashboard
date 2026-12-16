@@ -1,0 +1,17 @@
+{
+  "name": "완북 — 다 푼 문제집 기록",
+  "short_name": "완북",
+  "description": "다 푼 문제집을 차곡차곡 책기둥으로 쌓는 기록장",
+  "lang": "ko",
+  "start_url": "./index.html#family=d1dac21adb385994ca103e30dd4e4d05bcbcbab46deef536",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4CE80",
+  "theme_color": "#F4CE80",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

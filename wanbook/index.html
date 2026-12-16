@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>완북</title>
+  <meta name="description" content="다 푼 문제집을 차곡차곡 책기둥으로 쌓는 기록장">
+  <meta name="theme-color" content="#F4CE80">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="완북">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261216-1">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261216-1">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261216-1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="./style.css?v=20261216-1">
+</head>
+<body>
+  <div id="gate" class="gate" hidden>
+    <div class="gate-inner">
+      <p class="gate-mark">완북</p>
+      <h1>가족용 링크를 확인해 주세요</h1>
+      <p>이 기록은 가족끼리만 볼 수 있어요.</p>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <header class="topbar wrap">
+      <div class="brand" aria-label="완북">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>완북</span>
+      </div>
+      <div class="child-switch" role="tablist" aria-label="아이 선택">
+        <button type="button" role="tab" data-child="yehyun" id="tab-yehyun" aria-selected="true">예현</button>
+        <button type="button" role="tab" data-child="yeseo" id="tab-yeseo" aria-selected="false">예서</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="stage">
+        <section class="hero" aria-labelledby="hero-title">
+          <p class="eyebrow">다 푼 문제집을 차곡차곡</p>
+          <div class="hero-copy">
+            <h1 id="hero-title">
+              <span class="child-line"><span id="hero-child">예현</span>의</span>
+              <span class="title-line">완북</span>
+            </h1>
+            <p class="hero-count"><strong id="hero-count">0</strong><span>권</span></p>
+            <p class="hero-note" id="hero-note">첫 문제집을 기다리고 있어요</p>
+          </div>
+          <div class="hero-art">
+            <img src="./assets/tintin-reading.jpg?v=20261216-1" width="543" height="768"
+                 alt="빨간 안락의자에 앉아 초록 문제집을 펼쳐 든 아이와 발밑에서 자는 하얀 강아지 그림"
+                 draggable="false">
+          </div>
+        </section>
+
+        <section class="tower-section" aria-label="완북한 문제집 책기둥">
+          <div class="tower-meta">
+            <span>완북한 문제집</span>
+            <span id="tower-latest"></span>
+          </div>
+          <div class="tower-wrap" id="tower-wrap">
+            <div class="tower" id="tower"></div>
+            <p class="tower-empty" id="tower-empty">아직 쌓인 문제집이 없어요.<br>첫 문제집을 올려 책기둥을 세워 볼까요?</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-primary" id="add-btn">＋ 문제집 올리기</button>
+            <button type="button" class="btn-soft" id="export-btn">이미지로 남기기</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="wrap foot">
+      <p id="sync-status" class="sync-status" role="status">불러오는 중…</p>
+    </footer>
+  </div>
+
+  <!-- 문제집 올리기 -->
+  <dialog id="add-dialog" class="sheet" aria-labelledby="add-title">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <h2 id="add-title">문제집 올리기</h2>
+        <button type="button" class="close-btn" id="add-close">닫기</button>
+      </header>
+
+      <nav class="mode-tabs" role="tablist" aria-label="찾는 방법">
+        <button type="button" role="tab" data-mode="search" aria-selected="true">제목으로 찾기</button>
+        <button type="button" role="tab" data-mode="scan" aria-selected="false">바코드 찍기</button>
+        <button type="button" role="tab" data-mode="manual" aria-selected="false">직접 쓰기</button>
+      </nav>
+
+      <div class="mode-pane" data-pane="search">
+        <form id="search-form" class="field-row" role="search">
+          <input id="search-q" type="search" maxlength="80" placeholder="예: 기적의 계산법 7" autocomplete="off" enterkeyhint="search" aria-label="문제집 제목">
+          <button type="submit" class="go">찾기</button>
+        </form>
+        <p id="search-status" class="note" role="status" hidden></p>
+        <ul id="search-results" class="results" aria-label="검색 결과"></ul>
+        <button type="button" id="search-to-manual" class="text-btn" hidden>찾는 문제집이 없어요 · 제목만 직접 쓰기 →</button>
+      </div>
+
+      <div class="mode-pane" data-pane="scan" hidden>
+        <div class="scan-stage" id="scan-stage">
+          <video id="scan-video" playsinline muted></video>
+          <div class="scan-frame" aria-hidden="true"></div>
+        </div>
+        <button type="button" id="scan-start" class="btn-primary small">카메라로 바코드 찍기</button>
+        <form id="isbn-form" class="field-row isbn-row">
+          <input id="isbn-input" inputmode="numeric" maxlength="17" placeholder="뒤표지 ISBN 직접 입력" autocomplete="off" aria-label="ISBN">
+          <button type="submit" class="go">찾기</button>
+        </form>
+        <p id="scan-status" class="note" role="status" hidden></p>
+      </div>
+
+      <div class="mode-pane" data-pane="manual" hidden>
+        <label class="field"><span>문제집 제목</span>
+          <input id="m-title" maxlength="120" placeholder="예: 기적의 계산법 7권" autocomplete="off">
+        </label>
+        <label class="field"><span>출판사 (선택)</span>
+          <input id="m-publisher" maxlength="80" placeholder="예: 길벗스쿨" autocomplete="off">
+        </label>
+      </div>
+
+      <section id="picked" class="picked" hidden aria-live="polite">
+        <div class="picked-book">
+          <div class="cover" id="picked-cover"></div>
+          <div class="picked-info">
+            <h3 id="picked-title"></h3>
+            <p id="picked-meta"></p>
+            <button type="button" id="picked-clear" class="text-btn small">다른 문제집 고르기</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dates" aria-label="문제집 기간">
+        <label class="field"><span>시작한 날</span>
+          <input type="date" id="add-start">
+        </label>
+        <span class="arrow" aria-hidden="true">→</span>
+        <label class="field"><span>끝낸 날</span>
+          <input type="date" id="add-end">
+        </label>
+      </section>
+      <p id="add-error" class="note error" role="alert" hidden></p>
+      <button type="button" id="add-save" class="btn-primary wide">완북 기록하기</button>
+    </div>
+  </dialog>
+
+  <!-- 문제집 상세 -->
+  <dialog id="detail-dialog" class="sheet" aria-labelledby="d-title">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <h2 class="sheet-kicker" id="d-child">예현 · 완북</h2>
+        <button type="button" class="close-btn" id="detail-close">닫기</button>
+      </header>
+      <div class="detail-head">
+        <div class="cover big" id="d-cover"></div>
+        <div class="detail-title">
+          <h2 id="d-title"></h2>
+          <p id="d-meta" class="muted"></p>
+        </div>
+      </div>
+
+      <dl class="detail-dates" id="d-datecard">
+        <div><dt>시작한 날</dt><dd id="d-start"></dd></div>
+        <div><dt>끝낸 날</dt><dd id="d-end"></dd></div>
+        <div><dt>걸린 기간</dt><dd id="d-days"></dd></div>
+      </dl>
+
+      <div class="detail-edit" id="d-edit" hidden>
+        <label class="field"><span>제목</span>
+          <input id="e-title" maxlength="120" autocomplete="off">
+        </label>
+        <label class="field"><span>출판사</span>
+          <input id="e-publisher" maxlength="80" autocomplete="off">
+        </label>
+        <div class="dates">
+          <label class="field"><span>시작한 날</span><input type="date" id="e-start"></label>
+          <span class="arrow" aria-hidden="true">→</span>
+          <label class="field"><span>끝낸 날</span><input type="date" id="e-end"></label>
+        </div>
+        <p id="d-error" class="note error" role="alert" hidden></p>
+      </div>
+
+      <div class="detail-actions">
+        <button type="button" id="d-edit-btn" class="btn-soft">고치기</button>
+        <button type="button" id="d-save-btn" class="btn-primary" hidden>저장</button>
+        <button type="button" id="d-cancel-btn" class="btn-soft" hidden>취소</button>
+        <button type="button" id="d-delete-btn" class="text-danger">지우기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 이미지로 남기기 -->
+  <dialog id="export-dialog" class="sheet export-sheet" aria-labelledby="export-title">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <h2 id="export-title">완북 기록 이미지</h2>
+        <button type="button" class="close-btn" id="export-close">닫기</button>
+      </header>
+      <div class="export-preview">
+        <img id="export-img" alt="완북 책기둥 기록 이미지">
+      </div>
+      <p class="note export-note">이미지를 길게 눌러 사진첩에 저장하거나, 아래 버튼으로 저장·공유해요.</p>
+      <div class="export-actions">
+        <a class="btn-primary" id="export-download" role="button">이미지 저장</a>
+        <button type="button" class="btn-soft" id="export-share" hidden>공유하기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./vendor/zxing.min.js?v=20261216-1"></script>
+  <script src="./app.js?v=20261216-1"></script>
+</body>
+</html>
