@@ -67,7 +67,6 @@ input[type=date]{appearance:none}
 .picker-note{flex:1 1 auto;min-width:0;margin:0 0 2px;font-size:.67rem;font-weight:600;letter-spacing:-.01em;color:#9C9587;text-align:right;line-height:1.45;word-break:keep-all;text-wrap:balance}
 .picker-cards{display:grid;gap:12px}
 .child-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:80px;padding:15px 20px 15px 22px;text-align:left;background:#FFFFFF;border:2.5px solid #141414;border-radius:20px;box-shadow:0 3px 0 #141414;color:var(--ink);white-space:normal}
-.child-option+.child-option{background:#FFFCF1}
 .child-option:active{transform:translateY(2px);box-shadow:0 1px 0 #141414}
 .child-line{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}
 .child-name{font-size:1.18rem;font-weight:800;letter-spacing:-.045em;line-height:1.2}
