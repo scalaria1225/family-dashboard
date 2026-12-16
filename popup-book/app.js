@@ -131,8 +131,11 @@
     shadowEl.style.opacity = (a * 0.95).toFixed(3);
   }
 
+  const coverFront = coverEl.querySelector('.front');
   function applyCover() {
     const e = easeOut(clamp(coverP, 0, 1));
+    // once the cover has swung past edge-on, show only its back
+    coverFront.style.opacity = coverP > 0.55 ? '0' : '1';
     coverEl.style.transform = `translate3d(0,0,470px) rotateY(${(-172 * e).toFixed(2)}deg)`;
     coverEl.style.opacity = coverP > 0.9 ? String(clamp((1 - coverP) / 0.1, 0, 1)) : '1';
     coverEl.style.pointerEvents = coverP > 0.5 ? 'none' : 'auto';
