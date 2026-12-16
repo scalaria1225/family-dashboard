@@ -500,7 +500,11 @@ dialog.sheet::backdrop { background: rgba(29, 27, 24, .34); }
 .note { margin: 10px 2px 0; font-size: 13px; color: var(--ink-55); line-height: 1.5; word-break: keep-all; }
 .note.error { color: var(--red); font-weight: 600; }
 
-.results { list-style: none; margin: 8px 0 0; padding: 0; max-height: 36dvh; overflow-y: auto; }
+.results { list-style: none; margin: 8px 0 0; padding: 0; max-height: 30dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(29, 27, 24, .22) transparent; }
+.results::-webkit-scrollbar, .sheet-inner::-webkit-scrollbar { width: 5px; }
+.results::-webkit-scrollbar-thumb, .sheet-inner::-webkit-scrollbar-thumb { background: rgba(29, 27, 24, .2); border-radius: 3px; }
+.results::-webkit-scrollbar-track, .sheet-inner::-webkit-scrollbar-track { background: transparent; }
+.sheet-inner { scrollbar-width: thin; scrollbar-color: rgba(29, 27, 24, .22) transparent; }
 .result {
   display: flex;
   align-items: center;
@@ -668,7 +672,7 @@ dialog.sheet::backdrop { background: rgba(29, 27, 24, .34); }
     grid-template-columns: 1fr;
     grid-template-areas: "eyebrow" "copy" "art";
     align-items: start;
-    justify-items: center;
+    justify-items: start;
     column-gap: 0;
   }
   .hero .eyebrow { justify-self: start; }
@@ -677,7 +681,7 @@ dialog.sheet::backdrop { background: rgba(29, 27, 24, .34); }
   .hero .title-line { font-size: clamp(76px, 8vw, 112px); }
   .hero-count { margin-top: 18px; }
   .hero-count strong { font-size: 56px; }
-  .hero-art img { width: min(300px, 36vh); margin-inline: auto; }
+  .hero-art img { width: min(300px, 36vh); margin-left: clamp(24px, 5vw, 64px); }
   .hero-note { font-size: 13px; }
   .tower-section { margin-top: 0; }
   .tower-wrap { min-height: 120px; }

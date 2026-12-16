@@ -1211,7 +1211,7 @@
     var fontsReady = Promise.all(fontJobs.map(function (p) { return p.catch(function () {}); })).then(function () {
       if (document.fonts && document.fonts.ready) return document.fonts.ready.catch(function () {});
     });
-    var artReady = artCache ? Promise.resolve(artCache) : loadImage('./assets/tintin-reading.jpg?v=20261216-1').then(function (img) { artCache = img; return img; }, function () { return null; });
+    var artReady = artCache ? Promise.resolve(artCache) : loadImage('./assets/tintin-reading.png?v=20261216-2').then(function (img) { artCache = img; return img; }, function () { return null; });
 
     return Promise.all([fontsReady, artReady]).then(function (res) {
       var art = res[1];
