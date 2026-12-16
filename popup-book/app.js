@@ -267,9 +267,10 @@
     const top = Math.max(6, (vh - (bh + block)) / 2);
     viewEl.style.transform = `translateY(${(top + bh / 2 - vh / 2).toFixed(1)}px)`;
     const below = top + bh;
-    labelEl.style.top = (below + 6) + 'px';
-    dotsNode.style.top = (Math.min(below + 58, vh - 34)) + 'px';
-    hintNode.style.top = (Math.min(below + 58, vh - 34)) + 'px';
+    labelEl.style.top = (below + 4) + 'px';
+    const dotTop = Math.min(below + 96, vh - 32);
+    dotsNode.style.top = dotTop + 'px';
+    hintNode.style.top = dotTop + 'px';
   }
   addEventListener('resize', fit);
   addEventListener('orientationchange', () => setTimeout(fit, 120));
