@@ -67,7 +67,7 @@ body{
 .wall{position:absolute;width:620px;height:400px;background:#f6efdd}
 .wallL{left:-620px;top:-400px}
 .wallR{left:0;top:-400px}
-.wall svg{display:block;width:100%;height:100%;backface-visibility:hidden}
+.wall svg{display:block;width:100%;height:100%;backface-visibility:hidden;overflow:visible}
 
 .floor{
   position:absolute;left:0;top:0;width:620px;height:620px;
@@ -75,7 +75,7 @@ body{
   transform:rotateX(90deg) rotateZ(45deg);
   background:#f0e4cc;
 }
-.floor svg{display:block;width:100%;height:100%;backface-visibility:hidden}
+.floor svg{display:block;width:100%;height:100%;backface-visibility:hidden;overflow:visible}
 
 .standup{position:absolute;transform-origin:50% 100%;transform-style:preserve-3d}
 .standup svg{display:block;width:100%;height:100%;backface-visibility:hidden}
@@ -88,10 +88,6 @@ body{
   will-change:transform,opacity;
 }
 @keyframes breathe{0%,100%{opacity:.75}50%{opacity:.98}}
-
-/* folded page fans behind the spread */
-.sheet{position:absolute;left:-900px;top:-800px;width:1800px;height:900px;transform:translateZ(-12px);pointer-events:none;transform-style:preserve-3d}
-.sheet svg{display:block;width:100%;height:100%;overflow:visible}
 
 /* ---------- cover ---------- */
 .cover{

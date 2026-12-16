@@ -23,19 +23,17 @@
   const stands = [];
   const pivots = [];
 
-  function fanMarkup() {
-    let s = '';
-    for (const side of [-1, 1]) {
-      const px = side < 0 ? -330 : 330;
-      s += `<g transform="translate(${px} -396)">`;
-      for (let i = 0; i < 5; i++) {
-        const a = side < 0 ? 22 + i * 13 : -(22 + i * 13);
-        const x = side < 0 ? -168 : 8;
-        s += `<g transform="rotate(${a})"><rect x="${x}" y="-7" width="160" height="14" rx="3" fill="#fdf7e8" fill-opacity="${(0.92 - i * 0.1).toFixed(2)}" stroke="#2b3a8f" stroke-width="1.5" stroke-opacity="${(0.45 - i * 0.055).toFixed(2)}"/></g>`;
-      }
-      s += `</g>`;
+  // folded pages peeking above the top edge of a wall (drawn inside the wall svg,
+  // so they live in the same 3D plane and never drift)
+  function fanMarkup(side) {
+    const ox = side < 0 ? 452 : 168;
+    let s = `<g transform="translate(${ox} 4)">`;
+    for (let i = 0; i < 5; i++) {
+      const a = (side < 0 ? 1 : -1) * (24 + i * 13);
+      const x = side < 0 ? -196 : 12;
+      s += `<g transform="rotate(${a})"><rect x="${x}" y="-8" width="188" height="16" rx="3.5" fill="#fdf8ea" fill-opacity="${(0.95 - i * 0.09).toFixed(2)}" stroke="#2b3a8f" stroke-width="1.6" stroke-opacity="${(0.42 - i * 0.05).toFixed(2)}"/></g>`;
     }
-    return `<svg viewBox="-900 -800 1800 900" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+    return s + `</g>`;
   }
 
   A.rooms.forEach((room, i) => {
@@ -44,11 +42,6 @@
     sp.style.transform = `rotateY(${i * 90}deg)`;
     sp.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
 
-    const sheet = el('div', 'sheet');
-    sheet.innerHTML = fanMarkup();
-    sheet.setAttribute('aria-hidden', 'true');
-    sp.appendChild(sheet);
-
     const floor = el('div', 'floor');
     floor.innerHTML = svgWrap(room.floor(), 620, 620);
     sp.appendChild(floor);
@@ -56,7 +49,7 @@
     for (const side of ['L', 'R']) {
       const pivot = el('div', 'pivot pivot' + side);
       const wall = el('div', 'wall wall' + side);
-      wall.innerHTML = svgWrap(side === 'L' ? room.wallL() : room.wallR(), 620, 400);
+      wall.innerHTML = svgWrap((side === 'L' ? room.wallL() : room.wallR()) + fanMarkup(side === 'L' ? -1 : 1), 620, 400);
       pivot.appendChild(wall);
       sp.appendChild(pivot);
       pivots.push(pivot);
