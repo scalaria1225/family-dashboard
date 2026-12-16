@@ -134,7 +134,7 @@
     s += `<text x="26" y="${H - 34}" font-family="Caveat, serif" font-size="19" fill="${INK}" fill-opacity=".55" transform="rotate(-90 26 ${H - 34})">pop-up book</text>`;
 
     // scene: arched shelf + open book + lamp
-    s += `<g transform="translate(${cx - 172} 72) scale(1.14)">
+    s += `<g transform="translate(${cx - 158} 58) scale(1.05)">
       <path d="M26 176 V92 A66 66 0 0 1 158 92 V176 Z" fill="#f8eed8" stroke="${INK}" stroke-width="2.6" stroke-opacity=".9" stroke-linejoin="round"/>
       <path d="M40 176 V94 A52 52 0 0 1 144 94 V176" fill="none" stroke="${INK}" stroke-width="1.4" stroke-opacity=".4"/>
       <path d="M26 120 H158 M26 150 H158" stroke="${INK}" stroke-width="1.8" stroke-opacity=".5"/>
@@ -157,7 +157,7 @@
         <path d="M22 40 l0 9 M17.5 44.5 l9 0"/><path d="M214 0 l0 7 M210.5 3.5 l7 0"/>
       </g>
     </g>`;
-    s += `<text x="${cx}" y="356" text-anchor="middle" font-family="Caveat, serif" font-size="66" font-weight="700" fill="${INK}">Our Little Library</text>`;
+    s += `<text x="${cx}" y="362" text-anchor="middle" font-family="Caveat, serif" font-size="66" font-weight="700" fill="${INK}">Our Little Library</text>`;
     s += `<text x="${cx}" y="390" text-anchor="middle" font-family="'Apple SD Gothic Neo', system-ui, sans-serif" font-size="15" fill="${INK}" fill-opacity=".6" letter-spacing="7">우리 집 작은 도서관</text>`;
     s += `<g opacity=".8"><path d="M${cx - 96} 428 h56 M${cx + 40} 428 h56" stroke="${INK}" stroke-width="1.8" stroke-opacity=".45" stroke-linecap="round"/>
       <text x="${cx}" y="436" text-anchor="middle" font-family="Caveat, serif" font-size="28" font-weight="600" fill="${INK}" fill-opacity=".7">tap to open</text></g>`;
