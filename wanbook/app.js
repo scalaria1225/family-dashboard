@@ -708,50 +708,14 @@
     return jinaFetch(target, 4200, 1)
       .then(function (html) { return bookFromAladinHtml(html, isbn); });
   }
-  function lookupGoogleBooks(isbn) {
-    var url = 'https://www.googleapis.com/books/v1/volumes?country=KR&q=isbn:' + encodeURIComponent(isbn);
-    return fetchWithTimeout(url, 2600)
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (obj) {
-        var v = obj && obj.items && obj.items[0] && obj.items[0].volumeInfo;
-        if (!v || !v.title) return null;
-        var cover = (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || '';
-        cover = String(cover).replace(/^http:/, 'https:').replace(/&zoom=\d+/, '');
-        return {
-          isbn: isbn,
-          title: decodeEntities(v.title + (v.subtitle ? ' ' + v.subtitle : '')),
-          author: (v.authors || []).join(', '),
-          publisher: v.publisher || '',
-          cover: cover,
-          src: 'google'
-        };
-      });
-  }
-
-  function firstGood(promises, ms) {
-    return new Promise(function (resolve) {
-      var done = false;
-      var left = promises.length;
-      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms);
-      promises.forEach(function (p) {
-        Promise.resolve(p).then(function (v) {
-          if (done) return;
-          if (v && v.title) { done = true; clearTimeout(timer); resolve(v); return; }
-          left--;
-          if (left === 0) { done = true; clearTimeout(timer); resolve(null); }
-        }, function () {
-          left--;
-          if (left === 0 && !done) { done = true; clearTimeout(timer); resolve(null); }
-        });
-      });
-    });
-  }
-
+  /* ISBN → 문제집 정보: 알라딘 상품 페이지(1차) → 모바일 주소(2차).
+     (구글 북스는 무료 할당량이 자주 비어 429를 내서 거치지 않습니다.) */
   function lookupIsbn(isbn) {
-    return firstGood([lookupAladinProduct(isbn), lookupGoogleBooks(isbn)], 7500).then(function (book) {
+    var job = lookupAladinProduct(isbn).catch(function () { return null; }).then(function (book) {
       if (book) return book;
       return lookupAladinAlt(isbn).catch(function () { return null; });
     });
+    return withTimeout(job, 9500).catch(function () { return null; });
   }
 
   function parseAladinResults(html, limit) {
