@@ -140,6 +140,7 @@
     coverEl.style.opacity = coverP > 0.9 ? String(clamp((1 - coverP) / 0.1, 0, 1)) : '1';
     coverEl.style.pointerEvents = coverP > 0.5 ? 'none' : 'auto';
     hintEl.style.opacity = String(clamp(1 - coverP * 2.2, 0, 1));
+    applyViewShift();
   }
 
   function applyAll() { applyCarousel(); applyPivots(); applyCover(); applyRoomAlpha(); }
@@ -257,6 +258,11 @@
 
   /* ---------------- fit ---------------- */
   const viewEl = document.getElementById('view');
+  let viewBase = 0, fitScale = 1;
+  function applyViewShift() {
+    const shift = (1 - Math.min(1, coverP)) * 74 * fitScale;
+    viewEl.style.transform = `translateY(${(viewBase + shift).toFixed(1)}px)`;
+  }
   const dotsNode = document.getElementById('dots');
   const hintNode = document.getElementById('hint');
   function fit() {
@@ -268,7 +274,9 @@
     // keep the book, its name and the dots together, centred as one block
     const bh = 851 * s, block = 104;
     const top = Math.max(6, (vh - (bh + block)) / 2);
-    viewEl.style.transform = `translateY(${(top + bh / 2 - vh / 2).toFixed(1)}px)`;
+    fitScale = s;
+    viewBase = top + bh / 2 - vh / 2;
+    applyViewShift();
     const below = top + bh;
     labelEl.style.top = (below + 4) + 'px';
     const dotTop = Math.min(below + 96, vh - 32);
