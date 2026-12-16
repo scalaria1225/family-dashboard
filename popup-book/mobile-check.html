@@ -1,6 +1,13 @@
-<!doctype html><html><head><meta charset="utf-8"><title>mobile check</title>
-<style>html,body{margin:0;background:#222;display:flex;align-items:center;justify-content:center;height:100%}
-iframe{width:390px;height:844px;border:0;background:#fff}</style></head>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>popup-book screen check</title>
+<style>html,body{margin:0;background:#f5eedd}
+#ph{position:absolute;left:0;top:0;border:0;background:#f5eedd}</style></head>
 <body><iframe id="ph"></iframe>
-<script>document.getElementById('ph').src='./index.html?room=0&open=1&cb='+Date.now();</script>
+<script>
+const q = new URLSearchParams(location.search);
+const w = +(q.get('w')||390), h = +(q.get('h')||844);
+const f = document.getElementById('ph');
+f.width = w; f.height = h;
+const inner = q.get('q') || 'room=0&open=1';
+f.src = './index.html?' + inner + '&cb=' + Date.now();
+</script>
 </body></html>
