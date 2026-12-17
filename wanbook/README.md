@@ -2,8 +2,8 @@
 
 다 푼 문제집을 차곡차곡 책기둥으로 쌓는 아이들 기록 웹앱.
 
-- 주소: `https://scalaria1225.github.io/family-dashboard/wanbook/#family=d1dac21adb385994ca103e30dd4e4d05bcbcbab46deef536`
-- 가족키가 없거나 다르면 "가족용 링크를 확인해 주세요"로 열리지 않습니다.
+- 주소: `https://scalaria1225.github.io/family-dashboard/wanbook/`
+- 가족 전용 링크(가족키 포함)는 이 문서에 적지 않습니다. 키가 없거나 다르면 "가족용 링크를 확인해 주세요"로 열리지 않습니다.
 - `noindex, nofollow, noarchive` — 검색에 노출되지 않습니다.
 
 ## 화면

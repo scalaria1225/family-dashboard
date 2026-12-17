@@ -3,9 +3,8 @@
 가족 독서 기록 웹앱. 원래 ChatGPT Sites에 있던 앱(`our-reading-shelf-tcddp6.vision2388.chatgpt.site`)의
 화면·코드·책 데이터를 그대로 옮겨 GitHub Pages에서 돌아가게 한 것입니다.
 
-- 주소: `https://scalaria1225.github.io/family-dashboard/reading-shelf/#family=<가족키>`
-- 가족키(원본과 동일): `d1dac21adb385994ca103e30dd4e4d05bcbcbab46deef536`
-  - 키가 없거나 다르면 "가족용 링크를 확인해 주세요"로 열리지 않습니다.
+- 주소: `https://scalaria1225.github.io/family-dashboard/reading-shelf/`
+- 가족 전용 링크(가족키 포함)는 이 문서에 적지 않습니다. 키가 없거나 다르면 "가족용 링크를 확인해 주세요"로 열리지 않습니다.
 - `noindex, nofollow, noarchive` + `robots.txt`로 검색 노출은 막혀 있습니다.
 
 ## 색감·디자인 (2026-12-12)
