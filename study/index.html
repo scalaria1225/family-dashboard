@@ -99,6 +99,38 @@ button{font-family:inherit;}
   .upload-btn{width:100%;padding:12px 15px;}
 }
 
+/* ---------- 학년·학기 폴더 ---------- */
+.semester-sec{margin-top:6px;}
+.semester-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 3px 7px;}
+.semester-head .sh-title{font-size:12.5px;font-weight:800;color:#7A695A;letter-spacing:-.1px;}
+.semester-head .sh-now{font-size:11.5px;font-weight:700;color:#A08D76;letter-spacing:-.1px;}
+.sem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+@media (min-width:600px){ .sem-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;} }
+@media (min-width:860px){ .sem-grid{grid-template-columns:repeat(6,minmax(0,1fr));} }
+.sem-btn{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  padding:10px 11px 9px;border-radius:14px;border:1px solid var(--line);background:#FFFDF8;
+  color:#7A695A;text-align:left;cursor:pointer;min-width:0;
+  box-shadow:0 1px 2px rgba(168,132,86,.06);
+  transition:transform .12s ease,background .15s ease,border-color .15s ease;
+  font-family:inherit;
+}
+.sem-btn:active{transform:scale(.97);}
+.sem-btn .sem-top{display:flex;align-items:center;gap:5px;width:100%;}
+.sem-btn .sem-ico{font-size:17px;line-height:1;}
+.sem-btn .sem-code{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.2px;color:#B49A78;background:#F7EEDF;border-radius:999px;padding:1px 6px;line-height:1.6;}
+.sem-btn .sem-name{font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:#6B5947;line-height:1.3;white-space:nowrap;}
+.sem-btn .sem-cnt{font-size:11px;font-weight:700;color:#A08D76;line-height:1.4;}
+.sem-btn .sem-cnt b{font-weight:900;color:#B4762E;}
+.sem-btn.on{
+  background:linear-gradient(180deg,#FFF4DC,#FFE9C0);border-color:#F3D49B;
+  box-shadow:0 4px 12px rgba(224,176,90,.28);
+}
+.sem-btn.on .sem-name{color:#8A5E1B;}
+.sem-btn.on .sem-cnt{color:#9A7228;}
+.sem-btn.on .sem-cnt b{color:#8A5E1B;}
+.sem-btn.on .sem-code{background:#FCE6BC;color:#8A5E1B;}
+
 .tabs{
   display:flex;gap:7px;overflow-x:auto;padding:12px 2px 6px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
@@ -257,6 +289,11 @@ button{font-family:inherit;}
 }
 .inp::placeholder{color:#BCAB96;font-weight:500;}
 .inp:focus{outline:none;border-color:#EFC98A;box-shadow:0 0 0 3px rgba(246,169,74,.16);}
+select.inp{
+  padding-right:36px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238B7A66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px;
+}
 .subj-chips{display:flex;flex-wrap:wrap;gap:7px;}
 .subj-chip{
   padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#FFFDF8;
@@ -342,15 +379,23 @@ button{font-family:inherit;}
   <section class="hero">
     <div class="hero-head">
       <div>
-        <h2>예현 · 초4 과목별 학습지</h2>
-        <p>수학·영어·한자·사회·과학 학습지를 과목 탭에서 골라 열 수 있어요. 만든 학습지·사진을 직접 올려 두어도 돼요.</p>
+        <h2>예현 · <span id="termTitle">4학년 2학기</span> 학습지</h2>
+        <p>학년·학기 폴더를 고르고 수학·영어·한자·사회·과학 학습지를 과목 탭에서 골라 열 수 있어요. 만든 학습지·사진을 직접 올려 두어도 돼요.</p>
       </div>
       <button class="upload-btn" id="openUpload" type="button"><span aria-hidden="true">＋</span> 학습지 올리기</button>
     </div>
   </section>
 
+  <section class="semester-sec" aria-label="학년·학기 폴더">
+    <div class="semester-head">
+      <span class="sh-title">📁 학년 · 학기 폴더</span>
+      <span class="sh-now" id="semNow"></span>
+    </div>
+    <div class="sem-grid" id="semGrid" role="tablist" aria-label="학년 학기 선택"></div>
+  </section>
+
   <nav class="tabs" id="tabs" role="tablist" aria-label="과목 선택"></nav>
-  <a class="quiz-banner" id="socialQuizBanner" href="./social-quiz/?v=20261204-socialquiz" hidden>
+  <a class="quiz-banner" id="socialQuizBanner" href="./4-2/social-quiz/?v=20261220-semesters" hidden>
     <span class="qb-ico" aria-hidden="true">🧠</span>
     <span class="qb-body">
       <span class="qb-title">폰으로 눌러보는 사회 암기 카드 · 빈칸 퀴즈</span>
@@ -372,6 +417,11 @@ button{font-family:inherit;}
     </div>
 
     <p class="form-msg err" id="formMsg" hidden></p>
+
+    <div class="field">
+      <label for="semSelect">학년 · 학기 <span class="req">*</span></label>
+      <select class="inp" id="semSelect" aria-label="학년 학기 선택"></select>
+    </div>
 
     <div class="field">
       <span class="field-label">과목 <span class="req">*</span></span>
@@ -435,6 +485,20 @@ const SUBJECTS = [
   {key:"science",name:"과학", emoji:"🔬"}
 ];
 
+/* 학년·학기 폴더. 자료마다 semester 값이 있고, 값이 없는 예전 자료는 4학년 2학기(4-2)로 보여 줍니다. */
+const SEMESTERS = [
+  {key:"4-1", name:"4학년 1학기"},
+  {key:"4-2", name:"4학년 2학기"},
+  {key:"5-1", name:"5학년 1학기"},
+  {key:"5-2", name:"5학년 2학기"},
+  {key:"6-1", name:"6학년 1학기"},
+  {key:"6-2", name:"6학년 2학기"}
+];
+const SEM_KEYS = SEMESTERS.map(s => s.key);
+const DEFAULT_SEMESTER = "4-2";
+function normSemester(v){ return SEM_KEYS.indexOf(v) >= 0 ? v : DEFAULT_SEMESTER; }
+function termName(key){ const s = SEMESTERS.filter(x => x.key === key)[0]; return s ? s.name : key; }
+
 /* 학습지 목록은 study/materials.json 에서 매번 새로 불러옵니다.
    아래 FALLBACK_WORKSHEETS 는 인터넷·파일 문제로 목록을 못 받았을 때만 쓰는 기본값이에요.
    새 학습지를 추가할 때는 materials.json 만 고치면 됩니다. */
@@ -448,7 +512,7 @@ const FALLBACK_WORKSHEETS = [
       "2~3쪽 실전 27문항 — 3·9·11·16·21·27번은 가장 자주 넘어진 함정, 오답 정리 칸과 '시험지 받으면 30초 점검 5가지' 포함",
       "3쪽 소리 내어 읽기 6문장 · 4쪽 정답과 초4 눈높이 한 줄 해설 + 엄마용 3분 확인 질문"
     ],
-    file:"english/초4_Unit6-8_영어_문법_최종_복습지.pdf"
+    file:"4-2/english/초4_Unit6-8_영어_문법_최종_복습지.pdf"
   },
   {
     subject:"english", unit:"Unit 6·7·8", type:"스피킹 연습 대본", pages:"A4 1p",
@@ -459,7 +523,7 @@ const FALLBACK_WORKSHEETS = [
       "각 질문마다 4~5문장 답변 대본과 한글 뜻 (Unit 6·8은 First·Second·Third, Unit 7은 다섯 문장)",
       "조건문 If ~, will / 목적의 to + 동사원형(to show·to express) / 이유의 because / should + 동사원형 표현 연습"
     ],
-    file:"english/초4_Unit6-8_영어_스피킹_연습_대본.pdf"
+    file:"4-2/english/초4_Unit6-8_영어_스피킹_연습_대본.pdf"
   },
   {
     subject:"english", unit:"Unit 6", type:"핵심문법 총정리", pages:"A4 1p",
@@ -470,7 +534,7 @@ const FALLBACK_WORKSHEETS = [
       "First Conditional(일어날 미래): If + 현재형, + will + 동사원형",
       "과거 습관 used to + 동사원형 / didn't use to"
     ],
-    file:"english/초4_Unit6_영어_핵심문법_총정리.pdf"
+    file:"4-2/english/초4_Unit6_영어_핵심문법_총정리.pdf"
   },
   {
     subject:"english", unit:"Unit 6", type:"문법 예상문제", pages:"3p · 50문항",
@@ -481,7 +545,7 @@ const FALLBACK_WORKSHEETS = [
       "used to · didn't use to 문장 완성",
       "3인칭 -s, will 자리 같은 실수하기 쉬운 함정 문제 포함"
     ],
-    file:"english/초4_Unit6_영어_문법_예상문제_50제.pdf"
+    file:"4-2/english/초4_Unit6_영어_문법_예상문제_50제.pdf"
   },
   {
     subject:"english", unit:"Unit 7", type:"핵심문법 총정리", pages:"A4 2p",
@@ -493,7 +557,7 @@ const FALLBACK_WORKSHEETS = [
       "부가의문문 — 앞이 +면 뒤는 −, 앞이 −면 뒤는 + (be·조동사·일반동사·현재완료 꼬리)",
       "접미사 -ful(명사→형용사) · 감정 형용사 -ing(사물) vs -ed(사람)"
     ],
-    file:"english/초4_Unit7_영어_핵심문법_총정리.pdf"
+    file:"4-2/english/초4_Unit7_영어_핵심문법_총정리.pdf"
   },
   {
     subject:"english", unit:"Unit 7", type:"문법 예상문제", pages:"3p · 50문항",
@@ -505,7 +569,7 @@ const FALLBACK_WORKSHEETS = [
       "워크북에서 틀리기 쉬운 함정(터널 isn't it, do you, didn't she) 반영",
       "모든 문항에 '왜 그 답인지' 해설 포함"
     ],
-    file:"english/초4_Unit7_영어_문법_예상문제_50제.pdf"
+    file:"4-2/english/초4_Unit7_영어_문법_예상문제_50제.pdf"
   },
   {
     subject:"english", unit:"Unit 8", type:"핵심문법 총정리", pages:"A4 1p",
@@ -517,7 +581,7 @@ const FALLBACK_WORKSHEETS = [
       "조언·질문 should, Should we ~? 어순",
       "조동사 뒤에는 주어가 누구든 동사원형"
     ],
-    file:"english/초4_Unit8_영어_핵심문법_총정리.pdf"
+    file:"4-2/english/초4_Unit8_영어_핵심문법_총정리.pdf"
   },
   {
     subject:"english", unit:"Unit 8", type:"문법 연습문제", pages:"3p · 50문항",
@@ -528,17 +592,18 @@ const FALLBACK_WORKSHEETS = [
       "may / might / could / should 구별해 쓰기",
       "조동사 뒤 동사원형, should 의문문 함정 문제 포함"
     ],
-    file:"english/초4_Unit8_영어_문법_연습문제_50제.pdf"
+    file:"4-2/english/초4_Unit8_영어_문법_연습문제_50제.pdf"
   }
 ];
 
-let WORKSHEETS = FALLBACK_WORKSHEETS.slice();
+let WORKSHEETS = normalizeMaterials(FALLBACK_WORKSHEETS) || [];
 
-const EMPTY_TEXT = "아직 등록된 학습지가 없어요. 채팅에 학습지 사진을 올려주시면 여기에 정리해 둘게요.";
+const EMPTY_TEXT = "아직 올라온 자료가 없어요. <b>+ 학습지 올리기</b>로 바로 추가할 수 있어요.";
 const BADGE_CLASS = {math:"math", english:"eng", hanja:"hanja", social:"soc", science:"sci"};
 const SUBJECT_LABEL = {math:"수학", english:"영어", hanja:"한자", social:"사회", science:"과학"};
 
 let current = "all";
+let currentTerm = DEFAULT_SEMESTER;
 
 /* ---------------- 직접 올린 학습지 상태 ---------------- */
 const CUSTOM_KEY = "yehyun-study:custom:v1";
@@ -561,9 +626,32 @@ function esc(v){
 }
 
 function count(key){
-  const own = key === "all" ? WORKSHEETS.length : WORKSHEETS.filter(w => w.subject === key).length;
-  const mine = key === "all" ? custom.items.length : custom.items.filter(it => it.subject === key).length;
+  const own = WORKSHEETS.filter(w => w.semester === currentTerm && (key === "all" || w.subject === key)).length;
+  const mine = custom.items.filter(it => it.semester === currentTerm && (key === "all" || it.subject === key)).length;
   return own + mine;
+}
+
+function termCount(term){
+  const own = WORKSHEETS.filter(w => w.semester === term).length;
+  const mine = custom.items.filter(it => it.semester === term).length;
+  return own + mine;
+}
+
+function renderSemesters(){
+  const grid = $("semGrid");
+  if(grid){
+    grid.innerHTML = SEMESTERS.map(s => {
+      const on = s.key === currentTerm;
+      return '<button class="sem-btn' + (on ? " on" : "") + '" type="button" role="tab" data-term="' + s.key + '" aria-selected="' + on + '">' +
+        '<span class="sem-top"><span class="sem-ico" aria-hidden="true">' + (on ? "📂" : "📁") + '</span><span class="sem-code">' + s.key + '</span></span>' +
+        '<span class="sem-name">' + esc(s.name) + '</span>' +
+        '<span class="sem-cnt">자료 <b>' + termCount(s.key) + '</b>개</span></button>';
+    }).join("");
+  }
+  const title = $("termTitle");
+  if(title) title.textContent = termName(currentTerm);
+  const now = $("semNow");
+  if(now) now.textContent = "지금 보는 폴더 · " + termName(currentTerm);
 }
 
 function renderTabs(){
@@ -674,7 +762,8 @@ function customCardHTML(it){
 
 function syncQuizBanner(){
   const b = $("socialQuizBanner");
-  if(b) b.hidden = current !== "social";
+  /* 사회 암기 카드·빈칸 퀴즈는 4학년 2학기 > 사회 탭에서만 보여 줍니다 */
+  if(b) b.hidden = !(currentTerm === "4-2" && current === "social");
 }
 
 function renderGrid(){
@@ -683,20 +772,21 @@ function renderGrid(){
   const match = subject => current === "all" || subject === current;
 
   const mine = custom.items
-    .filter(it => match(it.subject))
+    .filter(it => it.semester === currentTerm && match(it.subject))
     .slice()
     .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
 
-  if(!mine.length && !WORKSHEETS.some(w => match(w.subject))){
-    grid.innerHTML = '<div class="empty"><div class="ico" aria-hidden="true">🗂️</div><p>' + EMPTY_TEXT + '</p></div>';
+  if(!mine.length && !WORKSHEETS.some(w => w.semester === currentTerm && match(w.subject))){
+    const where = esc(termName(currentTerm)) + (current !== "all" ? " · " + esc(SUBJECT_LABEL[current] || current) : "");
+    grid.innerHTML = '<div class="empty"><div class="ico" aria-hidden="true">🗂️</div><p><b>' + where + '</b>에는 ' + EMPTY_TEXT + '</p></div>';
     return;
   }
   grid.innerHTML =
     mine.map(customCardHTML).join("") +
-    WORKSHEETS.filter(w => match(w.subject)).map(cardHTML).join("");
+    WORKSHEETS.filter(w => w.semester === currentTerm && match(w.subject)).map(cardHTML).join("");
 }
 
-function renderAll(){ renderTabs(); renderGrid(); }
+function renderAll(){ renderSemesters(); renderTabs(); renderGrid(); }
 
 /* ---------------- 토스트 ---------------- */
 function toast(msg){
@@ -722,6 +812,8 @@ function sanitizeItem(raw){
   const out = {
     id: String(raw.id),
     subject: SUBJECT_LABEL[raw.subject] ? raw.subject : "math",
+    /* semester 값이 없는 예전 업로드 자료는 4학년 2학기(4-2) 소속으로 그대로 보여 줍니다 */
+    semester: normSemester(raw.semester),
     title: String(raw.title).slice(0, 120),
     unit: typeof raw.unit === "string" ? raw.unit.slice(0, 80) : "",
     kind: raw.kind === "pdf" ? "pdf" : "image",
@@ -762,7 +854,7 @@ function saveCustomLocal(){
   try {
     const slim = {
       items: custom.items.map(it => ({
-        id: it.id, subject: it.subject, title: it.title, unit: it.unit, kind: it.kind,
+        id: it.id, subject: it.subject, semester: it.semester, title: it.title, unit: it.unit, kind: it.kind,
         createdAt: it.createdAt,
         files: (it.files || []).map(f => ({
           name: f.name, type: f.type, size: f.size, data: "", thumb: f.thumb || ""
@@ -939,8 +1031,18 @@ function imageExt(type){
 /* ---------------- 올리기 모달 ---------------- */
 
 let pickedSubject = "";
+let pickedSemester = DEFAULT_SEMESTER;
 let pickedFiles = [];
 let saving = false;
+
+function renderSemOptions(){
+  const sel = $("semSelect");
+  if(!sel) return;
+  sel.innerHTML = SEMESTERS.map(s =>
+    '<option value="' + s.key + '">' + esc(s.name) + '</option>'
+  ).join("");
+  sel.value = pickedSemester;
+}
 
 function renderSubjectChips(){
   $("subjChips").innerHTML = SUBJECTS.filter(s => s.key !== "all").map(s =>
@@ -974,6 +1076,7 @@ function openUploadModal(){
     return;
   }
   pickedSubject = (current !== "all" && SUBJECT_LABEL[current]) ? current : "";
+  pickedSemester = currentTerm;
   pickedFiles = [];
   saving = false;
   $("titleInput").value = "";
@@ -984,6 +1087,7 @@ function openUploadModal(){
   $("saveUpload").disabled = false;
   $("saveUpload").textContent = "올리기";
   showFormMsg("");
+  renderSemOptions();
   renderSubjectChips();
   renderPicked();
   $("uploadModal").classList.add("on");
@@ -1011,6 +1115,7 @@ async function saveUpload(){
   if(saving) return;
   showFormMsg("");
 
+  if(SEM_KEYS.indexOf(pickedSemester) < 0) pickedSemester = currentTerm;
   if(!pickedSubject){
     showFormMsg("과목을 먼저 골라 주세요.");
     return;
@@ -1057,6 +1162,7 @@ async function saveUpload(){
       const item = {
         id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         subject: pickedSubject,
+        semester: pickedSemester,
         title: ($("titleInput").value || "").trim() || baseTitle,
         unit: ($("unitInput").value || "").trim(),
         kind: "pdf",
@@ -1084,6 +1190,7 @@ async function saveUpload(){
       const item = {
         id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         subject: pickedSubject,
+        semester: pickedSemester,
         title: ($("titleInput").value || "").trim() || baseTitle,
         unit: ($("unitInput").value || "").trim(),
         kind: "image",
@@ -1093,7 +1200,9 @@ async function saveUpload(){
       custom.items.unshift(item);
     }
 
+    currentTerm = normSemester(pickedSemester);
     if(current !== "all") current = pickedSubject;
+    updateUrl();
     saving = false;
     $("uploadModal").classList.remove("on");
     commitCustom();
@@ -1220,12 +1329,33 @@ function deleteItem(id){
 
 /* ---------------- 이벤트 ---------------- */
 
+/* 주소창에 지금 보는 학기·과목을 반영합니다. (기본 4-2·전체는 깔끔한 주소) */
+function updateUrl(){
+  let url = location.pathname;
+  if(currentTerm !== DEFAULT_SEMESTER) url += "?term=" + encodeURIComponent(currentTerm);
+  if(current !== "all") url += "#" + current;
+  if(location.pathname + location.search + location.hash === url) return;
+  if(history.replaceState){ try { history.replaceState(null, "", url); } catch(e){} }
+}
+
+$("semGrid").addEventListener("click", e => {
+  const btn = e.target.closest(".sem-btn");
+  if(!btn) return;
+  currentTerm = normSemester(btn.dataset.term);
+  renderAll();
+  updateUrl();
+});
+
 $("tabs").addEventListener("click", e => {
   const btn = e.target.closest(".tab");
   if(!btn) return;
   current = btn.dataset.key;
-  if(history.replaceState) history.replaceState(null, "", current === "all" ? location.pathname : "#" + current);
   renderAll();
+  updateUrl();
+});
+
+$("semSelect").addEventListener("change", e => {
+  pickedSemester = normSemester(e.target.value);
 });
 
 $("grid").addEventListener("click", e => {
@@ -1317,6 +1447,8 @@ function normalizeMaterials(data){
     .filter(w => w && typeof w === "object" && w.file && w.title)
     .map(w => ({
       subject: String(w.subject || "english"),
+      /* semester 필드가 없는 예전 자료는 4학년 2학기(4-2)로 보여 줍니다 */
+      semester: normSemester(w.semester),
       unit: String(w.unit || ""),
       type: String(w.type || ""),
       pages: String(w.pages || ""),
@@ -1344,9 +1476,37 @@ function loadMaterials(){
     });
 }
 
+function readLocation(){
+  let term = "", subj = "";
+  try {
+    const sp = new URLSearchParams(location.search || "");
+    const q = sp.get("term") || sp.get("semester") || "";
+    if(SEM_KEYS.indexOf(q) >= 0) term = q;
+  } catch(e){}
+  const h = (location.hash || "").replace(/^#/, "");
+  if(h){
+    const parts = h.split("/");
+    if(SEM_KEYS.indexOf(parts[0]) >= 0){
+      term = parts[0];
+      if(parts[1] && SUBJECTS.some(s => s.key === parts[1])) subj = parts[1];
+    } else if(SUBJECTS.some(s => s.key === parts[0])){
+      subj = parts[0];
+      if(parts[1] && SEM_KEYS.indexOf(parts[1]) >= 0) term = parts[1];
+    }
+  }
+  currentTerm = term || DEFAULT_SEMESTER;
+  current = subj || "all";
+}
+
+window.addEventListener("hashchange", () => {
+  const h = (location.hash || "").replace(/^#/, "");
+  if(h === ""){ current = "all"; renderAll(); return; }
+  if(SEM_KEYS.indexOf(h) >= 0){ currentTerm = h; renderAll(); return; }
+  if(SUBJECTS.some(s => s.key === h)){ current = h; renderAll(); }
+});
+
 (function init(){
-  const h = (location.hash || "").replace("#", "");
-  if(SUBJECTS.some(s => s.key === h)) current = h;
+  readLocation();
   loadCustomLocal();
   renderAll();
   startCustomSync();
