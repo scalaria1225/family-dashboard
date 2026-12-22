@@ -4,11 +4,13 @@
    ① 아이 책장에 들어가면 맨 위 제목(h1)이 '이예현의 책장' /
       '이예서의 책장'이 된다(같은 자리·같은 글씨체·크기). 첫 화면은 그대로.
    ② 목록 위 '책등 / 표지' 토글. 책등 보기는 알라딘 책등 이미지
-      (spineflip/{code}_d.jpg)를 책 두께 비율대로 세워 보여 주고,
-      책등을 누르면 그 자리에서 표지가 펼쳐지고 아래에 책 정보 카드가 뜬다.
-      책등 이미지가 없는 책(영어책·오래된 책 등)은 색+세로 제목 책등으로 대신한다.
-   ③ 지난번에 고른 보기 방식은 localStorage 에 기억한다.
-   ④ 화면 그리기·데이터는 client.js / shelf-data.js 를 그대로 쓰고,
+      (spineflip/{code}_d.jpg)를 실제 크기 비율대로 세워 보여 주고(높이 132~196px,
+      너비는 이미지 가로세로 비율 그대로), 책등을 누르면 그 자리에서 표지가
+      펼쳐지고 아래에 책 정보 카드가 뜬다. 책등 이미지가 없는 책(영어책·오래된 책
+      등)은 색+세로 제목 책등으로 대신하되 쪽수·판형에 따라 높이를 달리한다.
+   ③ 한 줄 50권씩. 책등 책꽂이 아래에는 기존 책 목록(#records)이 그대로 이어진다.
+   ④ 지난번에 고른 보기 방식은 localStorage 에 기억한다.
+   ⑤ 화면 그리기·데이터는 client.js / shelf-data.js 를 그대로 쓰고,
       여기서는 /api/records 응답만 곁눈질해 책등 화면을 따로 그린다.
    ========================================================= */
 (function () {
@@ -16,9 +18,10 @@
 
   var VIEW_KEY = 'reading-shelf:view-mode';
   var CACHE_KEY = 'reading-shelf:spine-cache:v1';
-  var PAGE = 40;            /* 책등 한 줄에 세우는 권수 */
-  var SHELF_H = 172;        /* 책등 높이(px) */
-  var MIN_W = 14, MAX_W = 44;
+  var PAGE = 50;            /* 책등 한 줄에 세우는 권수 */
+  var H_MIN = 132, H_MAX = 196;   /* 책등 높이(px) 범위 — 실제 비율을 이 안에 맞춘다 */
+  var H_NAT_LO = 340, H_NAT_HI = 1000;  /* 알라딘 책등 이미지 자연 높이 실측 범위 */
+  var MIN_W = 12, MAX_W = 44;
   var MAX_CACHE = 4000;
   var SPINE_RE = /^https?:\/\/image\.aladin\.co\.kr\/product\/(\d+)\/(\d+)\/cover[^/]*\/([^/]+?)_\d+\.(?:jpe?g|gif)$/i;
 
@@ -164,6 +167,31 @@
     var w = 18 + Math.min(14, Math.round(p / 26));
     return clamp(w + (h % 3), 18, 32);
   }
+  /* 알라딘 책등 이미지의 자연 높이(실제 책 크기 비율)를 132~196px 로 옮긴다 */
+  function heightForNatural(natH) {
+    var t = (natH - H_NAT_LO) / (H_NAT_HI - H_NAT_LO);
+    return Math.round(H_MIN + (H_MAX - H_MIN) * clamp(t, 0, 1));
+  }
+  /* 높이와 가로세로 비율로 책등 너비를 정한다(= 실제 두께 비율) */
+  function dimsForNatural(natW, natH) {
+    var h = heightForNatural(natH);
+    return [h, clamp(Math.round(h * natW / natH), MIN_W, MAX_W)];
+  }
+  /* 책등 이미지가 없을 때: 쪽수·판형·제목 해시로 144~176px 사이의 높이를 정한다 */
+  function fallbackHeight(rec) {
+    var p = Number(rec.pages) || 0;
+    var h = hashOf((rec.id || '') + '|' + (rec.title || ''));
+    var base = 158;
+    if (p >= 240) base = 170;
+    else if (p >= 150) base = 166;
+    else if (p >= 90) base = 162;
+    else if (p >= 48) base = 156;
+    else if (p > 0) base = 150;
+    var t = String(rec.title || '');
+    if (/board|보드북/i.test(t)) base -= 8;
+    else if (/big book|빅북/i.test(t)) base += 8;
+    return clamp(base + ((h % 7) - 3), 144, 176);
+  }
   function shortTitle(t) {
     t = String(t || '').replace(/\s+/g, ' ').trim() || '제목 없음';
     return t.length > 34 ? t.slice(0, 33) + '…' : t;
@@ -196,6 +224,7 @@
     btn.style.setProperty('--c', pal[0]);
     btn.style.setProperty('--tc', pal[1]);
     btn.style.setProperty('--w', fallbackWidth(rec) + 'px');
+    btn.style.setProperty('--h', fallbackHeight(rec) + 'px');
 
     var url = spineUrlFor(rec);
     if (url) {
@@ -204,7 +233,9 @@
         markFallback(btn, rec);
       } else {
         if (known && known.length === 2) {
-          btn.style.setProperty('--w', clamp(Math.round(SHELF_H * known[0] / known[1]), MIN_W, MAX_W) + 'px');
+          var dims0 = dimsForNatural(known[0], known[1]);
+          btn.style.setProperty('--h', dims0[0] + 'px');
+          btn.style.setProperty('--w', dims0[1] + 'px');
         }
         var img = document.createElement('img');
         img.className = 'spine-img';
@@ -224,7 +255,9 @@
           if (!w || !h || w < 6 || h < 120) { fail(); return; }
           cache[url] = [w, h];
           saveCache();
-          btn.style.setProperty('--w', clamp(Math.round(SHELF_H * w / h), MIN_W, MAX_W) + 'px');
+          var dims = dimsForNatural(w, h);
+          btn.style.setProperty('--h', dims[0] + 'px');
+          btn.style.setProperty('--w', dims[1] + 'px');
           btn.classList.add('is-ready');
         });
         img.addEventListener('error', fail);
