@@ -286,3 +286,70 @@ body.wish-view main{display:block;padding-bottom:40px}
   .whit .cover,.witem-main .cover{width:40px;height:56px}
   .witem-row .k{width:46px}
 }
+
+/* ── 아이 책장 제목 + 책등 보기 (2026-12-22) ── */
+/* 아이 책장에 들어가면 h1 이 '이예현의 책장'/'이예서의 책장'이 되고, 아래 작은 제목은 숨긴다 */
+#child-title{display:none!important}
+.view-switch{display:flex;align-items:center;gap:2px;margin-right:auto;padding:3px;background:var(--sand);border-radius:999px}
+#list-actions .vs-btn{display:grid;place-items:center;width:40px;height:34px;min-height:34px;padding:0;border:0;border-radius:999px;background:transparent;color:#8B8477;box-shadow:none}
+#list-actions .vs-btn[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(30,30,28,.14)}
+#list-actions .vs-btn:active{background:rgba(255,255,255,.5);transform:none}
+#list-panel.is-selecting .view-switch{display:none}
+.spine-view{display:none}
+#list-panel.spine-mode .spine-view{display:block}
+#list-panel.spine-mode #records{display:none}
+
+.spine-rows{padding:2px 0 0}
+.shelf-row{position:relative;margin:0 0 2px;padding-bottom:14px}
+.shelf-strip{display:flex;align-items:flex-end;gap:2px;height:176px;padding:0 16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scrollbar-color:transparent transparent}
+.shelf-strip::-webkit-scrollbar{display:none}
+.shelf-row::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:3px;border-radius:3px;background:#E4DACA;box-shadow:0 1px 0 rgba(30,30,28,.04);pointer-events:none}
+
+.spine{position:relative;flex:0 0 auto;width:var(--w,22px);min-width:0;height:172px;min-height:0;padding:0;border:0;border-radius:2px 3px 3px 2px;background-color:var(--c,#6B5E4E);color:var(--tc,#F6F0E4);overflow:hidden;cursor:pointer;white-space:normal;font-weight:700;text-align:left;box-shadow:1px 0 0 rgba(255,255,255,.16) inset,-1px 0 0 rgba(0,0,0,.14) inset,0 2px 3px rgba(30,30,28,.16);transition:width .26s cubic-bezier(.2,.8,.25,1),box-shadow .2s ease;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
+.spine:active{transform:translateY(1px)}
+.spine-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;opacity:0;transition:opacity .22s ease;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.spine.is-ready .spine-img{opacity:1}
+.spine-title{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}
+.spine.is-fallback .spine-title{display:flex}
+.spine-title i{display:block;font-style:normal;writing-mode:vertical-rl;text-orientation:mixed;font-size:9.5px;line-height:1;font-weight:750;letter-spacing:-.02em;color:var(--tc,#F6F0E4);max-height:calc(100% - 22px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.spine.is-fallback{background-image:linear-gradient(to bottom,transparent 0 15px,rgba(255,255,255,.26) 15px 17px,transparent 17px calc(100% - 19px),rgba(255,255,255,.22) calc(100% - 19px) calc(100% - 17px),transparent calc(100% - 17px)),linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 32%,rgba(0,0,0,0) 66%,rgba(0,0,0,.18))}
+
+.spine-coverwrap{display:none;position:absolute;left:5px;right:5px;top:5px;bottom:5px;border-radius:5px;background:#F3EEE5;overflow:hidden;align-items:center;justify-content:center;color:#8B8477;font-size:.68rem;font-weight:700;text-align:center;padding:4px}
+.spine.is-open{width:112px;background:#fff;background-image:none;overflow:visible;border-radius:8px;box-shadow:0 6px 16px rgba(30,30,28,.18);z-index:2}
+.spine.is-open .spine-img,.spine.is-open .spine-title{display:none}
+.spine.is-open .spine-coverwrap{display:flex}
+.spine-cover{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px}
+.spine-nocover{display:none;line-height:1.25;overflow:hidden;max-height:100%}
+.spine-coverwrap.no-cover .spine-cover{display:none}
+.spine-coverwrap.no-cover .spine-nocover{display:block}
+
+.spine-check{display:none;position:absolute;top:4px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);background:rgba(30,30,28,.3);box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:3;pointer-events:none}
+.spine-view.is-selecting .spine-check{display:block}
+.spine-view.is-selecting .spine{min-width:24px}
+.spine.is-checked .spine-check{background:var(--amber);border-color:#fff}
+.spine.is-checked .spine-check::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #2A1F06;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.spine.is-checked{box-shadow:0 0 0 2px var(--amber),0 2px 4px rgba(30,30,28,.2)}
+
+.shelf-detail{margin:0 14px 16px;padding:14px 16px 14px;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(30,30,28,.06);animation:sd-in .2s ease-out}
+@keyframes sd-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.sd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sd-title{margin:0;font-size:1.08rem;font-weight:800;letter-spacing:-.03em;line-height:1.32;overflow-wrap:anywhere}
+.sd-close{flex:none;width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:999px;background:var(--sand);color:#575146;font-size:1.05rem;font-weight:800;line-height:1}
+.sd-byline{margin:5px 0 0;font-size:.86rem;color:#5E584D;line-height:1.4;overflow-wrap:anywhere}
+.sd-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.sd-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#F6F1E8;color:#5E584D;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sd-chip.stars{color:#C48A07;letter-spacing:.08em}
+.sd-actions{display:flex;gap:8px;margin-top:12px}
+.sd-actions button{flex:1 1 auto;min-height:40px;padding:8px 14px;font-size:.86rem;border-radius:999px}
+.sd-more{background:var(--amber);border-color:var(--amber);color:var(--amber-ink);font-weight:800}
+.sd-more:active{background:#E9A912;border-color:#E9A912}
+
+.spine-foot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 16px 18px}
+.spine-more{min-height:42px;padding:9px 20px;font-size:.88rem;background:var(--sand);border:0}
+.spine-count{font-size:.78rem;color:#8C8175;font-variant-numeric:tabular-nums;font-weight:650}
+@media(max-width:365px){
+  .shelf-strip{padding-inline:12px;height:166px}
+  .spine{height:162px}
+  .spine.is-open{width:104px}
+  .shelf-detail{margin-inline:10px}
+}
