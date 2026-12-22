@@ -22,6 +22,7 @@
   var H_MIN = 132, H_MAX = 196;   /* 책등 높이(px) 범위 — 실제 비율을 이 안에 맞춘다 */
   var H_NAT_LO = 340, H_NAT_HI = 1000;  /* 알라딘 책등 이미지 자연 높이 실측 범위 */
   var MIN_W = 12, MAX_W = 44;
+  var OPEN_H = 196, OPEN_W_MIN = 64, OPEN_W_MAX = 156;  /* 펼친 표지: 높이 196px, 너비는 표지 자연 비율대로 */
   var MAX_CACHE = 4000;
   var SPINE_RE = /^https?:\/\/image\.aladin\.co\.kr\/product\/(\d+)\/(\d+)\/cover[^/]*\/([^/]+?)_\d+\.(?:jpe?g|gif)$/i;
 
@@ -177,6 +178,16 @@
     var h = heightForNatural(natH);
     return [h, clamp(Math.round(h * natW / natH), MIN_W, MAX_W)];
   }
+  /* 펼친 표지는 표지 이미지의 자연 비율 그대로 — 흰 테두리 없이 가장자리까지 꽉 차게 */
+  function sizeOpenCover(btn) {
+    if (!btn || !btn.querySelector) return;
+    var img = btn.querySelector('.spine-cover');
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    var h = OPEN_H;
+    var w = clamp(Math.round(h * img.naturalWidth / img.naturalHeight), OPEN_W_MIN, OPEN_W_MAX);
+    btn.style.setProperty('--ow', w + 'px');
+    btn.style.setProperty('--oh', h + 'px');
+  }
   /* 책등 이미지가 없을 때: 쪽수·판형·제목 해시로 144~176px 사이의 높이를 정한다 */
   function fallbackHeight(rec) {
     var p = Number(rec.pages) || 0;
@@ -277,6 +288,9 @@
       cimg.decoding = 'async';
       cimg.referrerPolicy = 'no-referrer';
       cimg.draggable = false;
+      cimg.addEventListener('load', function () {
+        if (btn.classList.contains('is-open')) sizeOpenCover(btn);
+      });
       cimg.addEventListener('error', function () {
         cimg.style.display = 'none';
         coverWrap.classList.add('no-cover');
@@ -400,6 +414,7 @@
     openId = rec.id;
     btn.classList.add('is-open');
     btn.setAttribute('aria-expanded', 'true');
+    sizeOpenCover(btn);
     var row = btn.closest ? btn.closest('.shelf-row') : null;
     var card = buildDetail(rec, idx);
     if (row && row.parentNode) row.parentNode.insertBefore(card, row.nextSibling);
