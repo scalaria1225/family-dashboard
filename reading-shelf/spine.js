@@ -8,17 +8,21 @@
       너비는 이미지 가로세로 비율 그대로), 책등을 누르면 그 자리에서 표지가
       펼쳐지고 아래에 책 정보 카드가 뜬다. 책등 이미지가 없는 책(영어책·오래된 책
       등)은 색+세로 제목 책등으로 대신하되 쪽수·판형에 따라 높이를 달리한다.
-   ③ 한 줄 50권씩. 책등 책꽂이 아래에는 기존 책 목록(#records)이 그대로 이어진다.
+   ③ 한 줄 100권씩. 책등 책꽂이 아래에는 기존 책 목록(#records)이 그대로 이어진다.
    ④ 지난번에 고른 보기 방식은 localStorage 에 기억한다.
    ⑤ 화면 그리기·데이터는 client.js / shelf-data.js 를 그대로 쓰고,
       여기서는 /api/records 응답만 곁눈질해 책등 화면을 따로 그린다.
+   ⑥ 표지 주소로 책등 이미지를 찾지 못하는 책(표지가 알라딘이 아니거나
+      spineflip 이 없는 책)은 spine-map.json 의 실제 책등 이미지 주소를 먼저 본다
+      (알라딘 상품 페이지에서 확인한 것만 담는다).
    ========================================================= */
 (function () {
   'use strict';
 
   var VIEW_KEY = 'reading-shelf:view-mode';
   var CACHE_KEY = 'reading-shelf:spine-cache:v1';
-  var PAGE = 50;            /* 책등 한 줄에 세우는 권수 */
+  var PAGE = 100;           /* 책등 한 줄에 세우는 권수 */
+  var SPINE_MAP_URL = './spine-map.json?v=20261223-1';
   var H_MIN = 132, H_MAX = 196;   /* 책등 높이(px) 범위 — 실제 비율을 이 안에 맞춘다 */
   var H_NAT_LO = 340, H_NAT_HI = 1000;  /* 알라딘 책등 이미지 자연 높이 실측 범위 */
   var MIN_W = 12, MAX_W = 44;
@@ -146,7 +150,33 @@
   }
 
   /* ---------- 책등 이미지 주소 ---------- */
+  /* spine-map.json: 표지 주소만으로는 실제 책등을 못 찾는 책(record id -> 책등 주소) */
+  var spineMap = {};
+  var spineMapLoaded = false;
+  function loadSpineMap() {
+    if (spineMapLoaded || !window.fetch) return;
+    spineMapLoaded = true;
+    try {
+      window.fetch(SPINE_MAP_URL).then(function (res) {
+        if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status));
+        return res.json();
+      }).then(function (data) {
+        var map = (data && data.spines) || data;
+        if (!map || typeof map !== 'object') return;
+        var changed = false;
+        for (var id in map) {
+          if (Object.prototype.hasOwnProperty.call(map, id) && typeof map[id] === 'string' && map[id]) {
+            spineMap[id] = map[id];
+            changed = true;
+          }
+        }
+        if (changed) { builtSig = ''; schedule(); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function spineUrlFor(rec) {
+    var mapped = rec && rec.id ? spineMap[rec.id] : '';
+    if (mapped) return mapped;
     var cover = rec && rec.cover || '';
     var m = SPINE_RE.exec(cover);
     if (!m) return '';
@@ -637,6 +667,7 @@
   function init() {
     if (!buildSkeleton()) return;
     installFetchSpy();
+    loadSpineMap();
     syncModeUI();
     syncTitle();
     startObservers();
