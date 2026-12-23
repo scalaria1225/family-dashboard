@@ -1553,6 +1553,7 @@ function scheduleMidnightReset() {
   if (midnightTimer) clearTimeout(midnightTimer);
   midnightTimer = setTimeout(function () {
     checkNewDay();
+    if (snowCheckMode) snowCheckMode();
     scheduleMidnightReset();
   }, msUntilSeoulMidnight());
 }
@@ -2238,12 +2239,18 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ------------------------- 눈 내리는 효과 (바탕) ------------------------- */
-/* 함박눈이라기보다 잔 눈이 촘촘히 쏟아지듯, 작은 눈송이가 천천히 좌우로 흩날리며 내립니다.
-   - 지름 1.7~6.8px(CSS px) · 투명도 0.30~0.86 · 초당 9~36px — 멀리 있는 작은 눈과 가까이 있는 큰 눈을 섞어 깊이를 줍니다
-   - 눈송이 수는 화면 폭 기준 모바일 235 · 태블릿 330 · 데스크톱 450개 (예전 95·135·180의 약 2.5배)
+/* 평소에는 함박눈이라기보다 잔 눈이 촘촘히 쏟아지듯, 작은 눈송이가 천천히 좌우로 흩날리며 내립니다.
+   - 평소: 지름 1.7~6.8px(CSS px) · 투명도 0.30~0.86 · 초당 9~36px — 멀리 있는 작은 눈과 가까이 있는 큰 눈을 섞어 깊이를 줍니다
+   - 평소 눈송이 수: 화면 폭 기준 모바일 235 · 태블릿 330 · 데스크톱 450개 (예전 95·135·180의 약 2.5배)
+   - 크리스마스 폭설(한국 시간 2026-12-24·2026-12-25 하루 종일): 지름 2.0~15px · 투명도 0.24~0.90 · 초당 12~76px,
+     모바일 440 · 태블릿 580 · 데스크톱 760개. 작은 눈(58%: 2.0~5.5px)·큼직한 눈(30%: 5.5~10.5px)·폭신한 큰 눈(12%: 11~15px)
+     세 층을 섞어 펑펑 내립니다(개수·크기 모두 상한을 두어 모바일 배터리와 프레임을 지킵니다).
+   - 폭설 기간이 끝나면(2026-12-26 00:00 KST 이후) 열어 둔 화면에서도 약 1.6초에 걸쳐 크기·속도·투명도가
+     원래 작은 눈송이 값으로 부드럽게 돌아갑니다(눈송이를 새로 만들지 않고 같은 난수의 두 모드 값을 섞음).
    - 캔버스는 카드 뒤(z-index:-1)에 있고 pointer-events:none 이라 터치를 가로막지 않습니다.
    - 눈송이는 32px 스프라이트 한 장을 복사만 해서, 개수가 늘어도 프레임 비용이 작습니다(모바일 배터리 고려).
    - 흐린 탭에서는 멈추고, prefers-reduced-motion 이면 아예 그리지 않습니다. */
+var snowCheckMode = null;   /* 한국 시간 날짜가 바뀌면 눈 모드를 다시 확인 (clockTick·자정 타이머에서 호출) */
 (function () {
  try {
   var cvs = document.getElementById('snow');
@@ -2255,6 +2262,12 @@ document.addEventListener('keydown', function (e) {
   if (!ctx) return;
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0, flakes = [], raf = 0, last = 0;
+
+  /* 크리스마스 폭설은 한국 시간(Asia/Seoul) 2026-12-24~2026-12-25 이틀만. 12-26 00:00 KST부터는 평소 눈으로 돌아갑니다 */
+  var SNOW_BLIZZARD_DATES = { '2026-12-24': true, '2026-12-25': true };
+  function wantBlizzard(now) {
+    return !!SNOW_BLIZZARD_DATES[seoulDateKey(now)];
+  }
 
   /* 부드러운 가장자리의 눈송이를 32px 스프라이트로 한 번만 그리고 매 프레임 복사합니다 */
   var sprite = document.createElement('canvas');
@@ -2271,37 +2284,99 @@ document.addEventListener('keydown', function (e) {
   sctx.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2);
   sctx.fill();
 
-  function targetCount() {
+  function targetCount(b) {
     var w = window.innerWidth || 390;
-    if (w >= 1024) return 450;
-    if (w >= 700) return 330;
-    return 235;
+    var normal = w >= 1024 ? 450 : (w >= 700 ? 330 : 235);
+    var blizzard = w >= 1024 ? 760 : (w >= 700 ? 580 : 440);
+    return Math.round(normal + (blizzard - normal) * b);
   }
   function makeFlake(anywhere) {
-    /* 다섯 개 중 하나꼴로 '가까이 있는' 큰 눈송이 — 작은 눈과 섞여 깊이가 생깁니다 */
-    var near = Math.random() < 0.2;
-    var size = near ? (4.0 + Math.random() * 2.8) : (1.7 + Math.random() * 2.2);
+    /* 0~1 난수를 미리 뽑아 두고 평소·폭설 두 모드의 값을 같은 난수로 계산합니다.
+       그래서 폭설이 걷힐 때 눈송이가 새로 만들어지지 않고 크기·속도·투명도가 그대로 평소 값으로 이어집니다. */
+    var u0 = Math.random(), u1 = Math.random();   /* 가까운 눈 여부 · 크기 */
+    var u2 = Math.random(), u3 = Math.random();   /* 위치 */
+    var u4 = Math.random();                       /* 투명도 */
+    var u5 = Math.random();                       /* 낙하 속도 */
+    var u6 = Math.random();                       /* 좌우 흔들림 폭 */
+    var u7 = Math.random();                       /* 흔들림 위상 */
+    var u8 = Math.random();                       /* 흔들림 속도 */
+    var u9 = Math.random();                       /* 옆으로 밀리는 흐름 */
+
+    /* 평소 모드 — 2026-12-10에 넣은 원래 값 그대로 */
+    var near = u0 < 0.2;                          /* 다섯 개 중 하나꼴로 '가까이 있는' 큰 눈송이 */
+    var nSize = near ? (4.0 + u1 * 2.8) : (1.7 + u1 * 2.2);
+    var nAlpha = (near ? 0.30 : 0.40) + u4 * 0.46;
+    var nVy = (near ? 15 : 9) + u5 * (near ? 21 : 15);
+    var nSway = 4 + u6 * 15;
+    var nSpeed = 0.16 + u8 * 0.46;
+    var nDrift = (u9 - 0.5) * 5;
+
+    /* 폭설 모드 — 작은 눈부터 큼직한 폭신한 눈송이까지 세 층으로 깊이감 있게 */
+    var big = u0 < 0.12;                          /* 폭신한 큰 눈송이 12%: 11.0~15.0px */
+    var mid = !big && u0 < 0.42;                  /* 가까이 보이는 큰 눈송이 30%: 5.5~10.5px */
+    var bSize = big ? (11.0 + u1 * 4.0) : (mid ? (5.5 + u1 * 5.0) : (2.0 + u1 * 3.5));
+    var bAlpha = big ? (0.24 + u4 * 0.30) : (mid ? (0.36 + u4 * 0.46) : (0.46 + u4 * 0.44));
+    var bVy = big ? (40 + u5 * 36) : (mid ? (24 + u5 * 32) : (12 + u5 * 26));
+    var bSway = 8 + u6 * 22;
+    var bSpeed = 0.22 + u8 * 0.60;
+    var bDrift = (u9 - 0.5) * 9;
+
     return {
-      x: Math.random() * (W || window.innerWidth),
-      y: anywhere ? Math.random() * (H || window.innerHeight) : -4 - Math.random() * 12,
-      r: size / 2,                                     /* 그리기용 반지름 */
-      a: (near ? 0.30 : 0.40) + Math.random() * 0.46,  /* 은은하지만 촘촘히 보이는 투명도 */
-      vy: (near ? 15 : 9) + Math.random() * (near ? 21 : 15),  /* 큰 눈은 조금 더 빠르게 */
-      sway: 4 + Math.random() * 15,                    /* 좌우로 흩날리는 폭 */
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.16 + Math.random() * 0.46,              /* 흩날림 속도 */
-      drift: (Math.random() - 0.5) * 5                 /* 살짝 옆으로 밀리는 흐름 */
+      x: u2 * (W || window.innerWidth),
+      y: anywhere ? u3 * (H || window.innerHeight) : -4 - u3 * 12,
+      nSize: nSize, bSize: bSize,
+      nAlpha: nAlpha, bAlpha: bAlpha,
+      nVy: nVy, bVy: bVy,
+      nSway: nSway, bSway: bSway,
+      nSpeed: nSpeed, bSpeed: bSpeed,
+      nDrift: nDrift, bDrift: bDrift,
+      phase: u7 * Math.PI * 2
     };
   }
+  /* blend 0 = 평소 눈, 1 = 폭설. 두 모드 값을 섞어 눈송이의 실제 값을 정합니다(0이면 평소 값과 정확히 같음) */
+  function applyBlend(f, b) {
+    f.size = f.nSize + (f.bSize - f.nSize) * b;
+    f.r = f.size / 2;
+    f.a = f.nAlpha + (f.bAlpha - f.nAlpha) * b;
+    f.vy = f.nVy + (f.bVy - f.nVy) * b;
+    f.sway = f.nSway + (f.bSway - f.nSway) * b;
+    f.speed = f.nSpeed + (f.bSpeed - f.nSpeed) * b;
+    f.drift = f.nDrift + (f.bDrift - f.nDrift) * b;
+  }
+  var blend = wantBlizzard() ? 1 : 0;   /* 화면을 열 때는 그 날의 모드로 바로 시작 */
+  var blendTo = blend;                  /* 자정이 지나면 0 또는 1로 서서히 이동 */
+
+  function syncCount() {
+    var want = targetCount(blend);
+    while (flakes.length > want) flakes.pop();
+    while (flakes.length < want) {
+      var f = makeFlake(true);
+      applyBlend(f, blend);
+      flakes.push(f);
+    }
+  }
+  function stepBlend(dt) {
+    if (blend === blendTo) return;
+    var step = dt / 1.6;                /* 약 1.6초에 걸쳐 부드럽게 */
+    blend = blend < blendTo ? Math.min(blendTo, blend + step) : Math.max(blendTo, blend - step);
+    syncCount();
+    for (var i = 0; i < flakes.length; i++) applyBlend(flakes[i], blend);
+  }
+  function checkSnowMode(now) {
+    var want = wantBlizzard(now) ? 1 : 0;
+    if (want === blendTo) return false;
+    blendTo = want;
+    return true;
+  }
+  snowCheckMode = checkSnowMode;
+
   function resize() {
     W = window.innerWidth;
     H = window.innerHeight;
     cvs.width = Math.round(W * dpr);
     cvs.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var want = targetCount();
-    while (flakes.length > want) flakes.pop();
-    while (flakes.length < want) flakes.push(makeFlake(true));
+    syncCount();
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       if (f.x > W) f.x = Math.random() * W;
@@ -2329,6 +2404,7 @@ document.addEventListener('keydown', function (e) {
   function frame(now) {
     var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
+    stepBlend(dt);
     paint(dt);
     raf = window.requestAnimationFrame(frame);
   }
@@ -2350,8 +2426,26 @@ document.addEventListener('keydown', function (e) {
   });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') stop();
-    else { resize(); start(); }
+    else { checkSnowMode(); resize(); start(); }
   });
+
+  /* 화면 점검용(읽기 전용) — 지금 모드와 눈송이 통계만 돌려줍니다 */
+  window.__snowInfo = function () {
+    var sizeSum = 0, alphaSum = 0, minSize = 999, maxSize = 0;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      sizeSum += f.size; alphaSum += f.a;
+      if (f.size < minSize) minSize = f.size;
+      if (f.size > maxSize) maxSize = f.size;
+    }
+    return {
+      dateKey: seoulDateKey(), blizzardDate: wantBlizzard(),
+      blend: blend, blendTo: blendTo, count: flakes.length,
+      minSize: flakes.length ? minSize : 0, maxSize: maxSize,
+      avgSize: flakes.length ? sizeSum / flakes.length : 0,
+      avgAlpha: flakes.length ? alphaSum / flakes.length : 0
+    };
+  };
 
   resize();
   start();
@@ -2368,6 +2462,8 @@ function clockTick() {
   renderStatusBoard();
   /* 30초마다 날짜를 확인 — 자정 타이머가 놓쳐도 열어 둔 화면에서 바로 체크가 새로 시작됩니다 */
   checkNewDay();
+  /* 크리스마스 폭설(12/24~25)이 끝나는 12/26 00:00 KST를 넘기면 열어 둔 화면에서도 평소 눈으로 전환 */
+  if (snowCheckMode) snowCheckMode();
 }
 
 function init() {
@@ -2393,10 +2489,12 @@ function init() {
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
     checkNewDay();
+    if (snowCheckMode) snowCheckMode();
     scheduleMidnightReset();
   });
   window.addEventListener('focus', function () {
     checkNewDay();
+    if (snowCheckMode) snowCheckMode();
     scheduleMidnightReset();
   });
 }
