@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-27",
   "worksheets": [
     {
       "subject": "math",
@@ -289,6 +289,21 @@
         "실제 크기 100% 인쇄용 (퀴즈 3단계 습관 · 5개 장르 포함)"
       ],
       "file": "5-1/english/초5_영어_독해퀴즈_17가지유형.pdf"
+    },
+    {
+      "subject": "english",
+      "semester": "5-1",
+      "unit": "Unit 1~16",
+      "type": "리딩 통합 워크시트",
+      "pages": "166p · Unit 1~16 · Review Test · 정답",
+      "title": "Bricks Reading 240 Nonfiction L1 통합 워크시트",
+      "date": "2026-12-27",
+      "points": [
+        "단원별 순서: Word List → Word Test A → Word Test C → Dictation → Unscramble(2쪽) → Grammar(Unit 11만 2쪽) → Unit Test(2쪽)",
+        "4단원마다 Review Test 수록 — p37(1~4) · p77(5~8) · p118(9~12) · p158(13~16)",
+        "맨 뒤 정답지 수록 — Unit Test 정답(p162~165) · Review Test 정답(p166) · 단원/학습지 책갈피 포함"
+      ],
+      "file": "5-1/english/Bricks_Reading_240_NF_L1_Unit1-16_통합.pdf"
     }
   ]
 }
