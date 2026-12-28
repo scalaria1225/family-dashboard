@@ -1030,6 +1030,7 @@ button.cal-cell:active{transform:scale(.96);}
 /* 눈송이처럼 양옆에서 천천히 떨어지는 빨간 하트 (양쪽 각각 5개 이하 · pointer-events:none) */
 .hearts-fall{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
 .heart-fall{
+  --s:var(--sway,8px);
   position:absolute;top:0;display:block;height:auto;pointer-events:none;
   user-select:none;-webkit-user-drag:none;
   width:var(--d,40px);
@@ -1044,9 +1045,9 @@ button.cal-cell:active{transform:scale(.96);}
 @keyframes heartFall{
   0%{transform:translate3d(0,-18vh,0) rotate(-11deg);opacity:0;}
   5%{opacity:var(--o,.92);}
-  25%{transform:translate3d(var(--sway,8px),16vh,0) rotate(var(--rot,8deg));}
+  25%{transform:translate3d(var(--s),16vh,0) rotate(var(--rot,8deg));}
   50%{transform:translate3d(0,50vh,0) rotate(-4deg);}
-  75%{transform:translate3d(var(--sway,8px),84vh,0) rotate(var(--rot,8deg));}
+  75%{transform:translate3d(var(--s),84vh,0) rotate(var(--rot,8deg));}
   95%{opacity:var(--o,.92);}
   100%{transform:translate3d(0,118vh,0) rotate(-11deg);opacity:0;}
 }
@@ -1069,7 +1070,7 @@ button.cal-cell:active{transform:scale(.96);}
   .ny-tulips,.ny-flowers{display:none;}
   .ny-top .ny-elephant{width:clamp(72px,18.5vw,112px);}
   .ny-top .ny-cloud{width:clamp(142px,36.5vw,222px);}
-  .heart-fall{width:var(--dm,18px);left:var(--xm,2px);}
+  .heart-fall{--s:var(--swaym,4px);width:var(--dm,18px);left:var(--xm,2px);}
   .heart-fall.r{left:auto;right:var(--xm,2px);}
   .ny-mobile-band{
     display:flex;align-items:flex-end;justify-content:center;gap:16px;
@@ -1115,16 +1116,16 @@ button.cal-cell:active{transform:scale(.96);}
 
 <!-- 눈송이처럼 양옆으로 천천히 떨어지는 빨간 하트 (왼쪽 5 · 오른쪽 5, pointer-events:none) -->
 <div class="hearts-fall" aria-hidden="true">
-  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.04;--d:56px;--dm:20px;--xm:1px;--dur:14.5s;--delay:-2.6s;--sway:10px;--rot:9deg;--o:.95">
-  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.58;--d:28px;--dm:13px;--xm:3px;--dur:11s;--delay:-7.6s;--sway:7px;--rot:-8deg;--o:.9">
-  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.30;--d:42px;--dm:16px;--xm:0px;--dur:16s;--delay:-10.5s;--sway:9px;--rot:7deg;--o:.92">
-  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.72;--d:22px;--dm:11px;--xm:4px;--dur:9.5s;--delay:-3.8s;--sway:5px;--rot:-10deg;--o:.88">
-  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.13;--d:62px;--dm:22px;--xm:0px;--dur:15s;--delay:-12.8s;--sway:11px;--rot:-6deg;--o:.95">
-  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.18;--d:36px;--dm:15px;--xm:2px;--dur:12.5s;--delay:-4s;--sway:7px;--rot:8deg;--o:.92">
-  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.06;--d:50px;--dm:19px;--xm:0px;--dur:15.5s;--delay:-9.5s;--sway:10px;--rot:-7deg;--o:.94">
-  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.74;--d:24px;--dm:11px;--xm:4px;--dur:9.8s;--delay:-1.6s;--sway:5px;--rot:10deg;--o:.88">
-  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.12;--d:58px;--dm:20px;--xm:0px;--dur:13.5s;--delay:-8.9s;--sway:10px;--rot:-9deg;--o:.95">
-  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.55;--d:30px;--dm:13px;--xm:3px;--dur:11.5s;--delay:-5.8s;--sway:6px;--rot:6deg;--o:.9">
+  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.04;--d:56px;--dm:20px;--xm:1px;--dur:14.5s;--delay:-2.6s;--swaym:4px;--sway:10px;--rot:9deg;--o:.95">
+  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.58;--d:28px;--dm:13px;--xm:3px;--dur:11s;--delay:-7.6s;--swaym:3px;--sway:7px;--rot:-8deg;--o:.9">
+  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.30;--d:42px;--dm:16px;--xm:0px;--dur:16s;--delay:-10.5s;--swaym:3px;--sway:9px;--rot:7deg;--o:.92">
+  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.72;--d:22px;--dm:11px;--xm:4px;--dur:9.5s;--delay:-3.8s;--swaym:2px;--sway:5px;--rot:-10deg;--o:.88">
+  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.13;--d:62px;--dm:22px;--xm:0px;--dur:15s;--delay:-12.8s;--swaym:4px;--sway:11px;--rot:-6deg;--o:.95">
+  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.18;--d:36px;--dm:15px;--xm:2px;--dur:12.5s;--delay:-4s;--swaym:-3px;--sway:-7px;--rot:8deg;--o:.92">
+  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.06;--d:50px;--dm:19px;--xm:0px;--dur:15.5s;--delay:-9.5s;--swaym:-4px;--sway:-10px;--rot:-7deg;--o:.94">
+  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.74;--d:24px;--dm:11px;--xm:4px;--dur:9.8s;--delay:-1.6s;--swaym:-2px;--sway:-5px;--rot:10deg;--o:.88">
+  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.12;--d:58px;--dm:20px;--xm:0px;--dur:13.5s;--delay:-8.9s;--swaym:-4px;--sway:-10px;--rot:-9deg;--o:.95">
+  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.55;--d:30px;--dm:13px;--xm:3px;--dur:11.5s;--delay:-5.8s;--swaym:-2px;--sway:-6px;--rot:6deg;--o:.9">
 </div>
 
 <main class="wrap">
