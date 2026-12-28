@@ -627,6 +627,149 @@ a{color:inherit;touch-action:manipulation;}
 }
 .week-input:focus{border-color:#8FB3BD;box-shadow:0 0 0 3px rgba(240,200,138,.22);}
 
+/* ---------- 달력 (월간 · 날짜별 일정) ---------- */
+.cal-card{background:linear-gradient(180deg,#FFFFFF 0%,#FCFEFD 55%,#EEF5F5 100%);}
+.cal-head{gap:6px;margin-bottom:9px;}
+.cal-tools{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
+.cal-nav{
+  width:28px;height:28px;padding:0;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:linear-gradient(180deg,#FFFFFF,#F3F8F7);
+  box-shadow:var(--shadow-soft);color:#566A72;font-size:10.5px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s ease;
+}
+.cal-nav:active{transform:scale(.92);}
+.cal-add{
+  height:28px;padding:0 10px;border-radius:10px;cursor:pointer;white-space:nowrap;
+  border:1px solid #F2C36D;background:linear-gradient(180deg,#FFE3A8,#FFD07B);
+  box-shadow:0 3px 8px rgba(233,169,78,.26);color:#8A5A16;
+  font-size:11.5px;font-weight:800;letter-spacing:-.25px;
+  transition:transform .12s ease;
+}
+.cal-add:active{transform:scale(.95);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.cal-dow{
+  text-align:center;font-size:10.5px;font-weight:800;color:#6F838B;
+  letter-spacing:-.2px;padding:1px 0 3px;
+}
+.cal-dow.sun{color:#D2695E;}
+.cal-dow.sat{color:#5B82C6;}
+.cal-cell{
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;
+  min-width:0;min-height:58px;padding:4px 2px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#FFFFFF,#F9FCFC);
+  font:inherit;color:inherit;text-align:left;overflow:hidden;
+  transition:transform .12s ease,background .15s ease;
+}
+button.cal-cell:active{transform:scale(.96);}
+.cal-cell.out{background:rgba(255,255,255,.32);border-color:transparent;opacity:.42;cursor:default;}
+.cal-cell.today{border-color:#E9B96E;background:linear-gradient(180deg,#FFFBF0,#FFF2D2);}
+.cal-num{
+  align-self:center;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:19px;height:19px;padding:0 4px;border-radius:99px;
+  font-size:11.5px;font-weight:800;color:#3C4E57;line-height:1;letter-spacing:-.2px;
+}
+.cal-cell.sun .cal-num{color:#D2695E;}
+.cal-cell.sat .cal-num{color:#5B82C6;}
+.cal-cell.today .cal-num{background:#E9A94E;color:#FFFFFF;box-shadow:0 2px 5px rgba(224,176,90,.38);}
+.cal-events{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.cal-ev{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  font-size:9px;font-weight:800;line-height:1.25;letter-spacing:-.35px;
+  white-space:normal;overflow:hidden;word-break:break-word;overflow-wrap:anywhere;
+  text-align:center;
+}
+@media (min-width:760px){
+  .cal-head{margin-bottom:11px;}
+  .cal-tools{gap:6px;}
+  .cal-nav{width:32px;height:32px;font-size:12px;border-radius:11px;}
+  .cal-add{height:32px;padding:0 13px;font-size:12.5px;border-radius:11px;}
+  .cal-grid{gap:6px;}
+  .cal-dow{font-size:11.5px;padding:2px 0 4px;}
+  .cal-cell{min-height:82px;padding:6px 5px;border-radius:14px;}
+  .cal-num{font-size:12.5px;min-width:22px;height:22px;}
+  .cal-ev{
+    display:block;-webkit-line-clamp:unset;
+    font-size:11.5px;line-height:1.35;letter-spacing:-.2px;text-align:left;
+    white-space:nowrap;text-overflow:ellipsis;word-break:normal;
+    padding:0 2px;
+  }
+}
+
+/* ---------- 달력 일정 모달 ---------- */
+.ev-field{margin-bottom:12px;}
+.ev-label{
+  display:block;font-size:11.5px;font-weight:800;color:#566A72;
+  letter-spacing:-.15px;margin-bottom:5px;
+}
+.ev-label span{color:#8A9BA1;font-weight:700;}
+.ev-date{
+  width:100%;padding:9px 11px;border-radius:12px;
+  border:1px solid #C9D9DC;background:#fff;
+  font-size:13.5px;font-weight:700;color:var(--ink);outline:none;
+}
+.ev-date:focus,.ev-text:focus{border-color:#8FB3BD;box-shadow:0 0 0 3px rgba(240,200,138,.22);}
+.ev-date-long{margin-top:4px;font-size:11.5px;font-weight:700;color:var(--muted);}
+.ev-list{display:grid;gap:6px;}
+.ev-empty{
+  font-size:11.5px;color:var(--muted);text-align:center;font-weight:700;
+  padding:9px 6px;background:#FBFDFD;border:1.5px dashed #D5E2E4;border-radius:12px;
+}
+.ev-item{
+  display:flex;align-items:center;gap:5px;padding:7px 6px 7px 10px;
+  background:#FDFEFD;border:1px solid var(--line-soft);border-radius:12px;
+}
+.ev-item.editing{background:#FFF9EA;border-color:#F0D49B;}
+.ev-item-text{
+  flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;
+  letter-spacing:-.2px;line-height:1.4;overflow-wrap:anywhere;
+}
+.ev-item .mini-btn{width:25px;height:25px;border-radius:8px;font-size:11.5px;}
+.ev-editing-note{
+  font-size:11.5px;font-weight:700;color:#8A5A16;line-height:1.5;
+  background:#FFF6E0;border:1px solid #F2DCA9;border-radius:12px;
+  padding:8px 10px;margin-bottom:12px;
+}
+.ev-edit-cancel{
+  border:none;background:none;padding:0 2px;cursor:pointer;
+  color:#B0762B;font:inherit;font-weight:800;text-decoration:underline;
+}
+.ev-text{
+  width:100%;padding:10px 11px;border-radius:12px;
+  border:1px solid #C9D9DC;background:#fff;
+  font-size:14px;font-weight:700;color:var(--ink);outline:none;
+}
+.ev-colors{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.ev-swatch{
+  width:27px;height:27px;padding:0;border-radius:50%;cursor:pointer;
+  border:2px solid #FFFFFF;box-shadow:0 0 0 1px #D5E2E4;
+  transition:transform .12s ease,box-shadow .15s ease;
+}
+.ev-swatch:active{transform:scale(.92);}
+.ev-swatch.on{box-shadow:0 0 0 2px #33454E;transform:scale(1.1);}
+.ev-custom{
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  padding:3px 8px 3px 4px;border-radius:99px;
+  border:1px solid var(--line);background:#FBFDFD;
+  font-size:10.5px;font-weight:800;color:#566A72;white-space:nowrap;
+}
+.ev-custom input[type="color"]{
+  width:24px;height:24px;padding:0;border:none;border-radius:50%;
+  background:none;cursor:pointer;-webkit-appearance:none;appearance:none;
+}
+.ev-custom input[type="color"]::-webkit-color-swatch-wrapper{padding:0;}
+.ev-custom input[type="color"]::-webkit-color-swatch{border:1px solid #D5E2E4;border-radius:50%;}
+.ev-preview{
+  padding:10px 12px;border-radius:13px;min-height:42px;
+  background:#FFFFFF;border:1.5px dashed #CFDEE1;
+  font-size:14.5px;font-weight:800;letter-spacing:-.2px;line-height:1.4;
+  text-align:center;overflow-wrap:anywhere;
+}
+.ev-actions{display:flex;gap:8px;margin-top:4px;}
+.ev-actions .btn{flex:1;}
+
 /* ---------- 애니메이션 ---------- */
 @keyframes popIn{
   0%{transform:scale(.7);opacity:0;}
@@ -867,6 +1010,20 @@ a{color:inherit;touch-action:manipulation;}
     <p class="hint">아래 <b>세 가지 중 하나</b>를 누르면 가족에게 바로 보여요. 기본은 <b>🛋️ 쉬는중</b>이에요.</p>
   </section>
 
+  <!-- 2027년 1월 달력 · 날짜별 일정 (지금 우리 가족은? 바로 아래) -->
+  <section class="card block cal-card" aria-label="달력과 날짜별 일정">
+    <div class="card-head cal-head">
+      <h2 id="cal-title"><span aria-hidden="true">🗓️</span> 2027년 1월</h2>
+      <div class="cal-tools">
+        <button type="button" class="cal-nav" data-act="cal-prev" aria-label="이전 달">◀</button>
+        <button type="button" class="cal-nav" data-act="cal-next" aria-label="다음 달">▶</button>
+        <button type="button" class="cal-add" data-act="cal-add">＋ 일정 추가</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <p class="hint">날짜를 누르면 그 날의 일정을 <b>추가·수정·삭제</b>할 수 있어요. 일정마다 <b>글씨 색깔</b>을 고를 수 있어요.</p>
+  </section>
+
   <section class="card block week-card" aria-label="이번주 중요한 일">
     <div class="card-head">
       <h2><span aria-hidden="true">📅</span> 이번주 중요한 일</h2>
@@ -936,7 +1093,7 @@ a{color:inherit;touch-action:manipulation;}
 <!-- 스크립트가 끝까지 실행되면 init 끝에서 지워집니다. 남아 있다는 것은 화면이 멈췄다는 뜻이라
      새로 열 수 있는 링크를 보여 줍니다(아이폰 홈 화면 앱이 예전 화면 그대로 되살아난 경우 대비). -->
 <div class="boot-warn" id="boot-warn" role="status">
-  <span>화면이 멈춰 있어요. <a href="./?v=20261209-refresh" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
+  <span>화면이 멈춰 있어요. <a href="./?v=20261228-cal1" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -995,6 +1152,18 @@ a{color:inherit;touch-action:manipulation;}
   </div>
 </div>
 
+<!-- 달력 일정 추가·수정 -->
+<div class="modal" id="modal-event" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+    <div class="modal-head">
+      <h3 id="ev-title">🗓️ 일정 추가</h3>
+      <button class="modal-x" data-act="close" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="ev-body"></div>
+  </div>
+</div>
+
 <!-- 첫 사용 안내 -->
 <div class="modal" id="modal-intro" hidden>
   <div class="modal-bg" data-close="1"></div>
@@ -1006,6 +1175,7 @@ a{color:inherit;touch-action:manipulation;}
     <div class="modal-body" style="font-size:13px;line-height:1.7;font-weight:600;color:#5C4636;">
       <p style="margin-bottom:9px;">📚 위쪽 <b>예현 스터디</b>·<b>예서 스터디</b> 카드를 누르면 아이별 학습 화면으로 바로 들어가요.</p>
       <p style="margin-bottom:9px;">👀 <b>지금 우리 가족은?</b>에서 내 상태를 고르면 예현·예서·엄마·아빠가 지금 뭐 하는지 한눈에 보여요.</p>
+      <p style="margin-bottom:9px;">🗓️ <b>달력</b>은 달별로 한눈에 보고, 날짜를 눌러 일정을 추가·수정·삭제하며 일정마다 <b>글씨 색깔</b>을 고를 수 있어요.</p>
       <p style="margin-bottom:9px;">📅 <b>이번주 중요한 일</b>에는 시험·행사·준비물처럼 이번 주에 꼭 챙길 일을 예현·예서 칸에 적어 두고, ✏️로 고치고 ✓로 체크해요.</p>
       <p style="margin-bottom:9px;">✅ <b>오늘의 할 일</b>은 추가·체크·수정·삭제할 수 있고, <b>매일</b>을 누르면 매일 반복되는 루틴이 돼요.</p>
       <p>설정(⚙️)에서 백업 파일로 내보내거나 새로 시작할 수 있어요.</p>
@@ -1281,6 +1451,8 @@ function defaultState() {
     statuses: statuses,
     /* 이번주 중요한 일 — 아이 둘 칸. 예현(노랑) · 예서(분홍) */
     weeklyImportant: { yehyun: [], yeseo: [] },
+    /* 달력 일정 — { "2027-01-06": [{ id, text, color }] } (날짜별 목록) */
+    calendarEvents: {},
     settings: {},
     seenIntro: false,
     createdAt: Date.now()
@@ -1389,6 +1561,9 @@ function normalize(raw) {
 
   /* 이번주 중요한 일 (없으면 빈 칸 두 개로 시작) */
   base.weeklyImportant = sanitizeWeekly(raw.weeklyImportant);
+
+  /* 달력 일정 (예전 기록·원격에 없으면 빈 객체로 안전하게 시작) */
+  base.calendarEvents = sanitizeCalendarEvents(raw.calendarEvents);
 
   /* 할 일 체크 리셋 기준일. 이 항목이 없던 예전 기록은 today 값을 이어받고,
      그것도 없으면 오늘로 기록만 해 둡니다(지난 기록의 체크를 지우지 않고 그대로 인정). */
@@ -1687,8 +1862,183 @@ function toggleWeekItem(id, itemId) {
   if (willCheck) toast(memberById(id) ? memberById(id).name + ' · 중요한 일 하나 끝! 👏' : '중요한 일 하나 끝! 👏');
 }
 
+/* ------------------------- 6-2. 달력 일정 조작 ------------------------- */
+var CAL_TEXT_MAX = 40;
+var CAL_DEFAULT_COLOR = '#1f2937';
+var CAL_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+var CAL_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+var CAL_PRESETS = [
+  { name: '차콜', color: '#1f2937' },
+  { name: '빨강', color: '#dc2626' },
+  { name: '주황', color: '#ea580c' },
+  { name: '노랑', color: '#ca8a04' },
+  { name: '초록', color: '#16a34a' },
+  { name: '파랑', color: '#2563eb' },
+  { name: '보라', color: '#7c3aed' },
+  { name: '분홍', color: '#db2777' }
+];
+
+/* 색은 #rrggbb 형식만 받아들입니다 (그 밖의 문자열은 버림) */
+function validCalColor(c) {
+  return (typeof c === 'string' && CAL_COLOR_RE.test(c)) ? c.toLowerCase() : '';
+}
+/* 날짜 키(YYYY-MM-DD)가 실제로 있는 날인지 확인 */
+function validCalDate(s) {
+  var str = String(s || '');
+  if (!CAL_DATE_RE.test(str)) return '';
+  var p = str.split('-');
+  var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  var dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return '';
+  return str;
+}
+
+/* 저장된 달력 일정 정리 — 날짜 키마다 { id, text, color } 목록 */
+function sanitizeCalendarEvents(raw) {
+  var out = {};
+  if (!raw || typeof raw !== 'object' || Object.prototype.toString.call(raw) === '[object Array]') return out;
+  Object.keys(raw).forEach(function (key) {
+    if (!validCalDate(key)) return;
+    var src = raw[key];
+    if (Object.prototype.toString.call(src) !== '[object Array]') return;
+    var list = [];
+    src.forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var text = (typeof it.text === 'string' ? it.text : '').replace(/\s+/g, ' ').trim().slice(0, CAL_TEXT_MAX);
+      if (!text) return;
+      list.push({
+        id: (typeof it.id === 'string' && it.id) ? it.id : uid(),
+        text: text,
+        color: validCalColor(it.color) || CAL_DEFAULT_COLOR
+      });
+    });
+    if (list.length) out[key] = list;
+  });
+  return out;
+}
+
+function calEventsOf(dateStr) {
+  var map = (Store.state && Store.state.calendarEvents) || {};
+  var list = map[dateStr];
+  return Object.prototype.toString.call(list) === '[object Array]' ? list : [];
+}
+function findCalEvent(dateStr, evId) {
+  var list = calEventsOf(dateStr);
+  for (var i = 0; i < list.length; i++) if (list[i].id === evId) return list[i];
+  return null;
+}
+
+/* 첫 화면 기본 달: 지금은 2027년 1월. 2027년 2월 이후에는 그날이 속한 달을 보여 줍니다. */
+function defaultCalView() {
+  var today = seoulDateKey();
+  if (today < '2027-02-01') return { year: 2027, month: 1 };
+  var p = today.split('-');
+  return { year: Number(p[0]), month: Number(p[1]) };
+}
+
+function shiftCalMonth(delta) {
+  var m = (ui.calMonth || 1) + delta;
+  var y = ui.calYear || 2027;
+  while (m < 1) { m += 12; y--; }
+  while (m > 12) { m -= 12; y++; }
+  ui.calYear = y;
+  ui.calMonth = m;
+  renderCalendar();
+}
+
+function fmtCalDateLong(key) {
+  var p = String(key).split('-');
+  var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return dt.getFullYear() + '년 ' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 ' + WEEKDAY_KO[dt.getDay()] + '요일';
+}
+
+/* 일정 저장 (추가 또는 수정). 수정 중 날짜를 바꾸면 그 날짜로 옮겨집니다. */
+function saveCalEvent() {
+  var d = ui.ev;
+  if (!d) return;
+  var dk = validCalDate(d.date);
+  if (!dk) { toast('날짜를 골라 주세요'); return; }
+  var text = String(d.text || '').replace(/\s+/g, ' ').trim().slice(0, CAL_TEXT_MAX);
+  if (!text) { toast('일정을 적어 주세요'); return; }
+  var color = validCalColor(d.color) || CAL_DEFAULT_COLOR;
+  var wasEdit = !!d.editId;
+  Store.commit(function () {
+    if (!Store.state.calendarEvents || typeof Store.state.calendarEvents !== 'object') Store.state.calendarEvents = {};
+    var map = Store.state.calendarEvents;
+    if (wasEdit) {
+      var from = validCalDate(d.editDate) || dk;
+      if (from === dk) {
+        /* 같은 날짜면 순서를 그대로 두고 그 자리에서 고칩니다 */
+        var same = map[dk] || [];
+        var found = null;
+        for (var i = 0; i < same.length; i++) if (same[i].id === d.editId) { found = same[i]; break; }
+        if (found) {
+          found.text = text;
+          found.color = color;
+        } else {
+          if (!map[dk]) map[dk] = [];
+          map[dk].push({ id: d.editId, text: text, color: color });
+        }
+      } else {
+        /* 날짜를 바꿨으면 원래 날짜에서 빼서 새 날짜로 옮깁니다 */
+        var item = null;
+        if (map[from]) {
+          map[from] = map[from].filter(function (it) {
+            if (it.id === d.editId) { item = it; return false; }
+            return true;
+          });
+          if (!map[from].length) delete map[from];
+        }
+        if (!item) item = { id: d.editId, text: text, color: color };
+        item.text = text;
+        item.color = color;
+        if (!map[dk]) map[dk] = [];
+        map[dk].push(item);
+      }
+    } else {
+      if (!map[dk]) map[dk] = [];
+      map[dk].push({ id: uid(), text: text, color: color });
+    }
+  });
+  /* 저장한 날짜가 보이도록 그 달로 이동 */
+  ui.calYear = Number(dk.slice(0, 4));
+  ui.calMonth = Number(dk.slice(5, 7));
+  ui.ev = null;
+  closeModal('modal-event');
+  renderAll();
+  toast(wasEdit ? '일정을 수정했어요' : '일정을 추가했어요');
+}
+
+function deleteCalEvent(dateStr, evId) {
+  var dk = validCalDate(dateStr);
+  if (!dk) return;
+  var removed = null;
+  Store.commit(function () {
+    var map = Store.state.calendarEvents;
+    if (!map || !map[dk]) return;
+    map[dk] = map[dk].filter(function (it) {
+      if (it.id === evId) { removed = it; return false; }
+      return true;
+    });
+    if (!map[dk].length) delete map[dk];
+  });
+  if (removed) toast('"' + removed.text + '" 삭제했어요');
+  if (ui.ev) {
+    if (ui.ev.editId === evId) {
+      ui.ev.editId = null;
+      ui.ev.editDate = '';
+      ui.ev.text = '';
+      ui.ev.color = CAL_DEFAULT_COLOR;
+    }
+    renderEventModal(false);
+  }
+}
+
 /* ------------------------- 10. 화면 상태 ------------------------- */
 var ui = {
+  calYear: 2027,      /* 달력에 보여 주는 달 (첫 화면은 2027년 1월) */
+  calMonth: 1,
+  ev: null,           /* 달력 일정 모달: { date, editId, editDate, text, color } */
   editing: null,      /* { member, task } */
   editDraft: null,
   adding: null,       /* memberId */
@@ -1837,6 +2187,53 @@ function renderWeeklyImportant() {
   }
 }
 
+/* 월간 달력 — 일요일 시작 7열. 이번 달 날짜만 눌러서 일정을 열고, 앞뒤 달 날짜는 흐리게 보여 줍니다. */
+function renderCalendar() {
+  var host = $('cal-grid');
+  if (!host) return;
+  var y = ui.calYear || 2027, m = ui.calMonth || 1;
+  var title = $('cal-title');
+  if (title) title.innerHTML = '<span aria-hidden="true">🗓️</span> ' + y + '년 ' + m + '월';
+  var todayKey = seoulDateKey();
+  var first = new Date(y, m - 1, 1);
+  var offset = first.getDay();
+  var daysInMonth = new Date(y, m, 0).getDate();
+  var total = Math.ceil((offset + daysInMonth) / 7) * 7;
+
+  var html = '';
+  WEEKDAY_KO.forEach(function (w, i) {
+    html += '<div class="cal-dow' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : '')) + '" aria-hidden="true">' + w + '</div>';
+  });
+
+  var map = (Store.state && Store.state.calendarEvents) || {};
+  for (var i = 0; i < total; i++) {
+    var dayNum = i - offset + 1;
+    var cellDate = new Date(y, m - 1, dayNum);
+    var key = cellDate.getFullYear() + '-' + pad2(cellDate.getMonth() + 1) + '-' + pad2(cellDate.getDate());
+    var inMonth = (cellDate.getMonth() === m - 1);
+    var dow = cellDate.getDay();
+    var cls = 'cal-cell' + (dow === 0 ? ' sun' : (dow === 6 ? ' sat' : '')) + (inMonth ? '' : ' out') + (key === todayKey ? ' today' : '');
+
+    if (!inMonth) {
+      html += '<div class="' + cls + '" aria-hidden="true"><span class="cal-num">' + cellDate.getDate() + '</span></div>';
+      continue;
+    }
+
+    var events = '';
+    var list = (Object.prototype.toString.call(map[key]) === '[object Array]') ? map[key] : [];
+    list.forEach(function (ev) {
+      var col = validCalColor(ev && ev.color) || CAL_DEFAULT_COLOR;
+      events += '<span class="cal-ev" style="color:' + col + '">' + esc(ev && ev.text) + '</span>';
+    });
+    var label = m + '월 ' + dayNum + '일 ' + WEEKDAY_KO[dow] + '요일' + (list.length ? ' · 일정 ' + list.length + '개' : ' · 일정 없음') + '. 눌러서 일정 보기';
+    html += '<button type="button" class="' + cls + '" data-act="cal-day" data-date="' + key + '" aria-label="' + esc(label) + '">' +
+      '<span class="cal-num">' + dayNum + '</span>' +
+      '<span class="cal-events">' + events + '</span>' +
+      '</button>';
+  }
+  host.innerHTML = html;
+}
+
 function renderChecklists() {
   var html = '';
   MEMBERS.forEach(function (m) {
@@ -1930,6 +2327,7 @@ function safeRender(fn, label) {
 function renderAll() {
   if (!Store.state) return;
   safeRender(renderStatusBoard, 'status');
+  safeRender(renderCalendar, 'calendar');
   safeRender(renderWeeklyImportant, 'week');
   safeRender(renderChecklists, 'checklists');
   safeRender(updateSavedNote, 'saved-note');
@@ -1962,8 +2360,9 @@ function closeModal(id) {
   if (!anyOpen) document.body.style.overflow = '';
 }
 function closeAllModals() {
-  ['modal-settings', 'modal-confirm', 'modal-intro'].forEach(function (k) { closeModal(k); });
+  ['modal-settings', 'modal-confirm', 'modal-intro', 'modal-event'].forEach(function (k) { closeModal(k); });
   ui.confirmCb = null;
+  ui.ev = null;
   document.body.style.overflow = '';
 }
 function askConfirm(text, cb) {
@@ -1975,6 +2374,104 @@ function askConfirm(text, cb) {
 function openSettings() {
   updateSavedNote();
   openModal('modal-settings');
+}
+
+/* ------------------------- 14-1. 달력 일정 모달 ------------------------- */
+function openEventModal(dateStr, evId) {
+  var dk = validCalDate(dateStr) || seoulDateKey();
+  var item = evId ? findCalEvent(dk, evId) : null;
+  ui.ev = {
+    date: dk,
+    editId: item ? item.id : null,
+    editDate: item ? dk : '',
+    text: item ? item.text : '',
+    color: item ? item.color : CAL_DEFAULT_COLOR
+  };
+  renderEventModal(true);
+  openModal('modal-event');
+}
+
+function setEvColor(c) {
+  var color = validCalColor(c) || CAL_DEFAULT_COLOR;
+  if (!ui.ev) return;
+  ui.ev.color = color;
+  var pv = $('ev-preview');
+  if (pv) pv.style.color = color;
+  var ci = $('ev-color-input');
+  if (ci && validCalColor(ci.value) !== color) ci.value = color;
+  var sws = document.querySelectorAll('.ev-swatch');
+  for (var i = 0; i < sws.length; i++) {
+    var on = sws[i].getAttribute('data-color') === color;
+    if (on) sws[i].classList.add('on'); else sws[i].classList.remove('on');
+    sws[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
+function renderEventModal(focusText) {
+  var host = $('ev-body');
+  var d = ui.ev;
+  if (!host || !d) return;
+  var dk = validCalDate(d.date) || seoulDateKey();
+  var list = calEventsOf(dk);
+  var title = $('ev-title');
+  if (title) title.textContent = d.editId ? '✏️ 일정 수정' : '🗓️ 일정 추가';
+
+  var listHtml = '';
+  if (!list.length) {
+    listHtml = '<p class="ev-empty">이 날에는 아직 일정이 없어요</p>';
+  } else {
+    list.forEach(function (it) {
+      var editing = d.editId === it.id && d.editDate === dk;
+      var col = validCalColor(it.color) || CAL_DEFAULT_COLOR;
+      listHtml += '<div class="ev-item' + (editing ? ' editing' : '') + '">' +
+        '<span class="ev-item-text" style="color:' + col + '">' + esc(it.text) + '</span>' +
+        '<button type="button" class="mini-btn edit" data-act="ev-edit" data-date="' + esc(dk) + '" data-ev="' + esc(it.id) + '" aria-label="' + esc(it.text) + ' 수정">✏️</button>' +
+        '<button type="button" class="mini-btn del" data-act="ev-del" data-date="' + esc(dk) + '" data-ev="' + esc(it.id) + '" aria-label="' + esc(it.text) + ' 삭제">✕</button>' +
+        '</div>';
+    });
+  }
+
+  var curColor = validCalColor(d.color) || CAL_DEFAULT_COLOR;
+  var sw = '';
+  CAL_PRESETS.forEach(function (p) {
+    var on = curColor === p.color;
+    sw += '<button type="button" class="ev-swatch' + (on ? ' on' : '') + '" data-act="ev-color" data-color="' + p.color +
+      '" aria-label="' + esc(p.name) + ' 글씨색" aria-pressed="' + (on ? 'true' : 'false') + '" style="background:' + p.color + '"></button>';
+  });
+
+  var previewText = String(d.text || '').trim() || '이 색으로 달력에 표시돼요';
+
+  host.innerHTML =
+    '<div class="ev-field">' +
+      '<label class="ev-label" for="ev-date">날짜</label>' +
+      '<input class="ev-date" type="date" id="ev-date" value="' + esc(dk) + '">' +
+      '<div class="ev-date-long" id="ev-date-long">' + esc(fmtCalDateLong(dk)) + '</div>' +
+    '</div>' +
+    '<div class="ev-field">' +
+      '<div class="ev-label">이 날의 일정' + (list.length ? ' <span>' + list.length + '개</span>' : '') + '</div>' +
+      '<div class="ev-list">' + listHtml + '</div>' +
+    '</div>' +
+    (d.editId ? '<div class="ev-editing-note">✏️ 일정을 고치는 중이에요. 아래에서 고치고 <b>저장</b>을 눌러 주세요. <button type="button" class="ev-edit-cancel" data-act="ev-edit-cancel">수정 그만두기</button></div>' : '') +
+    '<div class="ev-field">' +
+      '<label class="ev-label" for="ev-text">' + (d.editId ? '일정 내용 (수정)' : '일정 내용') + '</label>' +
+      '<input class="ev-text" type="text" id="ev-text" maxlength="' + CAL_TEXT_MAX + '" placeholder="예) 수영장 가는 날" value="' + esc(d.text) + '">' +
+    '</div>' +
+    '<div class="ev-field">' +
+      '<div class="ev-label">글씨 색깔</div>' +
+      '<div class="ev-colors">' + sw +
+        '<label class="ev-custom" title="직접 색 고르기"><input type="color" id="ev-color-input" value="' + curColor + '" aria-label="직접 색 고르기"><span>직접 고르기</span></label>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ev-field">' +
+      '<div class="ev-label">미리보기</div>' +
+      '<div class="ev-preview" id="ev-preview" style="color:' + curColor + '">' + esc(previewText) + '</div>' +
+    '</div>' +
+    '<div class="ev-actions">' +
+      '<button type="button" class="btn btn-ghost" data-act="ev-cancel">취소</button>' +
+      '<button type="button" class="btn btn-primary" data-act="ev-save">' + (d.editId ? '수정 저장' : '저장') + '</button>' +
+    '</div>';
+
+  if (focusText) focusInput('ev-text');
 }
 
 /* ------------------------- 15. 데이터 관리 ------------------------- */
@@ -2154,6 +2651,34 @@ document.addEventListener('click', function (e) {
     return;
   }
   if (act === 'week-toggle') { toggleWeekItem(memberId, itemId); return; }
+
+  /* ------- 달력 일정 ------- */
+  if (act === 'cal-prev') { shiftCalMonth(-1); return; }
+  if (act === 'cal-next') { shiftCalMonth(1); return; }
+  if (act === 'cal-day') { openEventModal(t.getAttribute('data-date'), null); return; }
+  if (act === 'cal-add') {
+    var todayKey = seoulDateKey();
+    var ym = (ui.calYear || 2027) + '-' + pad2(ui.calMonth || 1);
+    var startDate = todayKey.slice(0, 7) === ym ? todayKey : (ym + '-01');
+    openEventModal(startDate, null);
+    return;
+  }
+  if (act === 'ev-color') { setEvColor(t.getAttribute('data-color')); return; }
+  if (act === 'ev-edit') { openEventModal(t.getAttribute('data-date'), t.getAttribute('data-ev')); return; }
+  if (act === 'ev-del') { deleteCalEvent(t.getAttribute('data-date'), t.getAttribute('data-ev')); return; }
+  if (act === 'ev-edit-cancel') {
+    if (ui.ev) {
+      ui.ev.editId = null;
+      ui.ev.editDate = '';
+      ui.ev.text = '';
+      ui.ev.color = CAL_DEFAULT_COLOR;
+      renderEventModal(true);
+    }
+    return;
+  }
+  if (act === 'ev-cancel') { ui.ev = null; closeModal('modal-event'); return; }
+  if (act === 'ev-save') { saveCalEvent(); return; }
+
   if (act === 'settings') { openSettings(); return; }
   if (act === 'close') { closeAllModals(); return; }
   if (act === 'export') { exportData(); return; }
@@ -2184,6 +2709,12 @@ document.addEventListener('input', function (e) {
   else if (el.id === 'edit-input') ui.editDraft = el.value;
   else if (el.id === 'week-add-input') ui.weekDraft = el.value;
   else if (el.id === 'week-edit-input') ui.weekEditDraft = el.value;
+  else if (el.id === 'ev-text' && ui.ev) {
+    ui.ev.text = el.value;
+    var pv = $('ev-preview');
+    if (pv) pv.textContent = el.value.trim() || '이 색으로 달력에 표시돼요';
+  }
+  else if (el.id === 'ev-color-input' && ui.ev) setEvColor(el.value);
 });
 
 document.addEventListener('change', function (e) {
@@ -2194,6 +2725,17 @@ document.addEventListener('change', function (e) {
     el.value = '';
     importFile(file);
   }
+  if (el.id === 'ev-date' && ui.ev) {
+    var dv = validCalDate(el.value);
+    if (dv) {
+      ui.ev.date = dv;
+      renderEventModal(false);
+    } else {
+      toast('날짜를 골라 주세요');
+      el.value = ui.ev.date;
+    }
+  }
+  if (el.id === 'ev-color-input' && ui.ev) setEvColor(el.value);
 });
 
 document.addEventListener('keydown', function (e) {
@@ -2237,6 +2779,9 @@ document.addEventListener('keydown', function (e) {
       ui.weekEditDraft = null;
       renderAll();
     }
+  } else if (el.id === 'ev-text' && ui.ev) {
+    e.preventDefault();
+    saveCalEvent();
   }
 });
 
@@ -2480,6 +3025,7 @@ var snowCheckMode = null;   /* 한국 시간 날짜가 바뀌면 눈 모드를 �
 function clockTick() {
   renderDateline();
   renderStatusBoard();
+  safeRender(renderCalendar, 'calendar');
   /* 30초마다 날짜를 확인 — 자정 타이머가 놓쳐도 열어 둔 화면에서 바로 체크가 새로 시작됩니다 */
   checkNewDay();
   /* 크리스마스 폭설(12/24~25)이 끝나는 12/26 00:00 KST를 넘기면 열어 둔 화면에서도 평소 눈으로 전환 */
@@ -2489,6 +3035,10 @@ function clockTick() {
 function init() {
   Store.load();
   rolloverIfNeeded();
+  /* 달력 첫 화면은 2027년 1월 (그 이후에는 그날이 속한 달) */
+  var calView = defaultCalView();
+  ui.calYear = calView.year;
+  ui.calMonth = calView.month;
   renderAll();
   renderDateline();
 
