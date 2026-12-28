@@ -698,6 +698,105 @@ button.cal-cell:active{transform:scale(.96);}
   }
 }
 
+/* ---------- 우리의 신나는 겨울 (달력 왼쪽 칸) ---------- */
+.cal-row{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px;align-items:stretch;}
+.cal-row > .card{margin-top:0;}
+.winter-card{
+  padding:0;min-width:0;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF8 55%,#F6F0E4 100%);
+}
+.winter-inner{
+  display:flex;flex-direction:column;min-width:0;min-height:0;
+  padding:13px 14px;
+}
+.winter-head{gap:6px;margin-bottom:8px;}
+.winter-head h2{font-size:13px;letter-spacing:-.35px;color:#3B4C54;}
+.winter-count{
+  flex:0 0 auto;white-space:nowrap;font-size:10px;font-weight:800;
+  color:#8B7B65;background:#FBF3E2;border:1px solid #EFE0C2;
+  border-radius:99px;padding:2px 7px;line-height:1.3;
+}
+.winter-list{
+  display:flex;flex-direction:column;gap:5px;min-height:0;
+  max-height:176px;overflow-y:auto;overflow-x:hidden;
+  padding:1px 2px 1px 0;-webkit-overflow-scrolling:touch;
+}
+.winter-list::-webkit-scrollbar{width:5px;}
+.winter-list::-webkit-scrollbar-thumb{background:rgba(160,150,130,.35);border-radius:99px;}
+.winter-list::-webkit-scrollbar-track{background:transparent;}
+.winter-empty{
+  font-size:11.5px;color:var(--muted);text-align:center;font-weight:700;line-height:1.45;
+  padding:14px 6px;background:#FBFDFD;border:1.5px dashed #D5E2E4;border-radius:12px;
+}
+.winter-item{
+  display:flex;align-items:flex-start;gap:3px;
+  padding:5px 4px 5px 7px;background:#FFFEFB;
+  border:1px solid rgba(190,175,145,.32);border-radius:10px;
+}
+.winter-item.editing{
+  flex-direction:column;align-items:stretch;padding:6px;
+  background:#FFF9EA;border-color:#F0D49B;
+}
+.winter-text-btn{
+  flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px;
+  text-align:left;background:none;border:none;padding:0;margin:0;cursor:pointer;
+  font:inherit;color:inherit;
+}
+.winter-date{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;color:#A2907A;
+  letter-spacing:-.1px;line-height:1.55;font-variant-numeric:tabular-nums;
+}
+.winter-text{
+  flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:#33454E;
+  line-height:1.42;letter-spacing:-.25px;overflow-wrap:anywhere;word-break:keep-all;
+}
+.winter-del{
+  flex:0 0 auto;width:19px;height:19px;border-radius:6px;padding:0;
+  border:none;background:transparent;color:#C9A69C;
+  font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.winter-del:active{transform:scale(.9);background:#FBEDE9;}
+.winter-add-row{
+  flex:0 0 auto;display:flex;align-items:center;gap:4px;margin-top:8px;padding:4px;
+  border-radius:11px;background:#FFFFFF;border:1.5px solid #E6D9C0;
+}
+.winter-input{
+  flex:1;min-width:0;padding:6px 7px;border-radius:8px;
+  border:1px solid #E3D7C2;background:#FFFEFB;
+  font-size:12px;font-weight:700;color:var(--ink);outline:none;letter-spacing:-.2px;
+}
+.winter-input:focus{border-color:#C9AE82;box-shadow:0 0 0 2.5px rgba(240,200,138,.22);}
+.winter-input::placeholder{color:#A9A9A0;font-weight:600;}
+.winter-add-btn{
+  flex:0 0 auto;width:27px;height:27px;border-radius:8px;padding:0;
+  border:1px solid #E7CB97;background:linear-gradient(180deg,#FFF0CE,#FFDE9E);
+  color:#8A6427;font-size:14px;font-weight:800;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.winter-add-btn:active{transform:scale(.93);}
+.winter-edit-actions{display:flex;justify-content:flex-end;gap:4px;margin-top:4px;}
+.winter-mini{
+  height:22px;padding:0 8px;border-radius:7px;cursor:pointer;
+  border:1px solid #E0D2BA;background:#fff;
+  font-size:10.5px;font-weight:800;color:#6F7E84;
+}
+.winter-mini.ok{border-color:#E3B96E;background:linear-gradient(180deg,#FFE9B8,#FFD68C);color:#7A541A;}
+@media (min-width:640px){
+  .cal-row{grid-template-columns:minmax(200px,28%) minmax(0,1fr);gap:12px;}
+  .winter-card{position:relative;min-height:0;}
+  .winter-inner{position:absolute;inset:0;padding:15px 14px 14px;}
+  .winter-list{flex:1 1 auto;max-height:none;}
+}
+/* 옆에 겨울 칸이 생겨 달력이 좁아진 만큼, 넓은 화면에서도 일정 글씨를 여러 줄로 보여 줍니다 */
+@media (min-width:760px){
+  .cal-row .cal-ev{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+    font-size:10.5px;line-height:1.3;letter-spacing:-.25px;
+    white-space:normal;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;
+    text-align:left;padding:0 1px;
+  }
+}
+
 /* ---------- 달력 일정 모달 ---------- */
 .ev-field{margin-bottom:12px;}
 .ev-label{
@@ -1010,19 +1109,35 @@ button.cal-cell:active{transform:scale(.96);}
     <p class="hint">아래 <b>세 가지 중 하나</b>를 누르면 가족에게 바로 보여요. 기본은 <b>🛋️ 쉬는중</b>이에요.</p>
   </section>
 
-  <!-- 2027년 1월 달력 · 날짜별 일정 (지금 우리 가족은? 바로 아래) -->
-  <section class="card block cal-card" aria-label="달력과 날짜별 일정">
-    <div class="card-head cal-head">
-      <h2 id="cal-title"><span aria-hidden="true">🗓️</span> 2027년 1월</h2>
-      <div class="cal-tools">
-        <button type="button" class="cal-nav" data-act="cal-prev" aria-label="이전 달">◀</button>
-        <button type="button" class="cal-nav" data-act="cal-next" aria-label="다음 달">▶</button>
-        <button type="button" class="cal-add" data-act="cal-add">＋ 일정 추가</button>
+  <!-- 겨울 방학 기록 + 2027년 1월 달력 · 날짜별 일정 (지금 우리 가족은? 바로 아래)
+       넓은 화면(≥640px)에서는 왼쪽 '우리의 신나는 겨울', 오른쪽 달력이 나란히 놓입니다. -->
+  <div class="cal-row">
+    <section class="card winter-card" aria-label="우리의 신나는 겨울">
+      <div class="winter-inner">
+        <div class="card-head winter-head">
+          <h2 id="winter-title"><span aria-hidden="true">❄️</span> 우리의 신나는 겨울</h2>
+          <span class="winter-count" id="winter-count">0개</span>
+        </div>
+        <div class="winter-list" id="winter-list"></div>
+        <div class="winter-add-row">
+          <input class="winter-input" id="winter-input" type="text" maxlength="60" placeholder="방학 동안 한 일 적기" aria-label="겨울 방학에 한 일">
+          <button type="button" class="winter-add-btn" data-act="winter-add" aria-label="겨울 기록 추가">＋</button>
+        </div>
       </div>
-    </div>
-    <div class="cal-grid" id="cal-grid"></div>
-    <p class="hint">날짜를 누르면 그 날의 일정을 <b>추가·수정·삭제</b>할 수 있어요. 일정마다 <b>글씨 색깔</b>을 고를 수 있어요.</p>
-  </section>
+    </section>
+    <section class="card cal-card" aria-label="달력과 날짜별 일정">
+      <div class="card-head cal-head">
+        <h2 id="cal-title"><span aria-hidden="true">🗓️</span> 2027년 1월</h2>
+        <div class="cal-tools">
+          <button type="button" class="cal-nav" data-act="cal-prev" aria-label="이전 달">◀</button>
+          <button type="button" class="cal-nav" data-act="cal-next" aria-label="다음 달">▶</button>
+          <button type="button" class="cal-add" data-act="cal-add">＋ 일정 추가</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <p class="hint">날짜를 누르면 그 날의 일정을 <b>추가·수정·삭제</b>할 수 있어요. 일정마다 <b>글씨 색깔</b>을 고를 수 있어요.</p>
+    </section>
+  </div>
 
   <section class="card block week-card" aria-label="이번주 중요한 일">
     <div class="card-head">
@@ -1093,7 +1208,7 @@ button.cal-cell:active{transform:scale(.96);}
 <!-- 스크립트가 끝까지 실행되면 init 끝에서 지워집니다. 남아 있다는 것은 화면이 멈췄다는 뜻이라
      새로 열 수 있는 링크를 보여 줍니다(아이폰 홈 화면 앱이 예전 화면 그대로 되살아난 경우 대비). -->
 <div class="boot-warn" id="boot-warn" role="status">
-  <span>화면이 멈춰 있어요. <a href="./?v=20261228-cal1" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
+  <span>화면이 멈춰 있어요. <a href="./?v=20261228-winter1" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -1453,6 +1568,8 @@ function defaultState() {
     weeklyImportant: { yehyun: [], yeseo: [] },
     /* 달력 일정 — { "2027-01-06": [{ id, text, color }] } (날짜별 목록) */
     calendarEvents: {},
+    /* 우리의 신나는 겨울 — 방학 동안 함께 한 일 [{ id, text, date }] */
+    winterLog: [],
     settings: {},
     seenIntro: false,
     createdAt: Date.now()
@@ -1565,6 +1682,9 @@ function normalize(raw) {
   /* 달력 일정 (예전 기록·원격에 없으면 빈 객체로 안전하게 시작) */
   base.calendarEvents = sanitizeCalendarEvents(raw.calendarEvents);
 
+  /* 우리의 신나는 겨울 (예전 기록·원격에 없으면 빈 목록으로 안전하게 시작) */
+  base.winterLog = sanitizeWinterLog(raw.winterLog);
+
   /* 할 일 체크 리셋 기준일. 이 항목이 없던 예전 기록은 today 값을 이어받고,
      그것도 없으면 오늘로 기록만 해 둡니다(지난 기록의 체크를 지우지 않고 그대로 인정). */
   var lastReset = SEOUL_DATE_RE.test(String(raw.lastTaskResetDate || '')) ? String(raw.lastTaskResetDate)
@@ -1630,10 +1750,19 @@ var Store = {
     renderAll();
   },
 
-  /* 다른 기기/클라우드의 상태를 받아들이는 지점 */
+  /* 다른 기기/클라우드의 상태를 받아들이는 지점
+     - winterLog 가 아예 없는 예전 기기의 저장을 받으면, 이 기기에 적어 둔 겨울 기록은 지우지 않고 이어 붙입니다.
+       (새 버전이면 빈 목록 [] 도 키가 있어 그대로 존중합니다.) */
   applyRemote: function (next) {
     this.applyingRemote = true;
+    var prevWinter = (this.state && Object.prototype.toString.call(this.state.winterLog) === '[object Array]') ? this.state.winterLog : [];
+    var remoteHasWinter = !!(next && typeof next === 'object' && Object.prototype.hasOwnProperty.call(next, 'winterLog'));
     this.state = normalize(next);
+    if (!remoteHasWinter && prevWinter.length) {
+      this.state.winterLog = sanitizeWinterLog(prevWinter);
+      this.state._rev = uid();
+      this.state._up = Date.now();
+    }
     this.save();
     this.applyingRemote = false;
     /* 다른 폰이 어제 체크를 그대로 올려 두었으면 여기서도 새 날로 맞춥니다.
@@ -1893,6 +2022,26 @@ function validCalDate(s) {
   return str;
 }
 
+/* 우리의 신나는 겨울 기록 정리 — 문자열이나 { id, text, date } 객체 모두 받아 배열로 */
+function sanitizeWinterLog(raw) {
+  var out = [];
+  if (Object.prototype.toString.call(raw) !== '[object Array]') return out;
+  raw.forEach(function (it) {
+    var text = '', id = '', date = '';
+    if (typeof it === 'string') {
+      text = it;
+    } else if (it && typeof it === 'object') {
+      if (typeof it.text === 'string') text = it.text;
+      if (typeof it.id === 'string' && it.id) id = it.id;
+      if (typeof it.date === 'string') date = validCalDate(it.date);
+    }
+    text = String(text).replace(/\s+/g, ' ').trim().slice(0, WINTER_TEXT_MAX);
+    if (!text) return;
+    out.push({ id: id || uid(), text: text, date: date });
+  });
+  return out;
+}
+
 /* 저장된 달력 일정 정리 — 날짜 키마다 { id, text, color } 목록 */
 function sanitizeCalendarEvents(raw) {
   var out = {};
@@ -2034,6 +2183,54 @@ function deleteCalEvent(dateStr, evId) {
   }
 }
 
+/* ------------------------- 6-3. 우리의 신나는 겨울 조작 ------------------------- */
+var WINTER_TEXT_MAX = 60;
+
+function winterList() {
+  var w = Store.state && Store.state.winterLog;
+  return Object.prototype.toString.call(w) === '[object Array]' ? w : [];
+}
+function findWinterItem(itemId) {
+  var list = winterList();
+  for (var i = 0; i < list.length; i++) if (list[i].id === itemId) return list[i];
+  return null;
+}
+function fmtWinterDate(key) {
+  var dk = validCalDate(key);
+  if (!dk) return '';
+  var p = dk.split('-');
+  return Number(p[1]) + '.' + Number(p[2]);
+}
+function addWinterEntry(text) {
+  var clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, WINTER_TEXT_MAX);
+  if (!clean) { toast('방학 동안 한 일을 적어 주세요'); return false; }
+  Store.commit(function () {
+    if (Object.prototype.toString.call(Store.state.winterLog) !== '[object Array]') Store.state.winterLog = [];
+    Store.state.winterLog.push({ id: uid(), text: clean, date: seoulDateKey() });
+  });
+  return true;
+}
+function saveWinterEntry(itemId, text) {
+  var clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, WINTER_TEXT_MAX);
+  if (!clean) { toast('내용을 적어 주세요'); return false; }
+  Store.commit(function () {
+    var it = findWinterItem(itemId);
+    if (it) it.text = clean;
+  });
+  return true;
+}
+function deleteWinterEntry(itemId) {
+  var removed = null;
+  Store.commit(function () {
+    if (Object.prototype.toString.call(Store.state.winterLog) !== '[object Array]') return;
+    Store.state.winterLog = Store.state.winterLog.filter(function (it) {
+      if (it.id === itemId) { removed = it; return false; }
+      return true;
+    });
+  });
+  if (removed) toast('"' + removed.text + '" 삭제했어요');
+}
+
 /* ------------------------- 10. 화면 상태 ------------------------- */
 var ui = {
   calYear: 2027,      /* 달력에 보여 주는 달 (첫 화면은 2027년 1월) */
@@ -2047,6 +2244,8 @@ var ui = {
   weekDraft: '',
   weekEditing: null,  /* { member, item } */
   weekEditDraft: null,
+  winterEditing: null, /* 우리의 신나는 겨울: 수정 중인 항목 id */
+  winterEditDraft: null,
   statusFx: null,     /* { member, at } — 방금 바뀐 칸 반짝임 */
   confirmCb: null
 };
@@ -2234,6 +2433,42 @@ function renderCalendar() {
   host.innerHTML = html;
 }
 
+function renderWinterLog() {
+  var host = $('winter-list');
+  if (!host) return;
+  var list = winterList();
+  var html = '';
+  if (!list.length) {
+    html = '<p class="winter-empty">방학 동안 함께 한 일을 적어 보세요</p>';
+  } else {
+    list.forEach(function (it) {
+      var editing = ui.winterEditing === it.id;
+      if (editing) {
+        html += '<div class="winter-item editing">' +
+          '<input class="winter-input" id="winter-edit-input" maxlength="' + WINTER_TEXT_MAX + '" value="' +
+          esc(ui.winterEditDraft === null ? it.text : ui.winterEditDraft) + '" aria-label="겨울 기록 수정">' +
+          '<div class="winter-edit-actions">' +
+          '<button type="button" class="winter-mini" data-act="winter-edit-cancel">취소</button>' +
+          '<button type="button" class="winter-mini ok" data-act="winter-edit-save" data-item="' + esc(it.id) + '">저장</button>' +
+          '</div>' +
+          '</div>';
+      } else {
+        var d = fmtWinterDate(it.date);
+        html += '<div class="winter-item" data-item="' + esc(it.id) + '">' +
+          '<button type="button" class="winter-text-btn" data-act="winter-edit" data-item="' + esc(it.id) + '" aria-label="' + esc(it.text) + ' 수정">' +
+          (d ? '<span class="winter-date">' + d + '</span>' : '') +
+          '<span class="winter-text">' + esc(it.text) + '</span>' +
+          '</button>' +
+          '<button type="button" class="winter-del" data-act="winter-del" data-item="' + esc(it.id) + '" aria-label="' + esc(it.text) + ' 삭제">✕</button>' +
+          '</div>';
+      }
+    });
+  }
+  host.innerHTML = html;
+  var count = $('winter-count');
+  if (count) count.textContent = list.length ? list.length + '개' : '0개';
+}
+
 function renderChecklists() {
   var html = '';
   MEMBERS.forEach(function (m) {
@@ -2327,6 +2562,7 @@ function safeRender(fn, label) {
 function renderAll() {
   if (!Store.state) return;
   safeRender(renderStatusBoard, 'status');
+  safeRender(renderWinterLog, 'winter');
   safeRender(renderCalendar, 'calendar');
   safeRender(renderWeeklyImportant, 'week');
   safeRender(renderChecklists, 'checklists');
@@ -2652,6 +2888,40 @@ document.addEventListener('click', function (e) {
   }
   if (act === 'week-toggle') { toggleWeekItem(memberId, itemId); return; }
 
+  /* ------- 우리의 신나는 겨울 ------- */
+  if (act === 'winter-add') {
+    var wIn = $('winter-input');
+    if (addWinterEntry(wIn ? wIn.value : '')) {
+      if (wIn) wIn.value = '';
+      focusInput('winter-input');
+    } else if (wIn) {
+      focusInput('winter-input');
+    }
+    return;
+  }
+  if (act === 'winter-edit') {
+    ui.winterEditing = itemId;
+    ui.winterEditDraft = null;
+    renderWinterLog();
+    focusInput('winter-edit-input');
+    return;
+  }
+  if (act === 'winter-edit-save') {
+    var wE = $('winter-edit-input');
+    if (saveWinterEntry(itemId, wE ? wE.value : '')) {
+      ui.winterEditing = null;
+      ui.winterEditDraft = null;
+      renderAll();
+    }
+    return;
+  }
+  if (act === 'winter-edit-cancel') { ui.winterEditing = null; ui.winterEditDraft = null; renderAll(); return; }
+  if (act === 'winter-del') {
+    if (ui.winterEditing === itemId) { ui.winterEditing = null; ui.winterEditDraft = null; }
+    deleteWinterEntry(itemId);
+    return;
+  }
+
   /* ------- 달력 일정 ------- */
   if (act === 'cal-prev') { shiftCalMonth(-1); return; }
   if (act === 'cal-next') { shiftCalMonth(1); return; }
@@ -2709,6 +2979,7 @@ document.addEventListener('input', function (e) {
   else if (el.id === 'edit-input') ui.editDraft = el.value;
   else if (el.id === 'week-add-input') ui.weekDraft = el.value;
   else if (el.id === 'week-edit-input') ui.weekEditDraft = el.value;
+  else if (el.id === 'winter-edit-input') ui.winterEditDraft = el.value;
   else if (el.id === 'ev-text' && ui.ev) {
     ui.ev.text = el.value;
     var pv = $('ev-preview');
@@ -2740,6 +3011,7 @@ document.addEventListener('change', function (e) {
 
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') {
+    if (ui.winterEditing) { ui.winterEditing = null; ui.winterEditDraft = null; renderAll(); return; }
     if (ui.weekEditing) { ui.weekEditing = null; ui.weekEditDraft = null; renderAll(); return; }
     if (ui.weekAdding) { ui.weekAdding = null; ui.weekDraft = ''; renderAll(); return; }
     if (ui.editing) { ui.editing = null; ui.editDraft = null; renderAll(); return; }
@@ -2777,6 +3049,16 @@ document.addEventListener('keydown', function (e) {
     if (saveWeekItemText(ui.weekEditing.member, ui.weekEditing.item, el.value)) {
       ui.weekEditing = null;
       ui.weekEditDraft = null;
+      renderAll();
+    }
+  } else if (el.id === 'winter-input') {
+    e.preventDefault();
+    if (addWinterEntry(el.value)) el.value = '';
+  } else if (el.id === 'winter-edit-input' && ui.winterEditing) {
+    e.preventDefault();
+    if (saveWinterEntry(ui.winterEditing, el.value)) {
+      ui.winterEditing = null;
+      ui.winterEditDraft = null;
       renderAll();
     }
   } else if (el.id === 'ev-text' && ui.ev) {
