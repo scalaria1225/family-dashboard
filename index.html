@@ -101,10 +101,10 @@ a{color:inherit;touch-action:manipulation;}
 /* ---------- 상단 바 ---------- */
 .topbar{
   position:sticky;top:0;z-index:40;
-  background:linear-gradient(180deg,rgba(252,248,240,.96) 0%,rgba(252,248,240,.86) 70%,rgba(252,248,240,0) 100%);
+  background:linear-gradient(180deg,rgba(252,248,240,.96) 0%,rgba(252,248,240,.88) 72%,rgba(252,248,240,0) 100%);
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
-  padding:calc(12px + env(safe-area-inset-top)) 14px 8px;
+  padding:calc(8px + env(safe-area-inset-top)) 14px 7px;
 }
 .topbar-inner{
   max-width:900px;margin:0 auto;position:relative;
@@ -113,28 +113,25 @@ a{color:inherit;touch-action:manipulation;}
 /* 설정 버튼은 오른쪽 위에 띄워 두고, 문구·아래 줄은 화면 폭 전체에서 가운데 정렬 */
 .topbar-actions{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px;}
 .brand{min-width:0;}
-/* 상단 문구: Keep going! We are growing */
-.brand .motto{
-  font-family:"Fredoka","Nunito","Quicksand",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  font-size:clamp(14.5px,4.4vw,23px);
-  font-weight:600;
-  line-height:1.24;
-  letter-spacing:.15px;
-  color:var(--ink-strong);
-  display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .42em;
-  text-wrap:balance;
-  word-break:keep-all;
+/* 상단 헤더: 'Keep going! We are growing' 문구 자리에 코끼리 + HAPPY 구름.
+   .topbar 가 sticky 라 화면이 내려가도 늘 위에 고정됩니다. */
+.ny-brand{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  margin:0 auto;pointer-events:none;line-height:0;
 }
-.brand .motto .motto-a{
-  font-weight:700;color:#2C4650;
-  text-shadow:0 1px 0 rgba(255,255,255,.95), 0 3px 12px rgba(255,255,255,.55);
+.ny-brand img{
+  display:block;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 3px 5px rgba(110,85,50,.13));
 }
-.brand .motto .motto-b{
-  font-weight:600;color:#5A7A88;
-  text-shadow:0 1px 0 rgba(255,255,255,.9), 0 3px 12px rgba(255,255,255,.5);
+.ny-brand .ny-elephant{height:40px;width:auto;}
+.ny-brand .ny-cloud{height:40px;width:auto;}
+@media (max-width:767px){
+  .ny-brand{gap:3px;}
+  .ny-brand .ny-elephant{height:34px;}
+  .ny-brand .ny-cloud{height:33px;}
 }
 .dateline{
-  margin-top:3px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:-.1px;
+  margin-top:2px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:-.1px;
   display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;
 }
 /* 가족 실시간 동기화 상태 */
@@ -160,8 +157,7 @@ a{color:inherit;touch-action:manipulation;}
 }
 .icon-btn:active{transform:scale(.94);}
 /* 폰 폭에서는 오른쪽 위 설정 버튼과 겹치지 않도록 날짜 줄 좌우에 여유를 둔다 */
-@media (max-width:520px){ .dateline{padding:0 46px;} }
-@media (max-width:470px){ .brand .motto{letter-spacing:0;} }
+@media (max-width:520px){ .dateline{padding:0 44px;font-size:11px;gap:3px 5px;line-height:1.45;} }
 
 /* ---------- 레이아웃 ---------- */
 .wrap{max-width:900px;margin:0 auto;padding:6px 14px 30px;}
@@ -1020,67 +1016,45 @@ button.cal-cell:active{transform:scale(.96);}
   display:block;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none;
   filter:drop-shadow(0 3px 5px rgba(110,85,50,.13));
 }
-.ny-top{
-  display:flex;align-items:center;justify-content:center;gap:3px;
-  margin:2px 0 0;pointer-events:none;
-}
-.ny-top .ny-elephant{width:133px;}
-.ny-top .ny-cloud{width:263px;}
 .wrap{position:relative;z-index:2;}
-/* 눈송이처럼 양옆에서 천천히 떨어지는 빨간 하트 (양쪽 각각 5개 이하 · pointer-events:none) */
-.hearts-fall{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
-.heart-fall{
-  --s:var(--sway,8px);
-  position:absolute;top:0;display:block;height:auto;pointer-events:none;
-  user-select:none;-webkit-user-drag:none;
-  width:var(--d,40px);
-  left:calc((50vw - 450px) * var(--x,0.2));
-  opacity:0;
-  animation:heartFall var(--dur,12s) linear infinite;
-  animation-delay:var(--delay,0s);
-  filter:drop-shadow(0 3px 4px rgba(110,70,50,.12));
-  will-change:transform,opacity;
-}
-.heart-fall.r{left:auto;right:calc((50vw - 450px) * var(--x,0.2));}
-@keyframes heartFall{
-  0%{transform:translate3d(0,-18vh,0) rotate(-11deg);opacity:0;}
-  5%{opacity:var(--o,.92);}
-  25%{transform:translate3d(var(--s),16vh,0) rotate(var(--rot,8deg));}
-  50%{transform:translate3d(0,50vh,0) rotate(-4deg);}
-  75%{transform:translate3d(var(--s),84vh,0) rotate(var(--rot,8deg));}
-  95%{opacity:var(--o,.92);}
-  100%{transform:translate3d(0,118vh,0) rotate(-11deg);opacity:0;}
-}
-.cal-row{position:relative;}
-.cal-row > .card{position:relative;z-index:2;}
+
+/* 바닥 양쪽에 고정된 꽃 (왼쪽 아래 튤립 · 오른쪽 아래 파란 꽃) — 화면이 내려가도 제자리에 있고
+   카드 뒤(z-index:1 < .wrap 2)에 깔려 글씨·버튼·달력을 가리지 않습니다. */
+.ny-ground{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
 .ny-tulips{
-  position:absolute;z-index:1;pointer-events:none;
-  right:calc(100% + clamp(6px, 1.5vw, 36px));
-  bottom:-4px;
-  width:clamp(60px, calc(50vw - 466px), 170px);
+  position:absolute;left:12px;bottom:14px;pointer-events:none;
+  width:clamp(60px, calc(50vw - 472px), 168px);
 }
 .ny-flowers{
-  position:absolute;z-index:1;pointer-events:none;
-  left:calc(100% + clamp(6px, 1.5vw, 36px));
-  bottom:-4px;
-  width:clamp(60px, calc(50vw - 466px), 170px);
+  position:absolute;right:12px;bottom:14px;pointer-events:none;
+  width:clamp(60px, calc(50vw - 472px), 168px);
 }
-.ny-mobile-band{display:none;}
+
+/* 양옆 여백에 고정된 작은 하트 — 떨어지지 않고 제자리에 있습니다 (pointer-events:none · 카드 뒤 z-index:1) */
+.hearts-fixed{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+.heart{
+  position:absolute;display:block;height:auto;pointer-events:none;
+  user-select:none;-webkit-user-drag:none;
+  width:var(--w,20px);
+  top:var(--y,50%);
+  opacity:var(--o,.86);
+  transform:rotate(var(--rot,0deg));
+  filter:drop-shadow(0 3px 4px rgba(110,70,50,.12));
+}
+.heart.l{left:clamp(10px, calc((100vw - 900px) / 2 - 44px + var(--jx, 0px)), 150px);}
+.heart.r{right:clamp(10px, calc((100vw - 900px) / 2 - 44px + var(--jx, 0px)), 150px);}
+
+/* 좁은 화면: 꽃은 더 작게, 하트는 가장자리에 붙여 카드 뒤로 */
 @media (max-width:1023px){
-  .ny-tulips,.ny-flowers{display:none;}
-  .ny-top .ny-elephant{width:clamp(72px,18.5vw,112px);}
-  .ny-top .ny-cloud{width:clamp(142px,36.5vw,222px);}
-  .heart-fall{--s:var(--swaym,4px);width:var(--dm,18px);left:var(--xm,2px);}
-  .heart-fall.r{left:auto;right:var(--xm,2px);}
-  .ny-mobile-band{
-    display:flex;align-items:flex-end;justify-content:center;gap:16px;
-    margin:16px auto 2px;pointer-events:none;
-  }
-  .ny-mobile-band .ny-tulip{width:clamp(68px,18vw,112px);}
-  .ny-mobile-band .ny-flower{width:clamp(68px,18vw,112px);}
+  .ny-tulips,.ny-flowers{width:clamp(52px, 6vw, 60px);bottom:12px;}
+  .ny-tulips{left:8px;}
+  .ny-flowers{right:8px;}
+  .heart{width:clamp(11px, calc(var(--w) * .72), 20px);}
+  .heart.l{left:var(--xm,4px);}
+  .heart.r{right:var(--xm,4px);}
 }
-@media (prefers-reduced-motion:reduce){
-  .hearts-fall{display:none;}
+@media (max-width:767px){
+  .heart{width:clamp(10px, calc(var(--w) * .5), 13px);}
 }
 
 /* ---------- 푸터 ---------- */
@@ -1105,7 +1079,10 @@ button.cal-cell:active{transform:scale(.96);}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <h1 class="motto"><span class="motto-a">Keep going!</span> <span class="motto-b">We are growing</span></h1>
+      <div class="ny-brand" aria-hidden="true">
+        <img class="ny-elephant" src="./assets/newyear/elephant.png?v=2" alt="" decoding="async">
+        <img class="ny-cloud" src="./assets/newyear/happy-cloud.png?v=2" alt="" decoding="async">
+      </div>
       <p class="dateline"><span id="dateline">오늘</span><span class="sync-badge" id="sync-badge" data-state="connecting" title="가족 클라우드에 연결하는 중">🟡 연결 중…</span></p>
     </div>
     <div class="topbar-actions">
@@ -1114,27 +1091,27 @@ button.cal-cell:active{transform:scale(.96);}
   </div>
 </header>
 
-<!-- 눈송이처럼 양옆으로 천천히 떨어지는 빨간 하트 (왼쪽 5 · 오른쪽 5, pointer-events:none) -->
-<div class="hearts-fall" aria-hidden="true">
-  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.04;--d:56px;--dm:20px;--xm:1px;--dur:14.5s;--delay:-2.6s;--swaym:4px;--sway:10px;--rot:9deg;--o:.95">
-  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.58;--d:28px;--dm:13px;--xm:3px;--dur:11s;--delay:-7.6s;--swaym:3px;--sway:7px;--rot:-8deg;--o:.9">
-  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.30;--d:42px;--dm:16px;--xm:0px;--dur:16s;--delay:-10.5s;--swaym:3px;--sway:9px;--rot:7deg;--o:.92">
-  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.72;--d:22px;--dm:11px;--xm:4px;--dur:9.5s;--delay:-3.8s;--swaym:2px;--sway:5px;--rot:-10deg;--o:.88">
-  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.13;--d:62px;--dm:22px;--xm:0px;--dur:15s;--delay:-12.8s;--swaym:4px;--sway:11px;--rot:-6deg;--o:.95">
-  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.18;--d:36px;--dm:15px;--xm:2px;--dur:12.5s;--delay:-4s;--swaym:-3px;--sway:-7px;--rot:8deg;--o:.92">
-  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.06;--d:50px;--dm:19px;--xm:0px;--dur:15.5s;--delay:-9.5s;--swaym:-4px;--sway:-10px;--rot:-7deg;--o:.94">
-  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.74;--d:24px;--dm:11px;--xm:4px;--dur:9.8s;--delay:-1.6s;--swaym:-2px;--sway:-5px;--rot:10deg;--o:.88">
-  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.12;--d:58px;--dm:20px;--xm:0px;--dur:13.5s;--delay:-8.9s;--swaym:-4px;--sway:-10px;--rot:-9deg;--o:.95">
-  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.55;--d:30px;--dm:13px;--xm:3px;--dur:11.5s;--delay:-5.8s;--swaym:-2px;--sway:-6px;--rot:6deg;--o:.9">
+<!-- 화면에 고정된 작은 빨간 하트 (왼쪽 5 · 오른쪽 5, 떨어지지 않고 제자리에 · pointer-events:none) -->
+<div class="hearts-fixed" aria-hidden="true">
+  <img class="heart l" src="./assets/newyear/heart-left.png?v=2" alt="" decoding="async" style="--y:12%;--w:22px;--rot:-8deg;--o:.86;--jx:0px;--xm:3px">
+  <img class="heart l" src="./assets/newyear/heart-right.png?v=2" alt="" decoding="async" style="--y:28%;--w:16px;--rot:10deg;--o:.8;--jx:22px;--xm:6px">
+  <img class="heart l" src="./assets/newyear/heart-left.png?v=2" alt="" decoding="async" style="--y:44%;--w:26px;--rot:6deg;--o:.88;--jx:-4px;--xm:2px">
+  <img class="heart l" src="./assets/newyear/heart-right.png?v=2" alt="" decoding="async" style="--y:59%;--w:14px;--rot:-12deg;--o:.8;--jx:26px;--xm:5px">
+  <img class="heart l" src="./assets/newyear/heart-left.png?v=2" alt="" decoding="async" style="--y:73%;--w:19px;--rot:14deg;--o:.84;--jx:8px;--xm:4px">
+  <img class="heart r" src="./assets/newyear/heart-right.png?v=2" alt="" decoding="async" style="--y:16%;--w:24px;--rot:12deg;--o:.86;--jx:4px;--xm:4px">
+  <img class="heart r" src="./assets/newyear/heart-left.png?v=2" alt="" decoding="async" style="--y:32%;--w:15px;--rot:-9deg;--o:.8;--jx:24px;--xm:7px">
+  <img class="heart r" src="./assets/newyear/heart-right.png?v=2" alt="" decoding="async" style="--y:48%;--w:27px;--rot:-14deg;--o:.88;--jx:-2px;--xm:2px">
+  <img class="heart r" src="./assets/newyear/heart-left.png?v=2" alt="" decoding="async" style="--y:63%;--w:14px;--rot:8deg;--o:.8;--jx:22px;--xm:5px">
+  <img class="heart r" src="./assets/newyear/heart-right.png?v=2" alt="" decoding="async" style="--y:75%;--w:20px;--rot:-7deg;--o:.84;--jx:6px;--xm:3px">
+</div>
+
+<!-- 화면 아래 양쪽에 고정된 꽃 (왼쪽 튤립 · 오른쪽 파란 꽃, 화면이 내려가도 제자리 · 카드 뒤) -->
+<div class="ny-ground" aria-hidden="true">
+  <img class="ny-sticker ny-tulips" src="./assets/newyear/tulips-happy.png?v=2" alt="" decoding="async">
+  <img class="ny-sticker ny-flowers" src="./assets/newyear/blue-flowers.png?v=2" alt="" decoding="async">
 </div>
 
 <main class="wrap">
-  <!-- 새해 장식 스티커 — 한나 님이 보내준 그림에서 배경을 지워 만든 투명 PNG (pointer-events:none) -->
-  <div class="ny-top" aria-hidden="true">
-    <img class="ny-sticker ny-elephant" src="./assets/newyear/elephant.png" alt="" decoding="async">
-    <img class="ny-sticker ny-cloud" src="./assets/newyear/happy-cloud.png" alt="" decoding="async">
-  </div>
-
   <section class="study-sec" aria-label="스터디 바로가기">
     <h2><span aria-hidden="true">📌</span> 스터디 바로가기</h2>
     <div class="study-grid">
@@ -1203,8 +1180,6 @@ button.cal-cell:active{transform:scale(.96);}
       <div class="cal-grid" id="cal-grid"></div>
       <p class="hint">날짜를 누르면 그 날의 일정을 <b>추가·수정·삭제</b>할 수 있어요. 일정마다 <b>글씨 색깔</b>을 고를 수 있어요.</p>
     </section>
-    <img class="ny-sticker ny-tulips" src="./assets/newyear/tulips-happy.png" alt="" aria-hidden="true" decoding="async">
-    <img class="ny-sticker ny-flowers" src="./assets/newyear/blue-flowers.png" alt="" aria-hidden="true" decoding="async">
   </div>
 
   <section class="card block week-card" aria-label="이번주 중요한 일">
@@ -1225,11 +1200,6 @@ button.cal-cell:active{transform:scale(.96);}
     <p class="hint">할 일을 <b>추가</b>하거나 ✏️로 고치고 ✕로 지울 수 있어요. <b>매일</b>을 누르면 매일 반복되는 루틴, <b>오늘만</b>은 하루짜리 할 일이에요.</p>
   </section>
 
-  <div class="ny-mobile-band" aria-hidden="true">
-    <img class="ny-sticker ny-tulip" src="./assets/newyear/tulips-happy.png" alt="" decoding="async">
-    <img class="ny-sticker ny-flower" src="./assets/newyear/blue-flowers.png" alt="" decoding="async">
-  </div>
-
   <p class="foot">
     <b>우리 가족 학습관리</b> · 가족 폰과 실시간으로 함께 저장돼요.<br>
     설정(⚙️)에서 백업 파일로 내보내거나 새로 시작할 수 있어요.
@@ -1244,7 +1214,7 @@ button.cal-cell:active{transform:scale(.96);}
 <!-- 스크립트가 끝까지 실행되면 init 끝에서 지워집니다. 남아 있다는 것은 화면이 멈췄다는 뜻이라
      새로 열 수 있는 링크를 보여 줍니다(아이폰 홈 화면 앱이 예전 화면 그대로 되살아난 경우 대비). -->
 <div class="boot-warn" id="boot-warn" role="status">
-  <span>화면이 멈춰 있어요. <a href="./?v=20261228-newyear1" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
+  <span>화면이 멈춰 있어요. <a href="./?v=20261228-newyear2" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
