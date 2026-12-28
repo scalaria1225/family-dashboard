@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#9DB4BE">
+<meta name="theme-color" content="#F7F1E6">
 <meta name="description" content="엄마가 관리하는 우리 가족 학습·할 일 대시보드. 예현·예서 스터디 바로가기와 지금 우리 가족은?, 이번주 중요한 일, 오늘의 할 일.">
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <meta name="referrer" content="no-referrer">
@@ -26,13 +26,13 @@
    스터디 바로가기 + 지금 우리 가족은? + 이번주 중요한 일 + 오늘의 할 일
    ========================================================= */
 :root{
-  --bg:#F3F4EE;
-  --card:rgba(255,255,252,.92);
-  --ink:#33454E;
-  --ink-strong:#22323A;
-  --muted:#5E727C;
-  --line:rgba(150,176,186,.38);
-  --line-soft:rgba(150,176,186,.24);
+  --bg:#F7F1E6;
+  --card:rgba(255,254,250,.94);
+  --ink:#3A4548;
+  --ink-strong:#273238;
+  --muted:#756D61;
+  --line:rgba(184,166,138,.36);
+  --line-soft:rgba(184,166,138,.22);
 
   --dog:#FFE7BE;
   --dog-deep:#E9A94E;
@@ -67,20 +67,12 @@ body{
   font-size:15px;
   line-height:1.55;
   background-color:var(--bg);
-  /* 겨울 파스텔: 위는 차분한 더스티 블루-그레이, 아래는 포근한 눈빛 아이보리 */
+  /* 새해 분위기: 밝고 따뜻한 베이지 (위는 크림빛, 아래로 갈수록 살짝 깊은 베이지) */
   background-image:
-    radial-gradient(circle at 12% 9%, rgba(255,255,255,.62) 0 2px, rgba(255,255,255,0) 3px),
-    radial-gradient(circle at 6% 24%, rgba(255,255,255,.5) 0 2.5px, rgba(255,255,255,0) 3.5px),
-    radial-gradient(circle at 21% 33%, rgba(255,255,255,.45) 0 1.8px, rgba(255,255,255,0) 3px),
-    radial-gradient(circle at 46% 7%, rgba(255,255,255,.5) 0 2px, rgba(255,255,255,0) 3px),
-    radial-gradient(circle at 62% 20%, rgba(255,255,255,.42) 0 2.2px, rgba(255,255,255,0) 3.4px),
-    radial-gradient(circle at 77% 8%, rgba(255,255,255,.5) 0 1.8px, rgba(255,255,255,0) 3px),
-    radial-gradient(circle at 88% 19%, rgba(255,255,255,.55) 0 2.4px, rgba(255,255,255,0) 3.6px),
-    radial-gradient(circle at 94% 33%, rgba(255,255,255,.42) 0 2px, rgba(255,255,255,0) 3px),
-    radial-gradient(120% 62% at 10% -6%, rgba(255,255,255,.42) 0, rgba(255,255,255,0) 62%),
-    radial-gradient(90% 46% at 92% 4%, rgba(255,255,255,.30) 0, rgba(255,255,255,0) 70%),
-    linear-gradient(180deg,#9DB4BE 0%, #A7BCC4 24%, #B5C7D0 48%, #C6D3D5 66%, #DCE2DD 82%, #EDF0E9 92%, #F3F4EE 100%);
-  background-attachment:fixed;
+    radial-gradient(120% 68% at 12% -4%, rgba(255,255,255,.72) 0, rgba(255,255,255,0) 62%),
+    radial-gradient(95% 52% at 92% 4%, rgba(255,251,241,.68) 0, rgba(255,251,241,0) 68%),
+    linear-gradient(180deg,#FBF7EF 0%, #F8F2E8 42%, #F4ECE0 76%, #F0E6D7 100%);
+  background-attachment:scroll;
   background-repeat:no-repeat;
   min-height:100vh;
   overflow-x:hidden;
@@ -109,7 +101,7 @@ a{color:inherit;touch-action:manipulation;}
 /* ---------- 상단 바 ---------- */
 .topbar{
   position:sticky;top:0;z-index:40;
-  background:linear-gradient(180deg,rgba(255,255,252,.95) 0%,rgba(255,255,252,.84) 70%,rgba(255,255,252,0) 100%);
+  background:linear-gradient(180deg,rgba(252,248,240,.96) 0%,rgba(252,248,240,.86) 70%,rgba(252,248,240,0) 100%);
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
   padding:calc(12px + env(safe-area-inset-top)) 14px 8px;
@@ -370,7 +362,7 @@ a{color:inherit;touch-action:manipulation;}
 }
 
 /* ---------- 지금 우리 가족은? (상태판) ---------- */
-.status-card{background:linear-gradient(180deg,#FFFFFF 0%,#F8FCFB 58%,#EAF2F2 100%);}
+.status-card{background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF8 58%,#F5EEE1 100%);}
 .status-grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
 }
@@ -562,7 +554,7 @@ a{color:inherit;touch-action:manipulation;}
 }
 
 /* ---------- 이번주 중요한 일 ---------- */
-.week-card{background:linear-gradient(180deg,#FFFFFF 0%,#FCFEFD 55%,#EFF5F4 100%);}
+.week-card{background:linear-gradient(180deg,#FFFFFF 0%,#FFFEFB 55%,#F5EFE2 100%);}
 .week-grid{display:grid;grid-template-columns:1fr;gap:11px;}
 @media (min-width:760px){ .week-grid{grid-template-columns:1fr 1fr;gap:13px;} }
 .week-col{
@@ -628,7 +620,7 @@ a{color:inherit;touch-action:manipulation;}
 .week-input:focus{border-color:#8FB3BD;box-shadow:0 0 0 3px rgba(240,200,138,.22);}
 
 /* ---------- 달력 (월간 · 날짜별 일정) ---------- */
-.cal-card{background:linear-gradient(180deg,#FFFFFF 0%,#FCFEFD 55%,#EEF5F5 100%);}
+.cal-card{background:linear-gradient(180deg,#FFFFFF 0%,#FFFEFB 55%,#F5EFE2 100%);}
 .cal-head{gap:6px;margin-bottom:9px;}
 .cal-tools{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
 .cal-nav{
@@ -1023,12 +1015,79 @@ button.cal-cell:active{transform:scale(.96);}
   #snow{display:none;}
 }
 
+/* ---------- 새해 장식 스티커 (한나 님이 보내준 그림에서 배경을 지운 투명 PNG) ---------- */
+.ny-sticker{
+  display:block;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 3px 5px rgba(110,85,50,.13));
+}
+.ny-top{
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  margin:2px 0 0;pointer-events:none;
+}
+.ny-top .ny-elephant{width:133px;}
+.ny-top .ny-cloud{width:263px;}
+.wrap{position:relative;z-index:2;}
+/* 눈송이처럼 양옆에서 천천히 떨어지는 빨간 하트 (양쪽 각각 5개 이하 · pointer-events:none) */
+.hearts-fall{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+.heart-fall{
+  position:absolute;top:0;display:block;height:auto;pointer-events:none;
+  user-select:none;-webkit-user-drag:none;
+  width:var(--d,40px);
+  left:calc((50vw - 450px) * var(--x,0.2));
+  opacity:0;
+  animation:heartFall var(--dur,12s) linear infinite;
+  animation-delay:var(--delay,0s);
+  filter:drop-shadow(0 3px 4px rgba(110,70,50,.12));
+  will-change:transform,opacity;
+}
+.heart-fall.r{left:auto;right:calc((50vw - 450px) * var(--x,0.2));}
+@keyframes heartFall{
+  0%{transform:translate3d(0,-18vh,0) rotate(-11deg);opacity:0;}
+  5%{opacity:var(--o,.92);}
+  25%{transform:translate3d(var(--sway,8px),16vh,0) rotate(var(--rot,8deg));}
+  50%{transform:translate3d(0,50vh,0) rotate(-4deg);}
+  75%{transform:translate3d(var(--sway,8px),84vh,0) rotate(var(--rot,8deg));}
+  95%{opacity:var(--o,.92);}
+  100%{transform:translate3d(0,118vh,0) rotate(-11deg);opacity:0;}
+}
+.cal-row{position:relative;}
+.cal-row > .card{position:relative;z-index:2;}
+.ny-tulips{
+  position:absolute;z-index:1;pointer-events:none;
+  right:calc(100% + clamp(6px, 1.5vw, 36px));
+  bottom:-4px;
+  width:clamp(60px, calc(50vw - 466px), 170px);
+}
+.ny-flowers{
+  position:absolute;z-index:1;pointer-events:none;
+  left:calc(100% + clamp(6px, 1.5vw, 36px));
+  bottom:-4px;
+  width:clamp(60px, calc(50vw - 466px), 170px);
+}
+.ny-mobile-band{display:none;}
+@media (max-width:1023px){
+  .ny-tulips,.ny-flowers{display:none;}
+  .ny-top .ny-elephant{width:clamp(72px,18.5vw,112px);}
+  .ny-top .ny-cloud{width:clamp(142px,36.5vw,222px);}
+  .heart-fall{width:var(--dm,18px);left:var(--xm,2px);}
+  .heart-fall.r{left:auto;right:var(--xm,2px);}
+  .ny-mobile-band{
+    display:flex;align-items:flex-end;justify-content:center;gap:16px;
+    margin:16px auto 2px;pointer-events:none;
+  }
+  .ny-mobile-band .ny-tulip{width:clamp(68px,18vw,112px);}
+  .ny-mobile-band .ny-flower{width:clamp(68px,18vw,112px);}
+}
+@media (prefers-reduced-motion:reduce){
+  .hearts-fall{display:none;}
+}
+
 /* ---------- 푸터 ---------- */
 .foot{
   max-width:900px;margin:16px auto 0;padding:0 4px 10px;
-  font-size:10.5px;color:#6E8089;text-align:center;line-height:1.6;font-weight:600;
+  font-size:10.5px;color:#7C7364;text-align:center;line-height:1.6;font-weight:600;
 }
-.foot b{color:#5E727C;}
+.foot b{color:#635B4E;}
 
 @media (min-width:760px){
   body{font-size:15.5px;}
@@ -1042,8 +1101,6 @@ button.cal-cell:active{transform:scale(.96);}
 </style>
 </head>
 <body>
-<!-- 눈 내리는 바탕 레이어 (canvas, pointer-events:none — 클릭·터치를 가로막지 않습니다) -->
-<canvas id="snow" aria-hidden="true"></canvas>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
@@ -1056,19 +1113,27 @@ button.cal-cell:active{transform:scale(.96);}
   </div>
 </header>
 
-<!-- 크리스마스 장식: 산타 모빌 (pointer-events:none — 클릭·터치를 가로막지 않습니다) -->
-<div class="xmas-mobile" aria-hidden="true">
-  <span class="xmas-string"></span>
-  <img class="xmas-santa" src="./assets/santa-ornament.png" alt="" decoding="async">
-</div>
-
-<!-- 크리스마스 장식: 백곰 모빌 (가운데쯤, pointer-events:none) -->
-<div class="polar-mobile" aria-hidden="true">
-  <span class="polar-string"></span>
-  <img class="polar-bear" src="./assets/polar-bear-ornament.png" alt="" decoding="async">
+<!-- 눈송이처럼 양옆으로 천천히 떨어지는 빨간 하트 (왼쪽 5 · 오른쪽 5, pointer-events:none) -->
+<div class="hearts-fall" aria-hidden="true">
+  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.04;--d:56px;--dm:20px;--xm:1px;--dur:14.5s;--delay:-2.6s;--sway:10px;--rot:9deg;--o:.95">
+  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.58;--d:28px;--dm:13px;--xm:3px;--dur:11s;--delay:-7.6s;--sway:7px;--rot:-8deg;--o:.9">
+  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.30;--d:42px;--dm:16px;--xm:0px;--dur:16s;--delay:-10.5s;--sway:9px;--rot:7deg;--o:.92">
+  <img class="heart-fall l" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.72;--d:22px;--dm:11px;--xm:4px;--dur:9.5s;--delay:-3.8s;--sway:5px;--rot:-10deg;--o:.88">
+  <img class="heart-fall l" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.13;--d:62px;--dm:22px;--xm:0px;--dur:15s;--delay:-12.8s;--sway:11px;--rot:-6deg;--o:.95">
+  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.18;--d:36px;--dm:15px;--xm:2px;--dur:12.5s;--delay:-4s;--sway:7px;--rot:8deg;--o:.92">
+  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.06;--d:50px;--dm:19px;--xm:0px;--dur:15.5s;--delay:-9.5s;--sway:10px;--rot:-7deg;--o:.94">
+  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.74;--d:24px;--dm:11px;--xm:4px;--dur:9.8s;--delay:-1.6s;--sway:5px;--rot:10deg;--o:.88">
+  <img class="heart-fall r" src="./assets/newyear/heart-left.png" alt="" decoding="async" style="--x:.12;--d:58px;--dm:20px;--xm:0px;--dur:13.5s;--delay:-8.9s;--sway:10px;--rot:-9deg;--o:.95">
+  <img class="heart-fall r" src="./assets/newyear/heart-right.png" alt="" decoding="async" style="--x:.55;--d:30px;--dm:13px;--xm:3px;--dur:11.5s;--delay:-5.8s;--sway:6px;--rot:6deg;--o:.9">
 </div>
 
 <main class="wrap">
+  <!-- 새해 장식 스티커 — 한나 님이 보내준 그림에서 배경을 지워 만든 투명 PNG (pointer-events:none) -->
+  <div class="ny-top" aria-hidden="true">
+    <img class="ny-sticker ny-elephant" src="./assets/newyear/elephant.png" alt="" decoding="async">
+    <img class="ny-sticker ny-cloud" src="./assets/newyear/happy-cloud.png" alt="" decoding="async">
+  </div>
+
   <section class="study-sec" aria-label="스터디 바로가기">
     <h2><span aria-hidden="true">📌</span> 스터디 바로가기</h2>
     <div class="study-grid">
@@ -1137,6 +1202,8 @@ button.cal-cell:active{transform:scale(.96);}
       <div class="cal-grid" id="cal-grid"></div>
       <p class="hint">날짜를 누르면 그 날의 일정을 <b>추가·수정·삭제</b>할 수 있어요. 일정마다 <b>글씨 색깔</b>을 고를 수 있어요.</p>
     </section>
+    <img class="ny-sticker ny-tulips" src="./assets/newyear/tulips-happy.png" alt="" aria-hidden="true" decoding="async">
+    <img class="ny-sticker ny-flowers" src="./assets/newyear/blue-flowers.png" alt="" aria-hidden="true" decoding="async">
   </div>
 
   <section class="card block week-card" aria-label="이번주 중요한 일">
@@ -1157,48 +1224,16 @@ button.cal-cell:active{transform:scale(.96);}
     <p class="hint">할 일을 <b>추가</b>하거나 ✏️로 고치고 ✕로 지울 수 있어요. <b>매일</b>을 누르면 매일 반복되는 루틴, <b>오늘만</b>은 하루짜리 할 일이에요.</p>
   </section>
 
+  <div class="ny-mobile-band" aria-hidden="true">
+    <img class="ny-sticker ny-tulip" src="./assets/newyear/tulips-happy.png" alt="" decoding="async">
+    <img class="ny-sticker ny-flower" src="./assets/newyear/blue-flowers.png" alt="" decoding="async">
+  </div>
+
   <p class="foot">
     <b>우리 가족 학습관리</b> · 가족 폰과 실시간으로 함께 저장돼요.<br>
     설정(⚙️)에서 백업 파일로 내보내거나 새로 시작할 수 있어요.
   </p>
 
-  <!-- 겨울 트리 장식 (pointer-events:none — 글자·버튼을 가리지 않습니다)
-       이미지는 한나 님이 보내준 사진에서 tools/extract_tree.py 로 추출했습니다(별·전구·기둥 + 눈더미).
-       전구 위치는 assets/christmas-tree.png(496×880)에서 노란 전구 픽셀을 검출해 % 좌표로 옮겼습니다. -->
-  <div class="tree-scene" aria-hidden="true">
-    <div class="tree-wrap">
-      <picture>
-        <source srcset="./assets/christmas-tree.webp" type="image/webp">
-        <img class="tree-img" src="./assets/christmas-tree.png" alt="" width="496" height="880" decoding="async">
-      </picture>
-      <span class="tree-light star" style="left:50.90%;top:4.84%;--d:-0.6s"></span>
-      <span class="tree-light" style="left:45.03%;top:19.71%;--d:-0.15s;animation-duration:2.2s"></span>
-      <span class="tree-light" style="left:52.19%;top:22.14%;--d:-0.46s;animation-duration:1.8s"></span>
-      <span class="tree-light" style="left:59.93%;top:22.55%;--d:-0.77s;animation-duration:2.6s"></span>
-      <span class="tree-light" style="left:65.70%;top:31.95%;--d:-1.08s;animation-duration:2.0s"></span>
-      <span class="tree-light" style="left:58.78%;top:32.23%;--d:-1.39s;animation-duration:2.4s"></span>
-      <span class="tree-light" style="left:62.45%;top:34.41%;--d:-1.70s;animation-duration:1.7s"></span>
-      <span class="tree-light" style="left:50.08%;top:36.89%;--d:-2.01s;animation-duration:2.8s"></span>
-      <span class="tree-light" style="left:56.17%;top:37.44%;--d:-2.32s;animation-duration:2.1s"></span>
-      <span class="tree-light" style="left:32.67%;top:38.40%;--d:-2.63s;animation-duration:2.3s"></span>
-      <span class="tree-light" style="left:39.30%;top:39.25%;--d:-2.94s;animation-duration:1.9s"></span>
-      <span class="tree-light" style="left:28.21%;top:48.87%;--d:-3.25s;animation-duration:2.5s"></span>
-      <span class="tree-light" style="left:42.17%;top:49.61%;--d:-3.56s;animation-duration:2.0s"></span>
-      <span class="tree-light" style="left:34.46%;top:51.10%;--d:-3.87s;animation-duration:2.7s"></span>
-      <span class="tree-light" style="left:57.82%;top:51.78%;--d:-4.18s;animation-duration:1.8s"></span>
-      <span class="tree-light" style="left:47.63%;top:53.53%;--d:-4.49s;animation-duration:2.2s"></span>
-      <span class="tree-light" style="left:78.52%;top:53.47%;--d:-4.80s;animation-duration:2.4s"></span>
-      <span class="tree-light" style="left:71.95%;top:54.91%;--d:-5.11s;animation-duration:1.7s"></span>
-      <span class="tree-light" style="left:63.63%;top:55.06%;--d:-5.42s;animation-duration:2.6s"></span>
-      <span class="tree-light" style="left:78.56%;top:65.14%;--d:-5.73s;animation-duration:2.1s"></span>
-      <span class="tree-light" style="left:61.02%;top:67.15%;--d:-6.04s;animation-duration:2.3s"></span>
-      <span class="tree-light" style="left:40.85%;top:68.95%;--d:-6.35s;animation-duration:1.9s"></span>
-      <span class="tree-light" style="left:69.21%;top:69.03%;--d:-6.66s;animation-duration:2.5s"></span>
-      <span class="tree-light" style="left:17.61%;top:69.63%;--d:-6.97s;animation-duration:2.0s"></span>
-      <span class="tree-light" style="left:50.33%;top:71.52%;--d:-7.28s;animation-duration:2.8s"></span>
-      <span class="tree-light" style="left:28.96%;top:71.76%;--d:-7.59s;animation-duration:2.2s"></span>
-    </div>
-  </div>
 </main>
 
 <noscript>
@@ -1208,7 +1243,7 @@ button.cal-cell:active{transform:scale(.96);}
 <!-- 스크립트가 끝까지 실행되면 init 끝에서 지워집니다. 남아 있다는 것은 화면이 멈췄다는 뜻이라
      새로 열 수 있는 링크를 보여 줍니다(아이폰 홈 화면 앱이 예전 화면 그대로 되살아난 경우 대비). -->
 <div class="boot-warn" id="boot-warn" role="status">
-  <span>화면이 멈춰 있어요. <a href="./?v=20261228-winter1" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
+  <span>화면이 멈춰 있어요. <a href="./?v=20261228-newyear1" id="boot-warn-link">여기를 눌러 새로 열어 주세요</a>.</span>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
