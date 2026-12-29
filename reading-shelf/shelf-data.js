@@ -1076,11 +1076,156 @@
     return jsonResponse(200, listFor(child, language).map(publicRecord));
   }
 
+  /* ---------- 이미 등록된 책 확인 (2026-12-29) ----------
+     바코드·ISBN 조회·책 정보 직접 입력·도서명 직접 검색 모두 책을 넣을 때
+     POST /api/records 로 모입니다. 넣으려는 책이 그 아이 책장에 이미 있으면
+     저장하기 전에 한 번 더 물어봅니다. (취소하면 아무것도 저장하지 않습니다.)
+       · 지운 기록(deleted: true)은 세지 않습니다.
+       · ISBN이 양쪽에 있으면 ISBN(10자리 → 13자리 통일)으로 먼저 맞춥니다.
+       · ISBN이 한쪽이라도 비어 있으면 제목(글자·숫자만 남긴 열쇠)으로 맞춥니다.
+       · ISBN이 서로 다른 판본은 중복으로 보지 않습니다(같은 책의 다른 판본은 함께 넣음).
+       · 같은 책이 다른 아이 책장에만 있으면 막지 않고, 확인 창에 참고로만 알려 줍니다. */
+  var CHILD_NAME = { yehyun: '이예현', yeseo: '이예서' };
+
+  function isbnKeyOf(v) {
+    var s = normIsbn(v);
+    if (/^[0-9]{9}[0-9X]$/.test(s)) s = toIsbn13(s);
+    return /^97[89][0-9]{10}$/.test(s) ? s : '';
+  }
+
+  function formatDateShort(d) {
+    d = String(d || '');
+    if (!d) return '';
+    if (d.length === 4) return d + '년';
+    return d.replace(/-/g, '.');
+  }
+
+  function shelfName(child) { return (CHILD_NAME[child] || child) + ' 책장'; }
+  function languageName(lang) { return lang === 'en' ? '영어책' : '한글책'; }
+
+  function findDuplicates(child, rec) {
+    var inIsbn = isbnKeyOf(rec.isbn);
+    var inTitle = normTitle(rec.title);
+    var same = [];
+    var other = [];
+    for (var id in records) {
+      if (!Object.prototype.hasOwnProperty.call(records, id)) continue;
+      var r = records[id];
+      if (!r || r.deleted) continue;
+      var rIsbn = isbnKeyOf(r.isbn);
+      var rTitle = normTitle(r.title);
+      var how = '';
+      if (inIsbn && rIsbn) {
+        if (inIsbn === rIsbn) how = 'isbn';
+      } else if (inTitle && rTitle === inTitle) {
+        how = 'title';
+      }
+      if (!how) continue;
+      var item = {
+        id: id, child: r.child, language: r.language === 'en' ? 'en' : 'ko',
+        title: r.title, date: r.date || '', how: how
+      };
+      if (r.child === child) same.push(item);
+      else other.push(item);
+    }
+    if (!same.length) return null;
+    same.sort(function (a, b) {
+      if (a.how !== b.how) return a.how === 'isbn' ? -1 : 1;
+      return String(a.date).localeCompare(String(b.date));
+    });
+    other.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    return { title: String(rec.title || (same[0] && same[0].title) || '').trim(), same: same, other: other };
+  }
+
+  function duplicateSummary(info) {
+    var first = info.same[0];
+    var line = [shelfName(first.child), languageName(first.language)];
+    var when = formatDateShort(first.date);
+    if (when) line.push(when);
+    var where = line.join(' · ');
+    if (info.same.length > 1) where += ' 외 ' + (info.same.length - 1) + '건';
+    var otherLine = '';
+    if (info.other.length) {
+      var o = info.other[0];
+      var oWhen = formatDateShort(o.date);
+      otherLine = '참고: ' + shelfName(o.child) + '에도 있어요' +
+        (oWhen ? ' (' + oWhen + ')' : '') +
+        (info.other.length > 1 ? ' 외 ' + (info.other.length - 1) + '건' : '') + '.';
+    }
+    return {
+      title: info.title,
+      where: where,
+      other: otherLine,
+      plain: '이미 등록된 책이에요.\n『' + info.title + '』\n' + where +
+        (otherLine ? '\n' + otherLine : '') + '\n그래도 다시 등록할까요?'
+    };
+  }
+
+  /* 확인 창: index.html 의 <dialog id="dup-dialog">. 없거나 오래된 브라우저면 window.confirm */
+  function askDuplicate(info) {
+    var sum = duplicateSummary(info);
+    return new Promise(function (resolve) {
+      var dlg = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('dup-dialog') : null;
+      if (!dlg || typeof dlg.showModal !== 'function' || dlg.open) {
+        resolve(window.confirm ? window.confirm(sum.plain) : true);
+        return;
+      }
+      var bookEl = document.getElementById('dup-book');
+      var whereEl = document.getElementById('dup-where');
+      var otherEl = document.getElementById('dup-other');
+      var cancelBtn = document.getElementById('dup-cancel');
+      var okBtn = document.getElementById('dup-ok');
+      if (bookEl) bookEl.textContent = '『' + sum.title + '』';
+      if (whereEl) whereEl.textContent = sum.where;
+      if (otherEl) { otherEl.textContent = sum.other; otherEl.hidden = !sum.other; }
+      var settled = false;
+      function finish(ok) {
+        if (settled) return;
+        settled = true;
+        dlg.removeEventListener('cancel', onCancel);
+        dlg.removeEventListener('click', onBackdrop);
+        if (cancelBtn) cancelBtn.removeEventListener('click', onCancelClick);
+        if (okBtn) okBtn.removeEventListener('click', onOkClick);
+        try { if (dlg.open) dlg.close(); } catch (e) {}
+        resolve(ok);
+      }
+      function onCancel(e) { if (e && e.preventDefault) e.preventDefault(); finish(false); }
+      function onCancelClick() { finish(false); }
+      function onOkClick() { finish(true); }
+      function onBackdrop(e) {
+        if (e.target !== dlg) return;
+        var r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) finish(false);
+      }
+      dlg.addEventListener('cancel', onCancel);
+      dlg.addEventListener('click', onBackdrop);
+      if (cancelBtn) cancelBtn.addEventListener('click', onCancelClick);
+      if (okBtn) okBtn.addEventListener('click', onOkClick);
+      try {
+        dlg.showModal();
+      } catch (e) {
+        settled = true;
+        resolve(window.confirm ? window.confirm(sum.plain) : true);
+        return;
+      }
+      try { (cancelBtn || dlg).focus(); } catch (e) {}
+    });
+  }
+
   function handleRecordsPost(query, body) {
     var child = query.get('child') || '';
     if (!child) return jsonResponse(400, { error: '책장을 확인해 주세요.' });
     var rec = body && typeof body === 'object' ? body : {};
     if (!rec.title) return jsonResponse(400, { error: '책 제목을 입력해 주세요.' });
+    var dup = findDuplicates(child, rec);
+    if (!dup) return saveRecord(child, rec);
+    return askDuplicate(dup).then(function (ok) {
+      if (!ok) return jsonResponse(409, { error: '이미 등록된 책이라 등록하지 않았어요.', cancelled: true, duplicate: true });
+      return saveRecord(child, rec);
+    });
+  }
+
+  function saveRecord(child, rec) {
     var saved = {
       id: keyOf(rec) || (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : 'r-' + Date.now() + '-' + Math.random().toString(16).slice(2)),
       child: child,

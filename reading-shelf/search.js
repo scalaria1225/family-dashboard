@@ -231,8 +231,10 @@
         });
       })
       .then(function (res) {
-        if (!res.ok) throw new Error('\uB4F1\uB85D\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694.');
-        return res.json();
+        return res.json().then(function (body) {
+          if (!res.ok) throw new Error((body && body.error) || '\uB4F1\uB85D\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694.');
+          return body;
+        });
       })
       .then(function () {
         var label = shelfLabel(lang);
