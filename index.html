@@ -1032,6 +1032,16 @@ button.cal-cell:active{transform:scale(.96);}
   width:clamp(60px, calc(50vw - 472px), 168px);
 }
 
+/* 오른쪽 여백 '지금 우리 가족은?' 옆에 고정된 파랑새 — 화면을 내려도 제자리이고
+   카드 뒤(z-index:1 < .wrap 2)에 깔려 글씨·버튼을 가리지 않습니다.
+   카드 오른쪽 끝에서 14px 띄워 붙이고, 여백이 모자라면 오른쪽 가장자리(8px)에 붙입니다. */
+.ny-bird{
+  --bw:clamp(56px, calc(50vw - 472px), 168px);
+  position:fixed;top:34%;z-index:1;pointer-events:none;
+  width:var(--bw);
+  right:max(8px, calc((100vw - 900px) / 2 + 20px - var(--bw) - 14px));
+}
+
 /* 양옆 여백에 고정된 작은 하트 — 떨어지지 않고 제자리에 있습니다 (pointer-events:none · 카드 뒤 z-index:1) */
 .hearts-fixed{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
 .heart{
@@ -1051,6 +1061,7 @@ button.cal-cell:active{transform:scale(.96);}
 /* 좁은 화면: 꽃은 더 작게, 하트는 가장자리에 붙여 카드 뒤로 (폭이 남는 900~1023px에서는 살짝 흩뿌림) */
 @media (max-width:1023px){
   .ny-tulips,.ny-flowers{width:clamp(52px, 6vw, 60px);bottom:12px;}
+  .ny-bird{--bw:clamp(40px, calc(50vw - 474px), 56px);}
   .ny-tulips{left:8px;}
   .ny-flowers{right:8px;}
   .heart{width:clamp(11px, calc(var(--w) * .72), 20px);}
@@ -1061,6 +1072,7 @@ button.cal-cell:active{transform:scale(.96);}
   .heart{width:clamp(10px, calc(var(--w) * .55), 15px);}
   .heart.l{left:var(--xm,4px);}
   .heart.r{right:var(--xm,4px);}
+  .ny-bird{--bw:36px;right:2px;}
 }
 
 /* ---------- 푸터 ---------- */
@@ -1117,6 +1129,9 @@ button.cal-cell:active{transform:scale(.96);}
   <img class="ny-sticker ny-tulips" src="./assets/newyear/tulips-happy.png?v=20261229-hd1" alt="" decoding="async">
   <img class="ny-sticker ny-flowers" src="./assets/newyear/blue-flowers.png?v=20261229-hd1" alt="" decoding="async">
 </div>
+
+<!-- 오른쪽 여백 '지금 우리 가족은?' 옆에 고정된 파랑새 (노란 원 자리 · 왼쪽을 향해 날아가는 모양 · 카드 뒤 z-index:1 · pointer-events:none) -->
+<img class="ny-sticker ny-bird" src="./assets/newyear/blue-bird.png?v=20261229-bird1" alt="" decoding="async">
 
 <main class="wrap">
   <section class="study-sec" aria-label="스터디 바로가기">
