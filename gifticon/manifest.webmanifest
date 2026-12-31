@@ -1,0 +1,17 @@
+{
+  "name": "기프티콘함",
+  "short_name": "기프티콘함",
+  "description": "기프티콘 사진을 올리면 바코드 번호·유효기간·금액을 자동으로 읽어 임박순으로 모아 주는 개인 보관함",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
