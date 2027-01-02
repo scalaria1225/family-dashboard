@@ -302,7 +302,7 @@ body.wish-view main{display:block;padding-bottom:40px}
   .witem-row .k{width:46px}
 }
 
-/* ── 아이 책장 제목 + 책등 보기 (2026-12-22) ── */
+/* ── 아이 책장 제목 + 호두나무 책꽂이 책등 보기 (2027-01-02 개편) ── */
 /* 아이 책장에 들어가면 h1 이 '이예현의 책장'/'이예서의 책장'이 되고, 아래 작은 제목은 숨긴다 */
 #child-title{display:none!important}
 .view-switch{display:flex;align-items:center;gap:2px;margin-right:auto;padding:3px;background:var(--sand);border-radius:999px}
@@ -312,61 +312,220 @@ body.wish-view main{display:block;padding-bottom:40px}
 #list-panel.is-selecting .view-switch{display:none}
 .spine-view{display:none}
 #list-panel.spine-mode .spine-view{display:block}
-/* 책등 보기에서도 기존 책 목록(#records)은 책꽂이 아래에 그대로 보인다 */
-#list-panel.spine-mode .spine-foot{padding-bottom:14px}
 
-.spine-rows{padding:2px 0 0}
-.shelf-row{position:relative;margin:0 0 2px;padding-bottom:14px}
-.shelf-strip{display:flex;align-items:flex-end;gap:2px;height:200px;padding:0 16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scrollbar-color:transparent transparent}
-.shelf-strip::-webkit-scrollbar{display:none}
-.shelf-row::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:3px;border-radius:3px;background:#E4DACA;box-shadow:0 1px 0 rgba(30,30,28,.04);pointer-events:none}
+/* 책꽂이 판 — 짙은 남색 서재 바탕 (책등 보기일 때만) */
+.spine-view{
+  --sx:12px; --plank-h:13px; --sd-h:176px; --tfs:10.5px;
+  position:relative;
+  margin:0 12px 14px;
+  padding:14px 0 6px;
+  border-radius:22px;
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(66,54,104,.45) 0%, rgba(19,22,39,0) 62%),
+    linear-gradient(180deg,#151a33 0%,#0d1021 46%,#090b15 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 12px 28px rgba(34,22,12,.22);
+  overflow:hidden;
+}
 
-.spine{position:relative;flex:0 0 auto;width:var(--w,22px);min-width:0;height:var(--h,170px);min-height:0;padding:0;border:0;border-radius:2px 3px 3px 2px;background-color:var(--c,#6B5E4E);color:var(--tc,#F6F0E4);overflow:hidden;cursor:pointer;white-space:normal;font-weight:700;text-align:left;box-shadow:1px 0 0 rgba(255,255,255,.16) inset,-1px 0 0 rgba(0,0,0,.14) inset,0 2px 3px rgba(30,30,28,.16);transition:width .26s cubic-bezier(.2,.8,.25,1),height .26s cubic-bezier(.2,.8,.25,1),box-shadow .2s ease;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
-.spine:active{transform:translateY(1px)}
+/* 서가 머리글 — 2026년의 서가 · N권 */
+.year-shelf{position:relative}
+.year-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-height:40px;padding:8px 20px 9px;margin:0;
+  border:0;border-radius:0;background:transparent;color:#f4e8cf;
+  text-align:left;white-space:normal;font-weight:700;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.year-head:active{background:rgba(255,255,255,.035)}
+.yh-title{font-size:1rem;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#f8edd6;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.yh-right{display:inline-flex;align-items:center;gap:8px;flex:none}
+.yh-count{font-size:.78rem;font-weight:700;color:#d8c199;letter-spacing:0;font-variant-numeric:tabular-nums}
+.yh-chev{width:8px;height:8px;border-right:1.6px solid #caae7c;border-bottom:1.6px solid #caae7c;transform:rotate(-135deg);transition:transform .22s ease;opacity:.9}
+.year-shelf.is-collapsed .yh-chev{transform:rotate(45deg)}
+
+/* 접고 펼치기 — 부드럽게 높이가 바뀐다 */
+.year-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.3,.7,.2,1)}
+.year-shelf.is-collapsed .year-body{grid-template-rows:0fr}
+.year-body-in{overflow:hidden;min-height:0}
+
+/* 호두나무 책꽂이 — 바깥 기둥·나무결·안쪽 비스듬한 빛 */
+.shelf-cabinet{
+  position:relative;
+  margin:0 10px 4px;
+  padding:9px 11px 0;
+  border-radius:5px 5px 3px 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,214,170,.04) 0 1px, rgba(0,0,0,0) 1px 5px, rgba(0,0,0,.055) 5px 6px, rgba(0,0,0,0) 6px 12px),
+    linear-gradient(90deg,#2a170d 0%,#4a2a18 4%,#5c3822 11%,#462817 28%,#3c2113 50%,#472818 74%,#583520 90%,#3a2012 96%,#24130a 100%);
+  box-shadow:
+    0 9px 20px rgba(0,0,0,.55),
+    0 2px 0 #150b06,
+    inset 0 1px 0 rgba(196,132,88,.55),
+    inset 0 -1px 0 rgba(0,0,0,.55);
+}
+/* 책꽂이 안쪽 — 짙은 밤빛 남색 뒤판, 위·옆에서 드리우는 그림자 */
+.shelf-interior{
+  position:relative;
+  border-radius:2px 2px 0 0;
+  background:
+    radial-gradient(140% 85% at 50% 8%, #1d2439 0%, #141829 42%, #0d0f1c 76%, #080911 100%);
+  box-shadow:
+    inset 0 0 0 1px #0a0b14,
+    0 0 0 1px rgba(107,67,44,.85),
+    inset 0 14px 20px -6px rgba(0,0,0,.88),
+    inset 16px 0 20px -8px rgba(0,0,0,.78),
+    inset -16px 0 20px -8px rgba(0,0,0,.78);
+  padding:10px 0 0;
+  overflow:hidden;
+}
+/* 책꽂이 밑 널판 */
+.shelf-base{
+  height:13px;margin:0 -11px;
+  border-radius:0 0 4px 4px;
+  background:linear-gradient(180deg,#6a422b 0,#4b2d1d 2px,#35200f 6px,#1f1109 100%);
+  box-shadow:inset 0 1px 0 rgba(255,205,155,.24), 0 3px 8px rgba(0,0,0,.5);
+}
+
+/* 한 줄(선반 한 칸) — 책은 아래 선반 널판 위에 나란히 선다 */
+.shelf-row{position:relative;padding-bottom:var(--plank-h)}
+.shelf-row::before{ /* 위 선반이 내리쬐는 그림자 */
+  content:"";position:absolute;left:0;right:0;top:0;height:12px;z-index:4;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.16) 55%,rgba(0,0,0,0) 100%);
+}
+.shelf-row:first-child::before{height:16px;background:linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.2) 60%,rgba(0,0,0,0) 100%)}
+.shelf-books{display:flex;align-items:flex-end;gap:1px;height:var(--rh,170px);padding:0 var(--sx)}
+.shelf-row::after{ /* 선반 널판 — 윗면 붉은 빛, 진한 호두나무 앞면 */
+  content:"";position:absolute;left:0;right:0;bottom:0;height:var(--plank-h);z-index:5;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,205,150,.05) 0 2px, rgba(0,0,0,0) 2px 9px, rgba(0,0,0,.08) 9px 10px, rgba(0,0,0,0) 10px 17px),
+    linear-gradient(180deg,#8a5a3a 0,#6f462d 1.5px,#4b2d1d 3px,#3a2013 6px,#2a170d 9px,#1a0d07 100%);
+  box-shadow:0 1px 0 rgba(255,206,156,.14), 0 5px 6px -1px rgba(0,0,0,.55);
+}
+
+/* 책등 하나 — 진짜 책처럼 탄탄하게 */
+.spine{
+  position:relative;flex:0 0 auto;width:var(--w,18px);height:var(--h,160px);
+  min-width:0;min-height:0;padding:0;margin:0;
+  border:0;border-radius:1px 2px 2px 1px;
+  background-color:var(--c,#6B5E4E);color:var(--tc,#F6F0E4);
+  overflow:hidden;cursor:pointer;white-space:normal;font-weight:700;text-align:left;
+  box-shadow:0 2px 3px rgba(0,0,0,.55), 0 0 0 .5px rgba(0,0,0,.35);
+  transition:transform .16s ease, box-shadow .18s ease;
+  transform-origin:50% 100%;
+  -webkit-tap-highlight-color:transparent;
+}
 .spine-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;opacity:0;transition:opacity .22s ease;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .spine.is-ready .spine-img{opacity:1}
-.spine-title{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}
+/* 3D 원통 책등 조명 — 왼쪽 얇은 하이라이트, 오른쪽 가장자리 어둠, 아래 바닥 그림자 */
+.spine::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.36) 0,rgba(255,255,255,.15) 1px,rgba(255,255,255,.05) 2.5px,rgba(255,255,255,0) 4px),
+    linear-gradient(270deg,rgba(0,0,0,.44) 0,rgba(0,0,0,.18) 1.5px,rgba(0,0,0,.05) 3.5px,rgba(0,0,0,0) 6px),
+    linear-gradient(180deg,rgba(0,0,0,.2) 0,rgba(0,0,0,0) 4px,rgba(0,0,0,0) calc(100% - 9px),rgba(0,0,0,.46) 100%);
+}
+.spine:active{transform:translateY(1px)}
+/* 대체 책등 — 천 표지 질감, 위·아래 얇은 괘선, 세로 제목 */
+.spine-title{display:none;position:absolute;inset:0;align-items:center;justify-content:center;padding:17px 0 20px;pointer-events:none;z-index:1}
 .spine.is-fallback .spine-title{display:flex}
-.spine-title i{display:block;font-style:normal;writing-mode:vertical-rl;text-orientation:mixed;font-size:9.5px;line-height:1;font-weight:750;letter-spacing:-.02em;color:var(--tc,#F6F0E4);max-height:calc(100% - 22px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.spine.is-fallback{background-image:linear-gradient(to bottom,transparent 0 15px,rgba(255,255,255,.26) 15px 17px,transparent 17px calc(100% - 19px),rgba(255,255,255,.22) calc(100% - 19px) calc(100% - 17px),transparent calc(100% - 17px)),linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0) 32%,rgba(0,0,0,0) 66%,rgba(0,0,0,.18))}
+.spine-title i{
+  display:block;font-style:normal;writing-mode:vertical-rl;text-orientation:mixed;
+  font-size:var(--tfs,10px);line-height:1;font-weight:800;letter-spacing:-.01em;
+  color:var(--tc,#F6F0E4);max-height:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  text-shadow:0 1px 1px rgba(0,0,0,.35);
+}
+.spine.is-fallback{
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,0) 0 13px,rgba(255,255,255,.38) 13px 14px,rgba(255,255,255,0) 14px calc(100% - 17px),rgba(255,255,255,.3) calc(100% - 17px) calc(100% - 16px),rgba(255,255,255,0) calc(100% - 16px)),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,0) 1px 3px),
+    linear-gradient(90deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.05) 20%,rgba(255,255,255,0) 42%,rgba(0,0,0,.05) 68%,rgba(0,0,0,.26) 100%);
+}
 
-/* 펼친 표지: 흰 테두리·여백 없이 표지가 가장자리까지 꽉 차게 (자연 비율 --ow/--oh 는 spine.js 가 표지 크기로 맞춘다) */
-.spine-coverwrap{display:none;position:absolute;left:0;right:0;top:0;bottom:0;border-radius:inherit;background:transparent;overflow:hidden;align-items:center;justify-content:center;color:#8B8477;font-size:.68rem;font-weight:700;text-align:center;padding:0}
-.spine.is-open{width:var(--ow,112px);height:var(--oh,196px);background:transparent;background-image:none;overflow:hidden;border-radius:2px 3px 3px 2px;box-shadow:0 5px 14px rgba(30,30,28,.22);z-index:2}
-.spine.is-open .spine-img,.spine.is-open .spine-title{display:none}
-.spine.is-open .spine-coverwrap{display:flex}
-.spine-cover{width:100%;height:100%;object-fit:cover;display:block;border-radius:0}
-.spine-nocover{display:none;line-height:1.25;overflow:hidden;max-height:100%}
-.spine-coverwrap.no-cover{background:#F3EEE5;padding:6px}
-.spine-coverwrap.no-cover .spine-cover{display:none}
-.spine-coverwrap.no-cover .spine-nocover{display:block}
+/* 펼친 표지·정보 카드 (숨은 영역) */
+.spine-coverwrap{display:none}
+.spine-nocover{display:none}
 
-.spine-check{display:none;position:absolute;top:4px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);background:rgba(30,30,28,.3);box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:3;pointer-events:none}
+/* 선택 모드 체크 */
+.spine-check{display:none;position:absolute;top:4px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);background:rgba(30,30,28,.3);box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:6;pointer-events:none}
 .spine-view.is-selecting .spine-check{display:block}
-.spine-view.is-selecting .spine{min-width:24px}
+.spine-view.is-selecting .spine{min-width:18px}
 .spine.is-checked .spine-check{background:var(--amber);border-color:#fff}
 .spine.is-checked .spine-check::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #2A1F06;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.spine.is-checked{box-shadow:0 0 0 2px var(--amber),0 2px 4px rgba(30,30,28,.2)}
+.spine.is-checked{box-shadow:0 0 0 2px var(--amber), 0 3px 6px rgba(0,0,0,.5)}
 
-.shelf-detail{margin:0 14px 16px;padding:14px 16px 14px;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(30,30,28,.06);animation:sd-in .2s ease-out}
-@keyframes sd-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.sd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.sd-title{margin:0;font-size:1.08rem;font-weight:800;letter-spacing:-.03em;line-height:1.32;overflow-wrap:anywhere}
-.sd-close{flex:none;width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:999px;background:var(--sand);color:#575146;font-size:1.05rem;font-weight:800;line-height:1}
-.sd-byline{margin:5px 0 0;font-size:.86rem;color:#5E584D;line-height:1.4;overflow-wrap:anywhere}
-.sd-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.sd-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#F6F1E8;color:#5E584D;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
-.sd-chip.stars{color:#C48A07;letter-spacing:.08em}
-.sd-actions{display:flex;gap:8px;margin-top:12px}
-.sd-actions button{flex:1 1 auto;min-height:40px;padding:8px 14px;font-size:.86rem;border-radius:999px}
-.sd-more{background:var(--amber);border-color:var(--amber);color:var(--amber-ink);font-weight:800}
-.sd-more:active{background:#E9A912;border-color:#E9A912}
+/* 누른 책등 — 살짝 뽑혀 나와 금빛으로 빛난다 */
+.spine.is-open{
+  transform:translateY(-6px);
+  box-shadow:0 0 0 1.5px #f2c979, 0 0 14px rgba(246,199,110,.5), 0 7px 12px rgba(0,0,0,.6);
+  z-index:6;
+}
 
-.spine-foot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 16px 18px}
-.spine-more{min-height:42px;padding:9px 20px;font-size:.88rem;background:var(--sand);border:0}
-.spine-count{font-size:.78rem;color:#8C8175;font-variant-numeric:tabular-nums;font-weight:650}
+/* 그 줄 아래에 펼쳐지는 표지 + 책 정보 카드 */
+.shelf-detail{
+  position:relative;z-index:5;
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;
+  margin:2px 10px 12px;padding:13px 13px 12px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#252d49 0%,#1a2138 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.6), inset 0 0 0 1px rgba(230,196,132,.3), inset 0 1px 0 rgba(255,255,255,.09);
+  color:#f3e8d2;
+}
+.shelf-detail.is-enter{animation:sd-in .22s ease-out}
+@keyframes sd-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.sd-coverbox{
+  display:grid;place-items:center;min-width:76px;
+}
+.shelf-detail.is-enter .sd-coverbox{animation:sd-cover-in .3s cubic-bezier(.2,.8,.25,1)}
+@keyframes sd-cover-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.sd-cover{display:block;height:var(--sd-h,176px);width:auto;max-width:150px;border-radius:2px 4px 4px 2px;box-shadow:0 8px 18px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);background:#0e1220}
+.sd-coverbox.no-cover{width:84px;height:var(--sd-h,176px);padding:8px;border-radius:3px 5px 5px 3px;background:linear-gradient(180deg,#34405f,#232c46);color:#e8dcc0;font-size:.72rem;font-weight:700;line-height:1.25;text-align:center;overflow:hidden}
+.sd-info{min-width:0;padding-right:34px}
+.sd-title{margin:0 0 4px;font-size:.98rem;font-weight:800;letter-spacing:-.025em;line-height:1.32;color:#fbf1dc;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sd-byline{margin:0;font-size:.78rem;font-weight:600;color:#c7b795;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sd-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.sd-chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.09);color:#eadfc4;font-size:.73rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-chip.stars{color:#f6c766;letter-spacing:.08em}
+.sd-actions{display:flex;gap:8px;margin-top:10px}
+.sd-actions .sd-more{flex:0 1 auto;min-height:36px;padding:7px 16px;border:0;border-radius:999px;background:linear-gradient(180deg,#f7c96a,#e3a83a);color:#2a1f06;font-size:.82rem;font-weight:800;letter-spacing:-.01em;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
+.sd-actions .sd-more:active{background:#dc9f32}
+.sd-close{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#f3e8d2;font-size:1rem;font-weight:800;line-height:1;box-shadow:none}
+
+/* 서가 아래 — 더 보기 버튼 */
+.year-foot{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 14px 14px}
+.year-foot .shelf-more{
+  min-height:40px;padding:8px 22px;
+  border:1px solid rgba(217,178,112,.34);border-radius:999px;
+  background:linear-gradient(180deg,rgba(66,46,27,.92),rgba(38,25,14,.96));
+  color:#f3e0b8;font-size:.86rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,220,170,.14);
+}
+.year-foot .shelf-more:active{background:rgba(40,26,14,.95)}
+.year-shown{font-size:.74rem;color:#9d8c6f;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* 지난 서가 막대 */
+.past-block{margin:4px 12px 0;border-radius:14px;overflow:hidden}
+.past-toggle{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;margin:0 0 6px;
+  border:0;border-radius:12px;background:rgba(255,255,255,.05);color:#e8dcc2;
+  text-align:left;white-space:nowrap;font-weight:700;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(217,178,112,.16);
+  -webkit-tap-highlight-color:transparent;
+}
+.past-toggle:active{background:rgba(255,255,255,.08)}
+.pt-title{flex:none;font-size:.9rem;font-weight:800;letter-spacing:-.02em;color:#f2e2c0}
+.pt-sub{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.74rem;font-weight:600;color:#a99a80;letter-spacing:0}
+.pt-act{flex:none;font-size:.74rem;font-weight:800;color:#ecc57a;padding:4px 10px;border-radius:999px;background:rgba(236,197,122,.14)}
+.past-years{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.3,.7,.2,1)}
+.past-block.is-closed .past-years{grid-template-rows:0fr}
+.past-in{overflow:hidden;min-height:0}
+.past-in .year-shelf{padding-bottom:4px}
+
 @media(max-width:365px){
-  .shelf-strip{padding-inline:12px}
-  .spine.is-open{width:var(--ow,104px);height:var(--oh,184px)}
-  .shelf-detail{margin-inline:10px}
+  .spine-view{margin-inline:8px}
+  .year-head{padding-inline:16px}
+  .shelf-cabinet{margin-inline:8px;padding:8px 9px 0}
+  .shelf-base{margin-inline:-9px}
+  .shelf-detail{margin-inline:8px;gap:10px;padding:12px 11px 11px}
+  .sd-info{padding-right:30px}
+  .past-block{margin-inline:8px}
 }
