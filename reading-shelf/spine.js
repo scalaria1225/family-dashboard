@@ -1,5 +1,5 @@
 /* =========================================================
-   우리 집 책장 — 호두나무 책꽂이 책등 보기 (2027-01-02 개편)
+   우리 집 책장 — 호두나무 1줄 슬라이드 책꽂이 책등 보기 (2027-01-02 walnut2)
    ---------------------------------------------------------
    ① 아이 책장에 들어가면 맨 위 제목(h1)이 '이예현의 책장' /
       '이예서의 책장'이 된다(첫 화면은 그대로).
@@ -7,11 +7,14 @@
       (spineflip/{code}_d.jpg, spine-map.json 우선)를 실제 비율대로 세워,
       진한 호두나무 책꽂이(기둥·나무결·선반 널판·짙은 남색 뒤판) 안에
       책이 빽빽하게 꽂힌 모습으로 보여 준다.
-      · 책은 한 줄 가로 스크롤이 아니라, 책꽂이 안쪽 너비를 재서
-        한 줄에 들어가는 만큼씩 여러 줄로 쌓는다(창 너비가 바뀌면 다시 쌓는다).
-      · 책등 높이는 데스크톱 124~188px, 휴대폰 98~148px 로 알라딘 책등의
+      · 서가 하나는 책꽂이 안쪽을 옆으로 넘겨 보는 '한 줄' 가로 스크롤이다.
+        페이지 세로 공간을 아끼려고 한 서가에 선반 한 칸만 두고,
+        책등 높이는 데스크톱 124~176px, 휴대폰 104~148px 로 알라딘 책등의
         자연 비율을 옮기고, 너비는 두께 비율을 살려 휴대폰 14~29px,
         데스크톱 17~44px 범위로 정한다(390px 휴대폰에서 한 줄에 15~20권).
+      · 선반 널판(.shelf-track::after)과 위쪽 그림자는 책 전체 폭만큼 늘어난
+        트랙을 따라 스크롤 폭 끝까지 이어지고, 양 끝에는 더 넘길 책이 있을 때만
+        작은 사라짐 힌트(.shelf-fade)가 뜬다. 스크롤바는 가늘게 호두나무 톤이다.
       · 책등 이미지가 없는 책(영어책·오래된 책 등)은 천 질감의 대체 책등으로
         세우되, 실제 책등 틈에 어울리도록 위·아래 얇은 괘선과 세로 제목을 넣는다.
    ③ 읽은 날짜의 연도로 서가를 나눈다 — '2026년의 서가' 처럼 최신 연도부터,
@@ -21,8 +24,8 @@
       눌러 접고 펼 수 있다.
    ④ 서가 하나를 처음 펼칠 때는 앞 100권만 세우고, 서가 아래
       '더 보기 (+N권)' 버튼으로 다음 100권을 이어 꽂는다(2,400권대도 가볍게).
-   ⑤ 책등을 누르면 그 서가 줄 바로 아래에 표지와 책 정보 카드가 펼쳐지고,
-      '자세히 보기'로 기존 상세 창을 연다. 같은 책등이나 ×, 다른 책등을
+   ⑤ 책등을 누르면 책꽂이 바로 아래(가로 스크롤 밖)에 표지와 책 정보 카드가
+      펼쳐지고, '자세히 보기'로 기존 상세 창을 연다. 같은 책등이나 ×, 다른 책등을
       누르면 닫힌다. '선택' 모드에서는 책등을 눌러 체크한다(기존 목록과 연동).
    ⑥ 지난번에 고른 보기 방식은 localStorage 에 기억한다.
    ⑦ 화면 그리기·데이터는 client.js / shelf-data.js 를 그대로 쓰고,
@@ -41,8 +44,8 @@
   var MAX_CACHE = 4000;
 
   /* 책꽂이 치수 — 화면 폭 560px 이하를 휴대폰으로 본다 */
-  var DESK = { hMin: 124, hMax: 188, wMin: 17, wMax: 44, thick: 2.75, padX: 12, gap: 1, plank: 13, openH: 176, tfs: 10.5 };
-  var MOB = { hMin: 98, hMax: 148, wMin: 14, wMax: 29, thick: 2.3, padX: 8, gap: 1, plank: 11, openH: 128, tfs: 9.5 };
+  var DESK = { hMin: 124, hMax: 176, wMin: 17, wMax: 44, thick: 2.75, padX: 12, gap: 1, plank: 13, openH: 176, tfs: 10.5 };
+  var MOB = { hMin: 104, hMax: 148, wMin: 14, wMax: 29, thick: 2.3, padX: 8, gap: 1, plank: 11, openH: 128, tfs: 9.5 };
 
   var SPINE_RE = /^https?:\/\/image\.aladin\.co\.kr\/product\/(\d+)\/(\d+)\/cover[^/]*\/([^/]+?)_\d+\.(?:jpe?g|gif)$/i;
 
@@ -107,7 +110,6 @@
   var builtSig = '';
   var openId = null, openIdx = -1, cardEl = null;
   var selecting = false;
-  var lastInteriorW = 0;
 
   /* ---------- 화면 폭에 따른 치수 ---------- */
   var mobile = false;
@@ -397,6 +399,7 @@
       var g = order[k];
       g.open = false; g.built = false; g.shown = 0; g.rowsDirty = false;
       g.sec = g.head = g.body = g.interior = g.foot = g.moreBtn = g.shownEl = null;
+      g.cabinet = g.track = g.books = null; g.fadeRaf = 0;
     }
     groups = order;
   }
@@ -433,48 +436,27 @@
     }
   }
 
-  /* ---------- 책꽂이 줄 쌓기 ---------- */
-  function packYear(ys) {
-    if (!ys || !ys.built || !ys.interior) return;
-    var m = M();
-    var avail = ys.interior.clientWidth - 2 * m.padX;
-    if (!(avail > 60)) { ys.rowsDirty = true; return; }
-    if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+  /* ---------- 한 줄 가로 책꽂이 ---------- */
+  /* 스크롤 양 끝에 더 넘길 책이 있는지에 따라 사라짐 힌트를 켠다 */
+  function updateFades(ys) {
+    if (!ys || !ys.interior || !ys.cabinet) return;
     var box = ys.interior;
-    while (box.firstChild) box.removeChild(box.firstChild);
-
-    var rowEl = null, books = null, used = 0, rowMax = 0, count = 0;
-    function closeRow() {
-      if (!rowEl) return;
-      rowEl.style.setProperty('--rh', rowMax + 'px');
-      var n = books.children.length;
-      var from = ys.rowFrom || 0;
-      rowEl.setAttribute('data-from', String(from));
-      rowEl.setAttribute('data-n', String(n));
-      ys.rowFrom = from + n;
-    }
-    ys.rowFrom = 0;
-    for (var i = 0; i < ys.shown; i++) {
-      var it = ys.items[i];
-      applyDims(it);
-      var need = (used > 0 ? m.gap : 0) + it.w;
-      if (!rowEl || used + need > avail) {
-        closeRow();
-        rowEl = el('div', 'shelf-row');
-        books = el('div', 'shelf-books');
-        rowEl.appendChild(books);
-        box.appendChild(rowEl);
-        used = 0; rowMax = 0;
-        need = it.w;
-      }
-      books.appendChild(it.btn);
-      used += need;
-      if (it.h > rowMax) rowMax = it.h;
-      count++;
-    }
-    closeRow();
+    var max = box.scrollWidth - box.clientWidth;
+    var left = box.scrollLeft;
+    ys.cabinet.classList.toggle('has-left', left > 4);
+    ys.cabinet.classList.toggle('has-right', max - left > 4);
+  }
+  /* 책등 높이·너비만 각 책등에 맞춘다 — DOM 순서는 그대로라 슬라이드 위치가 튀지 않는다 */
+  function layoutYear(ys) {
+    if (!ys || !ys.built || !ys.interior || !ys.books) return;
+    for (var i = 0; i < ys.shown; i++) applyDims(ys.items[i]);
     ys.rowsDirty = false;
-    placeOpenCard();
+    updateFades(ys);
+    /* 책등 이미지 크기가 확정되면 스크롤 폭이 달라지므로 다음 프레임에 힌트를 다시 맞춘다 */
+    if (ys.fadeRaf && window.cancelAnimationFrame) window.cancelAnimationFrame(ys.fadeRaf);
+    if (window.requestAnimationFrame) {
+      ys.fadeRaf = window.requestAnimationFrame(function () { ys.fadeRaf = 0; updateFades(ys); });
+    }
   }
 
   function ensureBtn(ys, i) {
@@ -482,14 +464,19 @@
     if (!it.btn) buildSpine(it);
     return it.btn;
   }
+  function appendRange(ys, from, to) {
+    var frag = document.createDocumentFragment();
+    for (var i = from; i < to; i++) frag.appendChild(ensureBtn(ys, i));
+    ys.books.appendChild(frag);
+  }
 
   function buildYear(ys) {
     if (ys.built) return;
     ys.built = true;
     if (!ys.shown) ys.shown = Math.min(PAGE, ys.items.length);
     if (ys.shown > ys.items.length) ys.shown = ys.items.length;
-    for (var i = 0; i < ys.shown; i++) ensureBtn(ys, i);
-    packYear(ys);
+    appendRange(ys, 0, ys.shown);
+    layoutYear(ys);
     updateYearFoot(ys);
   }
   function updateYearFoot(ys) {
@@ -504,8 +491,8 @@
     if (ys.shown >= ys.items.length) return;
     var prev = ys.shown;
     ys.shown = Math.min(ys.shown + PAGE, ys.items.length);
-    for (var i = prev; i < ys.shown; i++) ensureBtn(ys, i);
-    packYear(ys);
+    appendRange(ys, prev, ys.shown);
+    layoutYear(ys);
     updateYearFoot(ys);
   }
 
@@ -521,7 +508,7 @@
       if (ys.sec) ys.sec.classList.remove('is-collapsed');
       if (ys.head) ys.head.setAttribute('aria-expanded', 'true');
       if (!ys.built) buildYear(ys);
-      else if (ys.rowsDirty) { packYear(ys); updateYearFoot(ys); }
+      else { layoutYear(ys); updateYearFoot(ys); }
     }
   }
   function togglePast() {
@@ -602,11 +589,13 @@
     if (!openId) return;
     var btn = yearsEl ? yearsEl.querySelector('.spine.is-open') : null;
     if (!btn) return;
-    var row = btn.closest ? btn.closest('.shelf-row') : null;
-    if (!row || !row.parentNode) return;
+    /* 카드는 가로 스크롤 안이 아니라 책꽂이 바로 아래(스크롤 밖)에 둔다 —
+       옆으로 아무리 넘겨도 카드는 화면 가운데에 그대로 보인다 */
+    var cab = btn.closest ? btn.closest('.shelf-cabinet') : null;
+    if (!cab || !cab.parentNode) return;
     if (!cardEl) return;
-    if (cardEl.parentNode !== row.parentNode || cardEl.previousSibling !== row) {
-      row.parentNode.insertBefore(cardEl, row.nextSibling);
+    if (cardEl.parentNode !== cab.parentNode || cardEl.previousSibling !== cab) {
+      cab.parentNode.insertBefore(cardEl, cab.nextSibling);
     }
   }
   function closeOpen() {
@@ -712,7 +701,7 @@
     schedule();
   }
 
-  /* ---------- 다시 쌓기(이미지 크기 확정·창 크기 변화) ---------- */
+  /* ---------- 다시 맞추기(이미지 크기 확정·창 크기 변화) ---------- */
   var relayoutTimer = null, relayoutForce = false;
   function queueRelayout(delay, force) {
     if (force) relayoutForce = true;
@@ -723,23 +712,6 @@
       relayoutBuilt();
     }, delay == null ? 150 : delay);
   }
-  /* 책등 높이만 바뀌었을 때: 줄을 다시 짜지 않고 높이만 맞춘다(누른 책 카드가 깜빡이지 않게) */
-  function updateRowHeights(ys) {
-    if (!ys.interior) return;
-    var rows = ys.interior.children;
-    for (var r = 0; r < rows.length; r++) {
-      var row = rows[r];
-      if (!row.classList || !row.classList.contains('shelf-row')) continue;
-      var books = row.firstChild;
-      if (!books || !books.children) continue;
-      var max = 0;
-      for (var i = 0; i < books.children.length; i++) {
-        var hh = books.children[i].offsetHeight;
-        if (hh > max) max = hh;
-      }
-      if (max) row.style.setProperty('--rh', max + 'px');
-    }
-  }
   function relayoutBuilt(force) {
     if (!spineView || spineView.clientWidth <= 0) {
       for (var k = 0; k < groups.length; k++) if (groups[k].built) groups[k].rowsDirty = true;
@@ -749,20 +721,7 @@
       var g = groups[i];
       if (!g.built) continue;
       if (!g.open) { g.rowsDirty = true; continue; }
-      if (!force && !g.rowsDirty) {
-        var wChanged = false, j;
-        for (j = 0; j < g.shown; j++) {
-          var d = dimsFor(g.items[j].rec);
-          if (!g.items[j].btn || d[0] !== g.items[j].w) { wChanged = true; break; }
-        }
-        if (!wChanged) {
-          for (j = 0; j < g.shown; j++) applyDims(g.items[j]);
-          updateRowHeights(g);
-          continue;
-        }
-      }
-      packYear(g);
-      updateYearFoot(g);
+      layoutYear(g);
     }
   }
   var resizeTimer = null;
@@ -799,8 +758,20 @@
     var interior = el('div', 'shelf-interior');
     interior.setAttribute('role', 'list');
     interior.setAttribute('aria-label', ys.title);
+    interior.setAttribute('tabindex', '0');
+    var track = el('div', 'shelf-track');
+    var books = el('div', 'shelf-books');
+    track.appendChild(books);
+    interior.appendChild(track);
     cabinet.appendChild(interior);
+    var fadeL = el('div', 'shelf-fade left');
+    var fadeR = el('div', 'shelf-fade right');
+    fadeL.setAttribute('aria-hidden', 'true');
+    fadeR.setAttribute('aria-hidden', 'true');
+    cabinet.appendChild(fadeL);
+    cabinet.appendChild(fadeR);
     cabinet.appendChild(el('div', 'shelf-base'));
+    interior.addEventListener('scroll', function () { updateFades(ys); }, { passive: true });
     inner.appendChild(cabinet);
 
     var foot = el('div', 'year-foot');
@@ -817,6 +788,7 @@
     sec.appendChild(body);
 
     ys.sec = sec; ys.head = head; ys.body = body; ys.interior = interior;
+    ys.cabinet = cabinet; ys.track = track; ys.books = books;
     ys.foot = foot; ys.moreBtn = moreBtn; ys.shownEl = shownEl;
     return sec;
   }
@@ -930,13 +902,10 @@
   function ensureLayout() {
     if (!spineView || spineView.hidden) return;
     if (spineView.clientWidth <= 0) return;
-    var any = false;
     for (var i = 0; i < groups.length; i++) {
       var g = groups[i];
-      if (g.built && g.open && (g.rowsDirty || g.interior.clientWidth !== lastInteriorW)) any = true;
+      if (g.built && g.open) updateFades(g);
     }
-    if (groups.length && groups[0].interior) lastInteriorW = groups[0].interior.clientWidth;
-    if (any) relayoutBuilt();
   }
 
   /* ---------- 뼈대 만들기 ---------- */

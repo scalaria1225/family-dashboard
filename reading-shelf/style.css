@@ -376,8 +376,30 @@ body.wish-view main{display:block;padding-bottom:40px}
     inset 16px 0 20px -8px rgba(0,0,0,.78),
     inset -16px 0 20px -8px rgba(0,0,0,.78);
   padding:10px 0 0;
-  overflow:hidden;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#8a5a3a rgba(6,7,14,.55);
+  scroll-behavior:smooth;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y;
+  outline:none;
 }
+/* 가로 슬라이드 스크롤바 — 진한 호두나무 톤의 가는 막대 */
+.shelf-interior::-webkit-scrollbar{height:8px}
+.shelf-interior::-webkit-scrollbar-track{background:rgba(6,7,14,.55);border-radius:999px}
+.shelf-interior::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#9a6a46 0%,#6a422b 55%,#3f2515 100%);border-radius:999px;border:1px solid rgba(255,205,155,.18)}
+.shelf-interior::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#b17a4f,#6a422b)}
+.shelf-interior:focus-visible{outline:2px solid #e3a81e;outline-offset:-2px}
+/* 스크롤 양 끝의 작은 사라짐 힌트 (더 넘길 책이 있을 때만) */
+.shelf-fade{position:absolute;top:9px;bottom:13px;width:26px;z-index:7;pointer-events:none;opacity:0;transition:opacity .18s ease}
+.shelf-fade.left{left:11px;border-radius:2px 0 0 0;background:linear-gradient(90deg,rgba(6,7,14,.92) 0%,rgba(6,7,14,.55) 42%,rgba(6,7,14,0) 100%)}
+.shelf-fade.right{right:11px;border-radius:0 2px 0 0;background:linear-gradient(270deg,rgba(6,7,14,.92) 0%,rgba(6,7,14,.55) 42%,rgba(6,7,14,0) 100%)}
+.shelf-fade::after{content:"";position:absolute;top:50%;width:6px;height:6px;border-top:1.6px solid #e8c98f;border-right:1.6px solid #e8c98f;opacity:.85}
+.shelf-fade.left::after{left:6px;transform:translateY(-50%) rotate(-135deg)}
+.shelf-fade.right::after{right:6px;transform:translateY(-50%) rotate(45deg)}
+.shelf-cabinet.has-left .shelf-fade.left,.shelf-cabinet.has-right .shelf-fade.right{opacity:1}
 /* 책꽂이 밑 널판 */
 .shelf-base{
   height:13px;margin:0 -11px;
@@ -386,15 +408,16 @@ body.wish-view main{display:block;padding-bottom:40px}
   box-shadow:inset 0 1px 0 rgba(255,205,155,.24), 0 3px 8px rgba(0,0,0,.5);
 }
 
-/* 한 줄(선반 한 칸) — 책은 아래 선반 널판 위에 나란히 선다 */
-.shelf-row{position:relative;padding-bottom:var(--plank-h)}
-.shelf-row::before{ /* 위 선반이 내리쬐는 그림자 */
-  content:"";position:absolute;left:0;right:0;top:0;height:12px;z-index:4;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.16) 55%,rgba(0,0,0,0) 100%);
+/* 한 줄 가로 슬라이드 선반 — 책꽂이 안쪽이 가로 스크롤 컨테이너다.
+   .shelf-track 이 책 전체 폭(max-content)만큼 늘어나고, 그 위에 위쪽 그림자와
+   선반 널판을 스크롤 폭 끝까지 이어 붙인다. */
+.shelf-track{position:relative;width:max-content;min-width:100%;padding-bottom:var(--plank-h)}
+.shelf-track::before{ /* 위 선반이 내리쬐는 그림자 */
+  content:"";position:absolute;left:0;right:0;top:0;height:16px;z-index:4;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.6) 0,rgba(0,0,0,.2) 58%,rgba(0,0,0,0) 100%);
 }
-.shelf-row:first-child::before{height:16px;background:linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.2) 60%,rgba(0,0,0,0) 100%)}
-.shelf-books{display:flex;align-items:flex-end;gap:1px;height:var(--rh,170px);padding:0 var(--sx)}
-.shelf-row::after{ /* 선반 널판 — 윗면 붉은 빛, 진한 호두나무 앞면 */
+.shelf-books{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:1px;padding:0 var(--sx)}
+.shelf-track::after{ /* 선반 널판 — 윗면 붉은 빛, 진한 호두나무 앞면. 스크롤해도 책 아래로 계속 이어진다 */
   content:"";position:absolute;left:0;right:0;bottom:0;height:var(--plank-h);z-index:5;pointer-events:none;
   background:
     repeating-linear-gradient(90deg, rgba(255,205,150,.05) 0 2px, rgba(0,0,0,0) 2px 9px, rgba(0,0,0,.08) 9px 10px, rgba(0,0,0,0) 10px 17px),
@@ -460,11 +483,11 @@ body.wish-view main{display:block;padding-bottom:40px}
   z-index:6;
 }
 
-/* 그 줄 아래에 펼쳐지는 표지 + 책 정보 카드 */
+/* 그 선반(책꽂이) 바로 아래에 펼쳐지는 표지 + 책 정보 카드 — 가로 스크롤 밖이라 늘 화면 가운데에 보인다 */
 .shelf-detail{
   position:relative;z-index:5;
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;
-  margin:2px 10px 12px;padding:13px 13px 12px;
+  margin:6px 10px 12px;padding:13px 13px 12px;
   border-radius:14px;
   background:linear-gradient(180deg,#252d49 0%,#1a2138 100%);
   box-shadow:0 12px 26px rgba(0,0,0,.6), inset 0 0 0 1px rgba(230,196,132,.3), inset 0 1px 0 rgba(255,255,255,.09);
@@ -490,10 +513,10 @@ body.wish-view main{display:block;padding-bottom:40px}
 .sd-actions .sd-more:active{background:#dc9f32}
 .sd-close{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#f3e8d2;font-size:1rem;font-weight:800;line-height:1;box-shadow:none}
 
-/* 서가 아래 — 더 보기 버튼 */
-.year-foot{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 14px 14px}
+/* 서가 아래 — 더 보기 버튼 (한 줄로 슬림하게) */
+.year-foot{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:2px 14px 10px}
 .year-foot .shelf-more{
-  min-height:40px;padding:8px 22px;
+  min-height:36px;padding:7px 18px;
   border:1px solid rgba(217,178,112,.34);border-radius:999px;
   background:linear-gradient(180deg,rgba(66,46,27,.92),rgba(38,25,14,.96));
   color:#f3e0b8;font-size:.86rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
@@ -524,6 +547,9 @@ body.wish-view main{display:block;padding-bottom:40px}
   .spine-view{margin-inline:8px}
   .year-head{padding-inline:16px}
   .shelf-cabinet{margin-inline:8px;padding:8px 9px 0}
+  .shelf-fade{top:8px}
+  .shelf-fade.left{left:9px}
+  .shelf-fade.right{right:9px}
   .shelf-base{margin-inline:-9px}
   .shelf-detail{margin-inline:8px;gap:10px;padding:12px 11px 11px}
   .sd-info{padding-right:30px}
